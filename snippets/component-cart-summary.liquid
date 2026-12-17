@@ -51,7 +51,7 @@
     <span data-verify-mask>{{ subtotal }}</span>
   </p>
 
-  {%- render 'component-cart-discount' -%}
+  {%- render 'component-cart-discount', context: context -%}
 
   {%- for discount_application in cart.cart_level_discount_applications -%}
     {%- if discount_application.type == 'discount_code' -%}

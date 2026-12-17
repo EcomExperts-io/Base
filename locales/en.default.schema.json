@@ -312,6 +312,10 @@
         "cart_show_note": {
           "label": "Show note"
         },
+        "cart_show_discount": {
+          "label": "Show discount code field",
+          "info": "Customers can apply and remove discount codes in the cart. Codes still work at checkout when this is off."
+        },
         "cart_empty_collection": {
           "label": "Continue shopping collection",
           "info": "Where \"Continue shopping\" leads. Leave empty to show all products."

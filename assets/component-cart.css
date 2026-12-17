@@ -277,9 +277,32 @@ html.cart-busy .cart-items {
 }
 
 /* Discount codes
-   A row per code the cart carries: the code as a tag, and what it saves.
+   The field to apply a code (when the cart setting shows it), then a row per
+   code the cart carries: the code as a tag with its remove button, and what
+   it saves.
    ========================================================================== */
 .cart-discount {
+  --cart-discount-gap: 1.6rem;
+  /* The summary is narrow in the drawer: the button drops under the field sooner. */
+  --field-row-basis: 16rem;
+
+  display: grid; /* <cart-discount> is a custom element */
+  gap: var(--cart-discount-gap);
+  min-inline-size: 0;
+}
+
+.cart-discount:empty {
+  display: none;
+}
+
+/* Without scripts a code cannot be sent from here; it still works at checkout. */
+@media (scripting: none) {
+  .cart-discount__form {
+    display: none;
+  }
+}
+
+.cart-discount__list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -305,6 +328,30 @@ html.cart-busy .cart-items {
   overflow-wrap: anywhere;
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+/* The tag's own close button: 24px at least, its icon 12px. */
+.cart-discount__remove {
+  --cart-discount-remove-size: 2.4rem;
+  --cart-discount-remove-icon: 1.2rem;
+
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--cart-discount-remove-size);
+  block-size: var(--cart-discount-remove-size);
+  margin-inline-end: calc(var(--cart-discount-code-padding) / -2);
+  margin-inline-start: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cart-discount__remove svg {
+  inline-size: var(--cart-discount-remove-icon);
+  block-size: var(--cart-discount-remove-icon);
 }
 
 /* Empty cart

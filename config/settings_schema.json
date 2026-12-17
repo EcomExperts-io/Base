@@ -339,6 +339,13 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "cart_show_discount",
+        "label": "t:settings_schema.cart.settings.cart_show_discount.label",
+        "info": "t:settings_schema.cart.settings.cart_show_discount.info",
+        "default": true
+      },
+      {
         "type": "collection",
         "id": "cart_empty_collection",
         "label": "t:settings_schema.cart.settings.cart_empty_collection.label",

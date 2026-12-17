@@ -1,23 +1,27 @@
 {% doc %}
-  The discount codes the cart carries, in the cart's summary: a row for each
-  code, with what it saves when it is a code on the whole cart.
+  The discount codes in the cart's summary: a field to apply a code, and a
+  row for each code the cart carries, with what it saves when it is a code
+  on the whole cart and a button that takes it off.
 
-  A shopper applies a code at checkout or through a discount link; the theme
-  has no field to type one in. The requirements page names cart-level
-  discount codes among the features left to apps, "even if no API access is
-  required" (read 2026-12-13). Applied discounts are always shown: that part
-  is required.
+  `<cart-discount>` (component-cart-discount.js) sends the codes through
+  `Cart.update`, so the cart is drawn again like after any other change and
+  focus stays on the control that was used. A code Shopify does not apply is
+  taken off again and the reason is read out. The field shows only when the
+  "Show discount code field" cart setting is on, and is hidden with scripts
+  off: a code then still works at checkout.
 
-  With no code the snippet renders nothing.
+  @param {string} context - 'page' or 'drawer': keeps the field's id unique when both are on a page
 
   @example
-  {% render 'component-cart-discount' %}
+  {% render 'component-cart-discount', context: 'drawer' %}
 {% enddoc %}
 
 {%- comment -%}
-  Test cases: no code (nothing), one code on the whole cart, one on a single
-  product (it is a line's discount and still a row here), two codes, a code
-  of thirty characters (the tag wraps).
+  Test cases: no code (the field alone), one code on the whole cart, one on
+  a single product (it is a line's discount and still a row here), two codes,
+  a code of thirty characters (the tag wraps), a code Shopify refuses (the
+  reason under the field, read out), an empty field (asked to type one),
+  the setting off (rows only, no field, no buttons).
 {%- endcomment -%}
 
 {%- liquid
@@ -26,28 +30,78 @@
     has already come off those lines (the subtotal holds it, and the line's tag says the amount): its row is the tag alone.
   endcomment
   assign order_codes = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
+  assign codes = cart.discount_applications | where: 'type', 'discount_code' | map: 'title' | uniq
+  assign field_id = 'CartDiscount-' | append: context
+  assign error_id = field_id | append: '-error'
+  assign message_empty = 'cart.discount_empty' | t
+  assign message_invalid = 'cart.discount_invalid' | t: code: '[code]'
+  assign message_failed = 'cart.discount_failed' | t
 -%}
 
-{%- capture code_rows -%}
-  {%- for discount_application in cart.discount_applications -%}
-    {%- if discount_application.type != 'discount_code' -%}
-      {%- continue -%}
-    {%- endif -%}
-    {%- assign discount_amount = discount_application.total_allocated_amount | money -%}
-    <li class="cart-summary__row cart-discount__row">
-      <span class="cart-discount__code">
-        <span class="visually-hidden">{{ 'cart.discount_code' | t }}</span>
-        <span data-verify-mask>{{ discount_application.title | escape }}</span>
-      </span>
-      {%- if order_codes contains discount_application.title -%}
-        <span data-verify-mask>{{ 'cart.discount_amount' | t: amount: discount_amount }}</span>
-      {%- endif -%}
-    </li>
-  {%- endfor -%}
-{%- endcapture -%}
+<cart-discount class="cart-discount" data-codes="{{ codes | json | escape }}">
+  {%- if settings.cart_show_discount -%}
+    <form class="cart-discount__form field" novalidate>
+      <label class="field__label" for="{{ field_id }}">{{ 'cart.discount_code' | t }}</label>
+      <div class="field__row">
+        <input
+          class="field__input"
+          type="text"
+          id="{{ field_id }}"
+          name="discount"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-describedby="{{ error_id }}"
+          data-cart-focus="code"
+        >
+        <button type="submit" class="button button--secondary" data-cart-focus="apply-code">
+          {{- 'cart.discount_apply' | t -}}
+        </button>
+      </div>
+      <p
+        class="field__error"
+        id="{{ error_id }}"
+        data-cart-discount-error
+        data-empty="{{ 'errors.field' | t: message: message_empty }}"
+        data-invalid="{{ 'errors.field' | t: message: message_invalid }}"
+        data-failed="{{ 'errors.field' | t: message: message_failed }}"
+        hidden
+      ></p>
+    </form>
+  {%- endif -%}
 
-{%- if code_rows != blank -%}
-  <ul class="cart-discount" role="list">
-    {{ code_rows }}
-  </ul>
+  {%- if codes.size > 0 -%}
+    <ul class="cart-discount__list" role="list">
+      {%- for discount_application in cart.discount_applications -%}
+        {%- if discount_application.type != 'discount_code' -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- assign discount_amount = discount_application.total_allocated_amount | money -%}
+        <li class="cart-summary__row cart-discount__row">
+          <span class="cart-discount__code">
+            <span class="visually-hidden">{{ 'cart.discount_code' | t }}</span>
+            <span data-verify-mask>{{ discount_application.title | escape }}</span>
+            {%- if settings.cart_show_discount -%}
+              <button
+                type="button"
+                class="cart-discount__remove"
+                data-code="{{ discount_application.title | escape }}"
+                data-cart-focus="code-{{ forloop.index }}"
+                aria-label="{{ 'cart.discount_remove' | t: code: discount_application.title }}"
+              >
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </button>
+            {%- endif -%}
+          </span>
+          {%- if order_codes contains discount_application.title -%}
+            <span data-verify-mask>{{ 'cart.discount_amount' | t: amount: discount_amount }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</cart-discount>
+
+{%- if settings.cart_show_discount -%}
+  <script src="{{ 'component-cart-discount.js' | asset_url }}" type="module"></script>
 {%- endif -%}
