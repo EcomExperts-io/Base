@@ -392,5 +392,10 @@
   "scroll_row": {
     "previous": "Scroll back",
     "next": "Scroll forward"
+  },
+  "blocks": {
+    "category_link": {
+      "placeholder": "Choose a collection"
+    }
   }
 }

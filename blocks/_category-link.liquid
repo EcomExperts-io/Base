@@ -1,0 +1,67 @@
+{% doc %}
+  One link of the Shop by category section (sections/shop-by-category.liquid):
+  a collection, named by its own title or by the label typed here, as a
+  full-width bar with an arrow. With no collection the theme editor shows
+  the label with no link, so the block can be found and filled; the
+  storefront shows nothing.
+
+  The link says what it is between `<!--category-link-->` marks, so the
+  section can gather the links into one list. The bar's look is the global
+  `.button` class in the section's "Link style"; its layout is the
+  section's own stylesheet, assets/section-shop-by-category.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign collection = block.settings.collection
+  assign link_label = block.settings.label | default: collection.title
+  if link_label == blank and request.design_mode
+    assign link_label = 'blocks.category_link.placeholder' | t
+  endif
+  assign link_style = section.settings.link_style | default: 'primary'
+-%}
+
+{%- if collection != blank or request.design_mode -%}
+  <!--category-link-->
+  <li class="shop-by-category__item" {{ block.shopify_attributes }}>
+    <a
+      class="button button--split{% if link_style != 'primary' %} button--{{ link_style }}{% endif %} shop-by-category__link"
+      {% if collection != blank %}
+        href="{{ collection.url }}"
+      {% else %}
+        role="link" aria-disabled="true"
+      {% endif %}
+    >
+      <span>{{ link_label | escape }}</span>
+      {{- 'icon-arrow.svg' | inline_asset_content -}}
+    </a>
+  </li>
+  <!--/category-link-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.category_link",
+  "tag": null,
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:names.collection"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blocks.category_link.label",
+      "info": "t:blocks.category_link.label_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.category_link"
+    }
+  ]
+}
+{% endschema %}

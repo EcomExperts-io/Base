@@ -1,0 +1,72 @@
+{
+  "sections": {
+    "shop_by_category": {
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shop by category",
+            "size": "large"
+          }
+        },
+        "l1": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "",
+            "label": ""
+          }
+        },
+        "l2": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "",
+            "label": ""
+          }
+        },
+        "l3": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "",
+            "label": ""
+          }
+        },
+        "l4": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "",
+            "label": "Better sleep"
+          }
+        },
+        "l5": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "",
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5"
+      ],
+      "settings": {
+        "image": "",
+        "image_position": "left",
+        "link_style": "outline",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      },
+      "type": "shop-by-category"
+    }
+  },
+  "order": [
+    "shop_by_category"
+  ]
+}

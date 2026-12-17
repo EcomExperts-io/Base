@@ -81,7 +81,9 @@
     "stat_with_image": "Stat with image",
     "check_item": "Check item",
     "flip_cards": "Flip cards",
-    "flip_card": "Flip card"
+    "flip_card": "Flip card",
+    "shop_by_category": "Shop by category",
+    "category_link": "Category link"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -590,6 +592,10 @@
       "footnote": "Footnote",
       "preset_heading": "What each part does",
       "preset_text": "<p>Hover over a card, or press it, to read more.</p>"
+    },
+    "shop_by_category": {
+      "link_style": "Link style",
+      "preset_heading": "Shop by category"
     }
   },
   "blocks": {
@@ -732,6 +738,10 @@
       "default_label": "Card label",
       "back_text": "Back of the card",
       "default_back_text": "<p>A few lines that show when the card turns over.</p>"
+    },
+    "category_link": {
+      "label": "Label",
+      "label_info": "Leave empty to use the collection's title."
     }
   }
 }

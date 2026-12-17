@@ -1,0 +1,79 @@
+/* =============================================================================
+   Shop by category
+   ============================================================================= */
+
+/**
+ * A picture beside a heading and a list of collection links, each a
+ * full-width bar with an arrow in one of the theme's button looks. Markup
+ * is sections/shop-by-category.liquid and blocks/_category-link.liquid. The
+ * picture comes first in the markup; from 750px the two are columns and
+ * "Image position" sets the picture's side.
+ */
+.shop-by-category {
+  --shop-by-category-gap: 3.2rem;
+  --shop-by-category-words-gap: 2rem;
+  --shop-by-category-list-gap: 0.8rem;
+  --shop-by-category-picture-ratio: 4 / 3;
+  --shop-by-category-picture-min: 48rem;
+  --shop-by-category-arrow: 1.4rem;
+
+  @media screen and (min-width: 750px) {
+    --shop-by-category-gap: 6.4rem;
+    --shop-by-category-words-gap: 2.4rem;
+    --shop-by-category-list-gap: 1.2rem;
+  }
+}
+
+.shop-by-category__inner {
+  display: grid;
+  gap: var(--shop-by-category-gap);
+  align-items: center;
+}
+
+.shop-by-category__inner--split {
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.shop-by-category__picture {
+  aspect-ratio: var(--shop-by-category-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--shop-by-category-picture-min);
+  }
+}
+
+.shop-by-category__picture > .picture {
+  block-size: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .shop-by-category--picture-right .shop-by-category__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.shop-by-category__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shop-by-category-words-gap);
+  min-inline-size: 0;
+}
+
+.shop-by-category__list {
+  display: grid;
+  gap: var(--shop-by-category-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-by-category__link .icon {
+  flex: none;
+  inline-size: var(--shop-by-category-arrow);
+  block-size: auto;
+}
