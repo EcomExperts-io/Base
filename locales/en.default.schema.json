@@ -75,7 +75,9 @@
     "brand_story": "Brand story",
     "image": "Image",
     "image_with_accordion": "Image with accordion",
-    "product_details": "Product details"
+    "product_details": "Product details",
+    "product_highlights": "Product highlights",
+    "highlight": "Highlight"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -568,6 +570,10 @@
       "preset_text_1": "<p>Add key product information here, such as fit, materials or care instructions.</p>",
       "preset_heading_2": "Fabric and care",
       "preset_text_2": "<p>Say what it is made of and how to look after it.</p>"
+    },
+    "product_highlights": {
+      "preset_heading": "Why it stands out",
+      "preset_text": "<p>A sentence on what the customer gets, then the highlights under it.</p>"
     }
   },
   "blocks": {
@@ -696,6 +702,11 @@
     "detail_row": {
       "image_1": "First image",
       "image_2": "Second image"
+    },
+    "highlight": {
+      "icon": "Icon",
+      "icon_info": "96 x 96px (recommended). Shown small, beside the text.",
+      "default_text": "Highlight"
     }
   }
 }

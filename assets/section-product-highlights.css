@@ -1,0 +1,123 @@
+/* =============================================================================
+   Product highlights
+   ============================================================================= */
+
+/**
+ * A picture beside words and a list of highlights, each a small icon and a
+ * few words. Markup is sections/product-highlights.liquid and
+ * blocks/_highlight.liquid. The picture comes first in the markup; from
+ * 750px the two are columns and "Image position" sets the picture's side.
+ */
+.product-highlights {
+  --product-highlights-gap: 3.2rem;
+  --product-highlights-words-gap: 2rem;
+  --product-highlights-list-gap: 1.2rem;
+  --product-highlights-item-gap: 1.6rem;
+  --product-highlights-icon: 4.8rem;
+  --product-highlights-icon-padding: 0.8rem;
+  --product-highlights-picture-ratio: 4 / 3;
+  --product-highlights-picture-min: 48rem;
+  --product-highlights-actions-gap: 1.2rem;
+
+  @media screen and (min-width: 750px) {
+    --product-highlights-gap: 6.4rem;
+    --product-highlights-words-gap: 2.4rem;
+  }
+}
+
+.product-highlights__inner {
+  display: grid;
+  gap: var(--product-highlights-gap);
+  align-items: center;
+}
+
+.product-highlights__inner--split {
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.product-highlights__picture {
+  aspect-ratio: var(--product-highlights-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--product-highlights-picture-min);
+  }
+}
+
+.product-highlights__picture > .picture {
+  block-size: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .product-highlights--picture-right .product-highlights__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.product-highlights__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--product-highlights-words-gap);
+  min-inline-size: 0;
+}
+
+.product-highlights__list {
+  display: grid;
+  gap: var(--product-highlights-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-highlights__item {
+  display: flex;
+  align-items: center;
+  gap: var(--product-highlights-item-gap);
+}
+
+/* The icon sits on the tint ground, as every picture does. */
+.product-highlights__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--product-highlights-icon);
+  block-size: var(--product-highlights-icon);
+  padding: var(--product-highlights-icon-padding);
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.product-highlights__icon-image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.product-highlights__text {
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  line-height: 1.4;
+}
+
+.product-highlights__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--product-highlights-actions-gap);
+  inline-size: 100%;
+}
+
+.product-highlights__actions > * {
+  flex: 1 1 100%;
+}
+
+.product-highlights__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}

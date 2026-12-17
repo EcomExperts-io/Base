@@ -39,6 +39,7 @@ export default defineConfig({
             { text: 'Predictive Results', link: '/sections/predictive-results' },
             { text: 'Product', link: '/sections/product' },
             { text: 'Product Details', link: '/sections/product-details' },
+            { text: 'Product Highlights', link: '/sections/product-highlights' },
             { text: 'Related Products', link: '/sections/related-products' },
             { text: 'Search', link: '/sections/search' }
           ]

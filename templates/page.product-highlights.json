@@ -1,0 +1,71 @@
+{
+  "sections": {
+    "product_highlights": {
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Why it stands out",
+            "size": "large"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Built to last, and backed for the long run.</p>"
+          }
+        },
+        "h1": {
+          "type": "_highlight",
+          "settings": {
+            "icon": "",
+            "text": "Free returns for 60 days"
+          }
+        },
+        "h2": {
+          "type": "_highlight",
+          "settings": {
+            "icon": "",
+            "text": "Made from recycled materials"
+          }
+        },
+        "h3": {
+          "type": "_highlight",
+          "settings": {
+            "icon": "",
+            "text": "Two-year warranty"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "link": "",
+            "style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "h1",
+        "h2",
+        "h3",
+        "button"
+      ],
+      "settings": {
+        "image": "",
+        "image_position": "right",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      },
+      "type": "product-highlights"
+    }
+  },
+  "order": [
+    "product_highlights"
+  ]
+}
