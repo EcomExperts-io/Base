@@ -401,6 +401,9 @@
   "sections": {
     "promo_banner": {
       "empty": "Choose a product for this banner."
+    },
+    "shop_the_look": {
+      "looks": "Looks"
     }
   }
 }

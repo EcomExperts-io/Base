@@ -1,0 +1,121 @@
+{
+  "sections": {
+    "shop_the_look": {
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shop the look",
+            "size": "large"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "View all",
+            "link": "",
+            "style": "outline"
+          }
+        },
+        "look_1": {
+          "type": "_look",
+          "settings": {
+            "image": ""
+          },
+          "blocks": {
+            "p1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": true,
+                "dot_x": 30,
+                "dot_y": 35
+              }
+            },
+            "p2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": true,
+                "dot_x": 62,
+                "dot_y": 58
+              }
+            },
+            "p3": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": false,
+                "dot_x": 50,
+                "dot_y": 50
+              }
+            },
+            "p4": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": true,
+                "dot_x": 78,
+                "dot_y": 80
+              }
+            }
+          },
+          "block_order": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ]
+        },
+        "look_2": {
+          "type": "_look",
+          "settings": {
+            "image": ""
+          },
+          "blocks": {
+            "p1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": true,
+                "dot_x": 40,
+                "dot_y": 30
+              }
+            },
+            "p2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "",
+                "show_dot": true,
+                "dot_x": 55,
+                "dot_y": 70
+              }
+            }
+          },
+          "block_order": [
+            "p1",
+            "p2"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "button",
+        "look_1",
+        "look_2"
+      ],
+      "settings": {
+        "show_vendor": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      },
+      "type": "shop-the-look"
+    }
+  },
+  "order": [
+    "shop_the_look"
+  ]
+}

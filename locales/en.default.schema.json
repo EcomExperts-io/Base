@@ -85,7 +85,9 @@
     "shop_by_category": "Shop by category",
     "category_link": "Category link",
     "promo_banner": "Promo banner",
-    "banner_with_collections": "Banner with collections"
+    "banner_with_collections": "Banner with collections",
+    "shop_the_look": "Shop the look",
+    "look": "Look"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -610,6 +612,9 @@
       "image_info": "2400 x 1600px (recommended). For a video, use the Video section.",
       "preset_heading": "The new season",
       "preset_text": "<p>A line on what is new, and where to start.</p>"
+    },
+    "shop_the_look": {
+      "preset_heading": "Shop the look"
     }
   },
   "blocks": {
@@ -760,6 +765,14 @@
     "collection_card": {
       "image_info": "Leave empty to use the collection's image.",
       "heading_info": "Leave empty to use the collection's title."
+    },
+    "look": {
+      "dots_info": "Add a product block for each product in the image. Its dot shows on the image where you set it."
+    },
+    "look_product": {
+      "show_dot": "Show dot on the image",
+      "dot_x": "Dot position from the left",
+      "dot_y": "Dot position from the top"
     }
   }
 }

@@ -1,0 +1,150 @@
+/* =============================================================================
+   Shop the look
+   ============================================================================= */
+
+/**
+ * Words, then a row of looks: each a large picture with numbered dots on
+ * it, beside the cards of its products. Markup is
+ * sections/shop-the-look.liquid, blocks/_look.liquid and
+ * blocks/_look-product.liquid; the row is assets/component-scroll-row.css
+ * and a card assets/component-product-card.css.
+ *
+ * A dot and its card take the same number from two CSS counters that the
+ * look resets, so they match without markup. Below 750px the picture sits
+ * above two cards across; from 750px the picture and the cards are two
+ * columns.
+ */
+.shop-the-look {
+  --shop-the-look-gap: 2.4rem;
+  --shop-the-look-head-gap: 1.6rem;
+  --shop-the-look-stage-gap: 1.6rem;
+  --shop-the-look-products-gap: 1.6rem;
+  --shop-the-look-picture-ratio: 4 / 5;
+  --shop-the-look-dot: 2.8rem;
+  --shop-the-look-number: 2.4rem;
+
+  @media screen and (min-width: 750px) {
+    --shop-the-look-gap: 3.2rem;
+    --shop-the-look-stage-gap: 3.2rem;
+    --shop-the-look-products-gap: 2.4rem;
+  }
+}
+
+.shop-the-look__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shop-the-look-gap);
+}
+
+.shop-the-look__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--shop-the-look-head-gap);
+}
+
+.shop-the-look__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shop-the-look-head-gap);
+  min-inline-size: 0;
+}
+
+.shop-the-look__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shop-the-look-head-gap);
+}
+
+/* <scroll-row> is a custom element; its own stylesheet sets its display. */
+.shop-the-look__look {
+  counter-reset: look-dot look-card;
+}
+
+.shop-the-look__stage {
+  display: grid;
+  gap: var(--shop-the-look-stage-gap);
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.shop-the-look__picture {
+  position: relative;
+  aspect-ratio: var(--shop-the-look-picture-ratio);
+}
+
+.shop-the-look__picture > .picture {
+  block-size: 100%;
+}
+
+.shop-the-look__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A numbered dot, centred on the point the merchant set. */
+.shop-the-look__dot {
+  position: absolute;
+  inset-inline-start: var(--dot-x, 50%);
+  inset-block-start: var(--dot-y, 50%);
+  display: grid;
+  place-items: center;
+  inline-size: var(--shop-the-look-dot);
+  block-size: var(--shop-the-look-dot);
+  border: var(--rule-control) solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+  translate: -50% -50%;
+  counter-increment: look-dot;
+}
+
+.shop-the-look__dot::before {
+  content: counter(look-dot);
+}
+
+/* A product with "Show dot" off still counts (display: none would not), so the cards after it match their dots. */
+.shop-the-look__dot--hidden {
+  visibility: hidden;
+}
+
+.shop-the-look__products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--shop-the-look-products-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The card's number, at its top right corner (the card's own badges sit at the left), matching its dot. */
+.shop-the-look__product {
+  position: relative;
+  min-inline-size: 0;
+  counter-increment: look-card;
+}
+
+.shop-the-look__product::before {
+  content: counter(look-card);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--shop-the-look-number);
+  block-size: var(--shop-the-look-number);
+  border-start-end-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+}

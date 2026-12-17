@@ -1,0 +1,84 @@
+{% doc %}
+  One look of the Shop the look section (sections/shop-the-look.liquid): a
+  large picture with numbered dots on it, beside the cards of the products
+  in it (blocks/_look-product.liquid). The look takes the products' dots
+  out of what they print and lays them over its picture; the cards stay in
+  their list. With no picture and no product nothing is drawn, except in
+  the theme editor, where an empty frame shows so the look can be found.
+
+  The look says what it is between `<!--look-->` marks, so the section can
+  set the looks in their row and its words above it.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- capture products_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign dots_html = ''
+  assign cards_html = ''
+  assign pieces = products_html | split: '<!--look-dot-->'
+  for piece in pieces
+    if forloop.first
+      assign cards_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/look-dot-->'
+    assign dots_html = dots_html | append: halves[0]
+    assign cards_html = cards_html | append: halves[1]
+  endfor
+  assign cards_html = cards_html | strip
+-%}
+
+{%- if block.settings.image != blank or cards_html != blank or request.design_mode -%}
+  <!--look-->
+  <li class="scroll-row__item shop-the-look__look" {{ block.shopify_attributes }}>
+    <div class="shop-the-look__stage">
+      <div class="shop-the-look__picture">
+        {% render 'component-picture',
+          image: block.settings.image,
+          ratio: 'auto',
+          sizes: '(min-width: 750px) 50vw, 100vw'
+        %}
+        {%- if dots_html != blank -%}
+          <div class="shop-the-look__dots">{{ dots_html }}</div>
+        {%- endif -%}
+      </div>
+      {%- if cards_html != blank -%}
+        <ul class="shop-the-look__products" role="list">{{ cards_html }}</ul>
+      {%- endif -%}
+    </div>
+  </li>
+  <!--/look-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.look",
+  "tag": null,
+  "blocks": [{ "type": "_look-product" }],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.look.dots_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.look",
+      "blocks": [
+        { "type": "_look-product", "settings": { "dot_x": 30, "dot_y": 40 } },
+        { "type": "_look-product", "settings": { "dot_x": 60, "dot_y": 65 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,154 @@
+{%- comment -%}
+  Looks a customer can buy: each a large picture with numbered dots on it,
+  beside the cards of the products in it. For the home page or a lookbook
+  page.
+
+  The heading, text and button blocks sit above the looks. Each look is a
+  private Look block (blocks/_look.liquid) holding its Product blocks
+  (blocks/_look-product.liquid). With more than one look they make a row
+  that swipes sideways, one look at a time, with back and next buttons
+  (assets/component-scroll-row.css and .js); without scripts the row still
+  scrolls. A dot and its card carry the same number.
+
+  With nothing to show the storefront gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-scroll-row.css' | asset_url | stylesheet_tag }}
+{{ 'section-shop-the-look.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-scroll-row.js' | asset_url }}" type="module"></script>
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign looks_html = ''
+  assign words_html = ''
+  assign look_count = 0
+  assign pieces = blocks_html | split: '<!--look-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/look-->'
+    assign looks_html = looks_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+    assign look_count = look_count | plus: 1
+  endfor
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+  assign track_id = 'ShopTheLook-' | append: section.id
+-%}
+
+{%- if copy_html != blank or actions_html != blank or look_count > 0 -%}
+  <div
+    class="shop-the-look palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="shop-the-look__inner container">
+      {%- if copy_html != blank or actions_html != blank -%}
+        <div class="shop-the-look__head">
+          <div class="shop-the-look__words">{{ copy_html }}</div>
+          {%- if actions_html != blank -%}
+            <div class="shop-the-look__actions">{{ actions_html }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if look_count > 0 -%}
+        <scroll-row class="scroll-row shop-the-look__row" data-desktop="row" style="--scroll-row-columns: 1; --scroll-row-item-width: 100%;">
+          <ul class="scroll-row__track" id="{{ track_id }}" role="list" tabindex="0" aria-label="{{ 'sections.shop_the_look.looks' | t }}">
+            {{ looks_html }}
+          </ul>
+          {%- if look_count > 1 -%}
+            {% render 'component-scroll-row-buttons', track_id: track_id %}
+          {%- endif -%}
+        </scroll-row>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.shop_the_look",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_look" }],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:settings.show_vendor",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.shop_the_look",
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "t:sections.shop_the_look.preset_heading" } },
+        { "type": "_look" }
+      ]
+    }
+  ]
+}
+{% endschema %}
