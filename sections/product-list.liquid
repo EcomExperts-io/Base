@@ -3,7 +3,8 @@
   collections a bar of pills sits above the list, one per collection, and
   choosing one swaps the list in place. Each pill is a link to its
   collection, so with scripts off it goes there. With no collection picked
-  the section lists the store's products.
+  the section lists the store's products. Products picked one by one
+  replace the collections: one list under the section's heading, no bar.
 
   Every collection's list is in the page; all but the first are hidden. The
   cards are the `_product-card` block, placed once: its rows are set on it,
@@ -25,12 +26,18 @@
     the list every store has.
   endcomment
   assign handles = ''
+  if section.settings.products.count > 0
+    assign handles = 'picked,'
+  endif
   for picked in section.settings.collections
+    if section.settings.products.count > 0
+      break
+    endif
     if picked.products_count > 0
       assign handles = handles | append: picked.handle | append: ','
     endif
   endfor
-  if section.settings.collections.count == 0
+  if handles == blank and section.settings.collections.count == 0
     assign handles = 'all'
   endif
   assign handles = handles | split: ','
@@ -39,9 +46,18 @@
 {%- capture panels -%}
   {%- for handle in handles -%}
     {%- liquid
-      assign list = collections[handle]
-      if list.products_count == 0
-        continue
+      if handle == 'picked'
+        assign list_products = section.settings.products
+        assign list_title = section.settings.heading
+        assign list_url = blank
+      else
+        assign list = collections[handle]
+        if list.products_count == 0
+          continue
+        endif
+        assign list_products = list.products
+        assign list_title = list.title
+        assign list_url = list.url
       endif
     -%}
     <div
@@ -52,13 +68,19 @@
         hidden
       {% endunless %}
     >
-      <div class="product-list__head">
-        <h2 class="product-list__title" data-verify-mask>{{ list.title | escape }}</h2>
-        <a href="{{ list.url }}" class="product-list__all">
-          {{- 'collection.view_all' | t -}}
-          <span class="visually-hidden">: {{ list.title | escape }}</span>
-        </a>
-      </div>
+      {%- if list_title != blank or list_url != blank -%}
+        <div class="product-list__head">
+          {%- if list_title != blank -%}
+            <h2 class="product-list__title" data-verify-mask>{{ list_title | escape }}</h2>
+          {%- endif -%}
+          {%- if list_url != blank -%}
+            <a href="{{ list_url }}" class="product-list__all">
+              {{- 'collection.view_all' | t -}}
+              <span class="visually-hidden">: {{ list_title | escape }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
 
       {%- comment -%}
         A product can be in two of the collections, and a card's form takes
@@ -66,7 +88,7 @@
         number, so no two forms on the page share an id.
       {%- endcomment -%}
       {%- capture cards -%}
-        {%- for product in list.products limit: section.settings.products_to_show -%}
+        {%- for product in list_products limit: section.settings.products_to_show -%}
           {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
         {%- endfor -%}
       {%- endcapture -%}
@@ -159,6 +181,13 @@
       "id": "collections",
       "label": "t:sections.product_list.collections",
       "info": "t:sections.product_list.collections_info",
+      "limit": 12
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:sections.product_list.products",
+      "info": "t:sections.product_list.products_info",
       "limit": 12
     },
     {

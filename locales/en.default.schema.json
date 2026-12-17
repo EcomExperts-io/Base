@@ -476,9 +476,11 @@
     "product_list": {
       "collections": "Collections",
       "collections_info": "With two or more, customers switch between them above the products. With none, the section lists all products.",
-      "heading_info": "Shown beside the collection links, with two or more collections.",
+      "heading_info": "Shown beside the collection links with two or more collections, and above picked products.",
       "default_heading": "Shop by collection",
-      "bar_color_scheme": "Collection bar color scheme"
+      "bar_color_scheme": "Collection bar color scheme",
+      "products": "Products",
+      "products_info": "Picked products replace the collections, under the heading."
     },
     "image_banner": {
       "caption_info": "Shown in a strip under the image on larger screens."
