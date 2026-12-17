@@ -5,6 +5,9 @@
  * the buttons, marks the row data-overflow while it has more than fits, and
  * disables a button at its end. A button moves the row by one item.
  *
+ * In the theme editor, selecting a block that sits in the row scrolls its
+ * item into view, as a slideshow shows the slide being edited.
+ *
  * Markup: a `.scroll-row__track` list and, from
  * snippets/component-scroll-row-buttons.liquid, buttons carrying
  * data-scroll-row-step="-1" and "1".
@@ -17,6 +20,7 @@ if (!customElements.get('scroll-row')) {
         super();
         this.onScroll = this.onScroll.bind(this);
         this.onClick = this.onClick.bind(this);
+        this.onBlockSelect = this.onBlockSelect.bind(this);
         this.frame = 0;
       }
 
@@ -25,6 +29,7 @@ if (!customElements.get('scroll-row')) {
         if (!this.track) return;
         this.track.addEventListener('scroll', this.onScroll, { passive: true });
         this.addEventListener('click', this.onClick);
+        this.addEventListener('shopify:block:select', this.onBlockSelect);
         this.resizeObserver = new ResizeObserver(() => this.update());
         this.resizeObserver.observe(this.track);
         this.update();
@@ -33,6 +38,7 @@ if (!customElements.get('scroll-row')) {
       disconnectedCallback() {
         this.track?.removeEventListener('scroll', this.onScroll);
         this.removeEventListener('click', this.onClick);
+        this.removeEventListener('shopify:block:select', this.onBlockSelect);
         this.resizeObserver?.disconnect();
         cancelAnimationFrame(this.frame);
       }
@@ -53,6 +59,15 @@ if (!customElements.get('scroll-row')) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const direction = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
         this.track.scrollBy({ left: step * distance * direction, behavior: reduce ? 'auto' : 'smooth' });
+      }
+
+      /** @param {Event} event */
+      onBlockSelect(event) {
+        if (!this.track) return;
+        const item = [...this.track.children].find((child) => child.contains(/** @type {Node} */ (event.target)));
+        if (!item) return;
+        const start = item.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
+        this.track.scrollBy({ left: start, behavior: 'auto' });
       }
 
       update() {
