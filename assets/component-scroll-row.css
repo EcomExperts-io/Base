@@ -45,7 +45,8 @@
   scroll-padding-inline: var(--scroll-row-bleed);
 }
 
-.scroll-row__item {
+/* Every child of the track is an item; the caller's own list items need no extra class. */
+.scroll-row__track > * {
   flex: 0 0 min(var(--scroll-row-item-width), 100%);
   min-width: 0;
   scroll-snap-align: start;
@@ -67,7 +68,7 @@
     scroll-padding-inline: 0;
   }
 
-  .scroll-row[data-desktop='row'] .scroll-row__item {
+  .scroll-row[data-desktop='row'] .scroll-row__track > * {
     flex-basis: calc((100% - (min(var(--scroll-row-columns, 3), 3) - 1) * var(--scroll-row-gap)) / min(var(--scroll-row-columns, 3), 3));
   }
 }
@@ -77,7 +78,7 @@
     grid-template-columns: repeat(var(--scroll-row-columns, 3), minmax(0, 1fr));
   }
 
-  .scroll-row[data-desktop='row'] .scroll-row__item {
+  .scroll-row[data-desktop='row'] .scroll-row__track > * {
     flex-basis: calc((100% - (var(--scroll-row-columns, 3) - 1) * var(--scroll-row-gap)) / var(--scroll-row-columns, 3));
   }
 }

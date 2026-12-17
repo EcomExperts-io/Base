@@ -35,7 +35,7 @@
 
 {%- if block.settings.image != blank or cards_html != blank or request.design_mode -%}
   <!--look-->
-  <li class="scroll-row__item shop-the-look__look" {{ block.shopify_attributes }}>
+  <li class="shop-the-look__look" {{ block.shopify_attributes }}>
     <div class="shop-the-look__stage">
       <div class="shop-the-look__picture">
         {% render 'component-picture',

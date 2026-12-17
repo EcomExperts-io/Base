@@ -62,3 +62,37 @@
   border: var(--rule-frame) dashed var(--color-text);
   font-size: var(--type-size-note);
 }
+
+/* In a row each cell keeps the width of a grid cell; the row is assets/component-scroll-row.css. */
+.featured-collections__row {
+  --scroll-row-item-width: 26rem;
+}
+
+/* "Name position: On image": the name and count sit on a strip at the foot of the picture, in the section's colours, so they read on any picture. */
+.featured-collections--names-on-image .collection-card {
+  --featured-collections-strip-inset: 1.2rem;
+  --featured-collections-strip-padding: 1.2rem;
+
+  display: grid;
+}
+
+.featured-collections--names-on-image .collection-card__picture,
+.featured-collections--names-on-image .collection-card__body {
+  grid-area: 1 / 1;
+}
+
+.featured-collections--names-on-image .collection-card__body {
+  /* A grid item takes z-index without a position, so the strip paints over the
+     positioned picture while the name's link still covers the whole card. */
+  z-index: 1;
+  align-self: end;
+  margin: var(--featured-collections-strip-inset);
+  padding: var(--featured-collections-strip-padding);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+/* The strip already names a collection with no picture. */
+.featured-collections--names-on-image .collection-card__blank {
+  display: none;
+}

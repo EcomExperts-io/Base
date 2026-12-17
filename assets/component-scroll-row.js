@@ -47,7 +47,7 @@ if (!customElements.get('scroll-row')) {
         const button = /** @type {HTMLElement} */ (event.target).closest('[data-scroll-row-step]');
         if (!button || !this.track) return;
         const step = Number(button.getAttribute('data-scroll-row-step'));
-        const item = this.track.querySelector('.scroll-row__item');
+        const item = this.track.firstElementChild;
         const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
         const distance = item ? item.getBoundingClientRect().width + gap : this.track.clientWidth;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

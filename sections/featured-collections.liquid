@@ -5,6 +5,11 @@
   With none picked, the store's collections, one row's worth. With nothing
   to show the storefront gets nothing and the theme editor a line saying
   what to add.
+
+  "Layout" sets the cells in a grid, or in a row that swipes sideways with
+  back and next buttons (assets/component-scroll-row.css and .js), as many
+  across as "Columns on desktop". "Name position" prints each name under
+  its picture, or on a strip at the picture's foot.
 {%- endcomment -%}
 
 {{ 'component-list-head.css' | asset_url | stylesheet_tag }}
@@ -12,6 +17,10 @@
 {{ 'component-collection-card.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'component-fit-text.js' | asset_url }}" type="module"></script>
 {{ 'section-featured-collections.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.layout == 'carousel' -%}
+  {{ 'component-scroll-row.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'component-scroll-row.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {%- liquid
   case section.settings.picture_shape
@@ -67,7 +76,7 @@
 
 {%- if cards != blank or request.design_mode -%}
   <div
-    class="featured-collections palette-{{ section.settings.color_scheme }} section-spacing"
+    class="featured-collections featured-collections--names-{{ section.settings.name_position }} palette-{{ section.settings.color_scheme }} section-spacing"
     style="
       --section-padding-top: {{ section.settings.padding_top }}px;
       --section-padding-bottom: {{ section.settings.padding_bottom }}px;
@@ -98,7 +107,27 @@
         </div>
       {%- endif -%}
 
-      {%- if cards != blank -%}
+      {%- if cards != blank and section.settings.layout == 'carousel' -%}
+        {%- liquid
+          assign track_id = 'CollectionList-' | append: section.id
+          assign row_label = section.settings.heading
+          if row_label == blank
+            assign row_label = 'collection.list_title' | t
+          endif
+        -%}
+        <scroll-row class="scroll-row" data-desktop="row" style="--scroll-row-columns: {{ columns }};">
+          <ul
+            class="scroll-row__track featured-collections__row"
+            id="{{ track_id }}"
+            role="list"
+            tabindex="0"
+            aria-label="{{ row_label | escape }}"
+          >
+            {{ cards }}
+          </ul>
+          {% render 'component-scroll-row-buttons', track_id: track_id %}
+        </scroll-row>
+      {%- elsif cards != blank -%}
         <ul class="featured-collections__grid" role="list">
           {{ cards }}
         </ul>
@@ -155,6 +184,26 @@
       "default": "portrait",
       "label": "t:settings.image_shape",
       "info": "t:settings.image_shape_info"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        { "value": "grid", "label": "t:options.grid" },
+        { "value": "carousel", "label": "t:options.carousel" }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "name_position",
+      "label": "t:sections.featured_collections.name_position",
+      "options": [
+        { "value": "below", "label": "t:options.below_image" },
+        { "value": "on-image", "label": "t:options.on_image" }
+      ],
+      "default": "below"
     },
     {
       "type": "checkbox",

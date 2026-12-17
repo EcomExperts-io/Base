@@ -190,7 +190,10 @@
     "whole": "Whole",
     "wide": "Wide",
     "wide_text_column": "Wide text column",
-    "yes": "Yes"
+    "yes": "Yes",
+    "grid": "Grid",
+    "below_image": "Below image",
+    "on_image": "On image"
   },
   "settings_schema": {
     "logo": {
@@ -501,7 +504,8 @@
     },
     "featured_collections": {
       "collections_info": "Shown in this order. Leave empty to show the store's collections, one row.",
-      "default_heading": "Collections"
+      "default_heading": "Collections",
+      "name_position": "Name position"
     },
     "blog_posts": {
       "blog": "Blog",
