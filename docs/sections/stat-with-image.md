@@ -10,7 +10,7 @@ One number that makes the point ("93% saw results in four weeks"), with words, a
 | CSS | `component-picture.css`, `section-stat-with-image.css` |
 | JS | `section-stat-with-image.js` |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_check-item.liquid` (private to this section) |
-| Demo template | `templates/page.stat-with-image.json` |
+| Templates | `templates/page.stat-with-image.json` |
 
 ## Settings
 
@@ -26,7 +26,7 @@ Besides `color_scheme` and the four paddings (`padding_top`, `padding_bottom`, `
 
 ## Behaviour
 
-The stat is a setting, printed large. When the page loads it counts up to its value once, as it comes into view (<stat-count>, assets/section-stat-with-image.js); with reduced motion, or without scripts, it shows its value at once, and a screen reader always hears the value, never the count.
+The stat is a setting, printed large. When the page loads it counts up to its value once, as it comes into view (`<stat-count>`, assets/section-stat-with-image.js); with reduced motion, or without scripts, it shows its value at once, and a screen reader always hears the value, never the count.
 
 The ticked lines are private Check item blocks (blocks/_check-item.liquid), each between `<!--check-item-->` marks: the section gathers them into one list under the words. The footnote is for the source of the number.
 

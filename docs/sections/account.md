@@ -10,13 +10,13 @@ The classic account page (customers/account): the title, who is signed in and "L
 | CSS | `component-account.css`, `component-pagination.css` |
 | JS | none |
 | Blocks | none |
-| Template | `templates/customers/account.json` |
+| Templates | `templates/customers/account.json` |
 
 ## Settings
 
 Besides `color_scheme` and the four paddings (`padding_top`, `padding_bottom`, `padding_top_mobile`, `padding_bottom_mobile`), handed to `.section-spacing` on the wrapper:
 
-None besides those.
+None: the blocks carry the content.
 
 ## Behaviour
 

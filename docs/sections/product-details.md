@@ -10,7 +10,7 @@ A product's details as rows that open (fit and features, fabric and care), each 
 | CSS | `component-picture.css`, `section-product-details.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/_detail-row.liquid` (private to this section) |
-| Demo template | `templates/page.product-details.json` |
+| Templates | `templates/page.product-details.json` |
 
 ## Settings
 

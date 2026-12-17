@@ -10,7 +10,7 @@ One product put forward: its title, its price, a few words and a link to it, bes
 | CSS | `component-picture.css`, `component-product-price.css`, `section-promo-banner.css` |
 | JS | none |
 | Blocks | `blocks/text.liquid` |
-| Demo template | `templates/page.promo-banner.json` |
+| Templates | `templates/page.promo-banner.json` |
 
 ## Settings
 

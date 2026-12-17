@@ -10,13 +10,13 @@ The classic activate-account page (customers/activate_account), opened from the 
 | CSS | `component-account.css`, `component-form.css` |
 | JS | `component-form-outcome.js` |
 | Blocks | none |
-| Template | `templates/customers/activate_account.json` |
+| Templates | `templates/customers/activate_account.json` |
 
 ## Settings
 
 Besides `color_scheme` and the four paddings (`padding_top`, `padding_bottom`, `padding_top_mobile`, `padding_bottom_mobile`), handed to `.section-spacing` on the wrapper:
 
-None besides those.
+None: the blocks carry the content.
 
 ## Behaviour
 

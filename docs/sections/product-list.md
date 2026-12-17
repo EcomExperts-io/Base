@@ -10,7 +10,7 @@ Products from the collections a merchant picks. With two or more collections a b
 | CSS | `component-picture.css`, `component-pill.css`, `component-product-card.css`, `section-product-list.css` |
 | JS | `component-product-card.js`, `section-product-list.js` |
 | Blocks | none |
-| Demo template | `templates/page.product-list.json` |
+| Templates | `templates/index.json`, `templates/page.about.json` |
 
 ## Settings
 

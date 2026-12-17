@@ -10,7 +10,7 @@
 | CSS | `component-collection-card.css`, `component-list-head.css`, `component-picture.css`, `component-scroll-row.css`, `section-featured-collections.css` |
 | JS | `component-fit-text.js`, `component-scroll-row.js` |
 | Blocks | none |
-| Demo template | `templates/page.featured-collections.json` |
+| Templates | `templates/index.json` |
 
 ## Settings
 

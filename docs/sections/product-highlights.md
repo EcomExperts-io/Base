@@ -10,7 +10,7 @@ What stands out about a product: a heading and text, a short list of highlights 
 | CSS | `component-picture.css`, `section-product-highlights.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_highlight.liquid` (private to this section) |
-| Demo template | `templates/page.product-highlights.json` |
+| Templates | `templates/page.product-highlights.json` |
 
 ## Settings
 

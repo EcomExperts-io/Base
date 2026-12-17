@@ -10,7 +10,7 @@ A brand's story: words (heading, text, buttons) beside one or more pictures, eac
 | CSS | `component-picture.css`, `section-brand-story.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_story-image.liquid` (private to this section) |
-| Demo template | `templates/page.brand-story.json` |
+| Templates | `templates/page.brand-story.json` |
 
 ## Settings
 

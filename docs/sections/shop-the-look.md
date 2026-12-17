@@ -10,7 +10,7 @@ Looks a customer can buy: each a large picture with numbered dots on it, beside 
 | CSS | `component-picture.css`, `component-product-card.css`, `component-product-price.css`, `component-scroll-row.css`, `section-shop-the-look.css` |
 | JS | `component-product-card.js`, `component-scroll-row.js` |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_look.liquid` (private to this section) |
-| Demo template | `templates/page.shop-the-look.json` |
+| Templates | `templates/page.shop-the-look.json` |
 
 ## Settings
 

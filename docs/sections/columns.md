@@ -10,7 +10,7 @@ Columns: two to four across on desktop, each a picture, a big figure, a name, a 
 | CSS | `component-picture.css`, `section-columns.css` |
 | JS | none |
 | Blocks | `blocks/_column.liquid` (private to this section) |
-| Demo template | `templates/page.columns.json` |
+| Templates | `templates/index.json`, `templates/page.about.json`, `templates/product.landing.json` |
 
 ## Settings
 

@@ -10,7 +10,7 @@ Words beside a grid of cards that turn over: a picture and a label on the front,
 | CSS | `section-flip-cards.css` |
 | JS | `section-flip-cards.js` |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_flip-card.liquid` (private to this section) |
-| Demo template | `templates/page.flip-cards.json` |
+| Templates | `templates/page.flip-cards.json` |
 
 ## Settings
 

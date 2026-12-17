@@ -10,7 +10,7 @@ The classic login page (customers/login): the email and password form, with Sign
 | CSS | `component-account.css`, `component-form.css` |
 | JS | `component-form-outcome.js` |
 | Blocks | none |
-| Template | `templates/customers/login.json` |
+| Templates | `templates/customers/login.json` |
 
 ## Settings
 

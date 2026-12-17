@@ -10,7 +10,7 @@ A large banner with words, beside one or two collection cards. For the top of th
 | CSS | `component-collection-card.css`, `component-picture.css`, `section-banner-with-collections.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_collection-card.liquid` (private to this section) |
-| Demo template | `templates/page.banner-with-collections.json` |
+| Templates | `templates/page.banner-with-collections.json` |
 
 ## Settings
 

@@ -10,7 +10,7 @@ Words beside a picture, with a list of rows that open (how it is made, what is i
 | CSS | `component-picture.css`, `section-image-with-accordion.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/button.liquid`, `blocks/_accordion-row.liquid` (private to this section) |
-| Demo template | `templates/page.image-with-accordion.json` |
+| Templates | `templates/page.image-with-accordion.json` |
 
 ## Settings
 

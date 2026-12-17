@@ -10,7 +10,7 @@ A picture beside a list of collections, each a full-width link with an arrow. Fo
 | CSS | `component-picture.css`, `section-shop-by-category.css` |
 | JS | none |
 | Blocks | `blocks/heading.liquid`, `blocks/text.liquid`, `blocks/_category-link.liquid` (private to this section) |
-| Demo template | `templates/page.shop-by-category.json` |
+| Templates | `templates/page.shop-by-category.json` |
 
 ## Settings
 
