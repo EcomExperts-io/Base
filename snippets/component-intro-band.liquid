@@ -1,0 +1,122 @@
+{% doc %}
+  The band that opens a page: a breadcrumb, the page's title as the `h1`, an
+  optional line of text and an optional picture. Every page except the home
+  page and the product page starts with it. The caller loads
+  assets/component-intro-band.css, and assets/component-picture.css when it
+  passes an image. The snippet loads assets/component-fit-text.js itself: a
+  word too long for the title's column sets the title smaller.
+
+  A page that is not a place in the store (search results) passes `label`:
+  one line stands where the breadcrumb is, and the band takes more room
+  above it. Such a page's title is a sentence, so it can be set one step
+  smaller (`size: 'statement'`) and be followed by `content`, a form.
+
+  From 750px the picture sits beside the title in the theme's frame, 4:3, with
+  its tag. On a phone it runs from edge to edge under the words at 16:9, with
+  a rule over it and no tag.
+
+  @param {string} [title] - The page's title: the collection's, the blog's, the page's. It is escaped here
+  @param {string} [title_html] - The title as a translated sentence, already escaped by `t`, in place of `title`
+  @param {string} scheme - The id of the colour scheme the band takes, from the caller's setting
+  @param {string} [text] - A line under the title, as HTML: a collection's description
+  @param {image} [image] - A picture beside the title: the collection's image
+  @param {string} [caption] - The picture's tag: the image's alt text
+  @param {boolean} [mono] - Print the picture in black and white (default: false)
+  @param {string} [parent_title] - A crumb between Home and this page: the blog of an article
+  @param {string} [parent_url] - Where that crumb leads
+  @param {string} [label] - One line in place of the breadcrumb, already translated: "Search"
+  @param {string} [size] - 'display' (default); 'statement', one step smaller, for a title that is a sentence; 'headline', a statement that goes on shrinking on a phone, for an article's title of several lines
+  @param {string} [meta] - Markup for one line over the title: an article's tag (`intro-band__meta-tag`), date and author, each in a `span`
+  @param {string} [content] - Markup under the title: a search form
+  @param {string} [spacing] - The four `--section-padding-*` properties, as a `style` value, when the band is the whole section and the section's padding settings space it: the 404 page
+
+  @example
+  {% render 'component-intro-band',
+    title: collection.title,
+    scheme: section.settings.intro_color_scheme,
+    text: collection.description,
+    image: collection.image,
+    caption: collection.image.alt,
+    mono: true
+  %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: a title only, a title of eight words (wraps, never cut), a
+  description of two paragraphs, an image, an image with no alt text (no tag),
+  a caption of twenty words (wraps inside the tag), a parent crumb, a label
+  with a statement title of sixty characters in one word (shrinks to the
+  title step, then breaks, never runs out of the band), content under the title, a meta line over a
+  headline title of ninety characters (wraps, never cut), spacing from a
+  section's settings with both ends at 0 (the words meet the band's edges).
+{%- endcomment -%}
+
+<script src="{{ 'component-fit-text.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign heading = title_html
+  if heading == blank
+    assign heading = title | escape
+  endif
+-%}
+
+{%- if heading != blank -%}
+  <div
+    class="intro-band{% if image != blank %} intro-band--pictured{% endif %}{% if label != blank %} intro-band--labelled{% endif %}{% if spacing != blank %} intro-band--spaced section-spacing{% endif %} palette-{{ scheme }}"
+    {% if spacing != blank %}
+      style="{{ spacing }}"
+    {% endif %}
+  >
+    <div class="intro-band__inner container">
+      {%- if label != blank -%}
+        <p class="intro-band__label">{{ label | escape }}</p>
+      {%- else -%}
+        <nav aria-label="{{ 'accessibility.breadcrumb' | t }}">
+          <ol class="intro-band__crumbs" role="list">
+            <li>
+              <a class="intro-band__crumb-link" href="{{ routes.root_url }}">{{ 'actions.home' | t }}</a>
+            </li>
+            {%- if parent_title != blank and parent_url != blank -%}
+              <li aria-hidden="true">/</li>
+              <li>
+                <a class="intro-band__crumb-link" href="{{ parent_url }}">{{ parent_title | escape }}</a>
+              </li>
+            {%- endif -%}
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" data-verify-mask>{{ heading }}</li>
+          </ol>
+        </nav>
+      {%- endif -%}
+
+      <div class="intro-band__body">
+        <div class="intro-band__text">
+          {%- if meta != blank -%}
+            <p class="intro-band__meta">{{ meta }}</p>
+          {%- endif -%}
+          <h1 class="intro-band__title{% if size == 'statement' or size == 'headline' %} intro-band__title--{{ size }}{% endif %}" data-verify-mask>
+            <fit-text>{{- heading -}}</fit-text>
+          </h1>
+          {%- if text != blank -%}
+            <div class="intro-band__lead" data-verify-mask>{{ text }}</div>
+          {%- endif -%}
+          {%- if content != blank -%}
+            <div class="intro-band__content">{{ content }}</div>
+          {%- endif -%}
+        </div>
+
+        {%- if image != blank -%}
+          <div class="intro-band__picture">
+            {% render 'component-picture',
+              image: image,
+              ratio: '4 / 3',
+              mono: mono,
+              caption: caption,
+              loading: 'eager',
+              sizes: '(min-width: 750px) 520px, 100vw'
+            %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

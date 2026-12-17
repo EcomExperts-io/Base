@@ -1,0 +1,70 @@
+{% doc %}
+  The selected variant's price with its old price and unit price, the volume
+  pricing note, the tax and shipping line and Shop Pay Installments. The price is re-rendered
+  when the variant changes (`data-variant-part`), with its "Sale" or
+  "Sold out" badge.
+
+  @example
+  {% content_for 'block', type: '_product-price', id: 'product-price' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign selected_variant = block_product.selected_or_first_available_variant
+-%}
+
+{%- if block_product != blank -%}
+  <div class="product__pricing" {{ block.shopify_attributes }}>
+    <div id="Price-{{ section.id }}-{{ block.id }}" class="product__price" role="status" data-variant-part>
+      {%- render 'component-product-price', product: block_product, use_variant: true, show_badges: true, price_class: 'price--large' -%}
+    </div>
+
+    {%- if block_product.quantity_price_breaks_configured? -%}
+      <p class="product__note" id="VolumeNote-{{ section.id }}-{{ block.id }}">
+        {{ 'price.volume_note' | t }}
+      </p>
+    {%- endif -%}
+
+    {%- liquid
+      assign tax_note_key = ''
+      if cart.duties_included and cart.taxes_included
+        assign tax_note_key = 'product.duties_and_taxes_included'
+      elsif cart.taxes_included
+        assign tax_note_key = 'product.taxes_included'
+      elsif cart.duties_included
+        assign tax_note_key = 'product.duties_included'
+      endif
+    -%}
+    {%- if tax_note_key != '' or shop.shipping_policy.body != blank -%}
+      <p class="product__note">
+        {%- if tax_note_key != '' -%}
+          {{ tax_note_key | t }}.
+        {%- endif %}
+        {% if shop.shipping_policy.body != blank -%}
+          {{ 'product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- comment -%} Shop Pay Installments: Shopify fills this form's banner from the selected variant. {%- endcomment -%}
+    {%- assign installment_form_id = 'product-form-installment-' | append: section.id | append: '-' | append: block.id -%}
+    {%- form 'product', block_product, id: installment_form_id, class: 'product__installments' -%}
+      <input type="hidden" name="id" value="{{ selected_variant.id }}" data-selected-variant-id>
+      {{ form | payment_terms }}
+    {%- endform -%}
+
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.price",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:names.price"
+    }
+  ]
+}
+{% endschema %}

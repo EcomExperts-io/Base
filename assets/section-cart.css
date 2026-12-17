@@ -1,0 +1,284 @@
+/* =============================================================================
+   Cart page
+   The page's own layout: the title, the labels over the lines, the line as a
+   row of four columns, the order note, and the summary as a tinted panel
+   beside the lines (under them on a phone). A line and the summary's rows
+   are component-cart.css. Markup is sections/cart.liquid.
+   ============================================================================= */
+
+.cart-page {
+  display: block; /* <cart-page> is a custom element. */
+}
+
+/* Title
+   ========================================================================== */
+.cart-page__head {
+  --cart-page-head-gap: 1.6rem;
+  --cart-page-head-space: 1.2rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cart-page-head-gap);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-block-end: var(--cart-page-head-space);
+
+  @media screen and (min-width: 750px) {
+    --cart-page-head-space: 2.4rem;
+  }
+}
+
+.cart-page__title {
+  margin: 0;
+  font-size: var(--type-size-title);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the way back to the shop is under the summary. */
+.cart-page__continue {
+  display: none;
+  font-size: var(--type-size-small);
+  text-underline-offset: 0.3em;
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    display: inline;
+  }
+}
+
+/* Lines and summary: one column, two from 990px
+   ========================================================================== */
+.cart-page__columns {
+  --cart-page-gap: 3.2rem;
+  --cart-page-summary: 40rem;
+
+  display: grid;
+  gap: var(--cart-page-gap);
+  align-items: start;
+
+  @media screen and (min-width: 990px) {
+    --cart-page-gap: 4.8rem;
+
+    grid-template-columns: minmax(0, 1fr) var(--cart-page-summary);
+  }
+}
+
+/* The line's columns are set here, so the labels over the lines share them. */
+.cart-page__main {
+  --cart-page-picture: 9.6rem;
+  --cart-page-quantity: 14rem;
+  --cart-page-total: 12rem;
+  --cart-page-column-gap: 2rem;
+
+  min-inline-size: 0;
+}
+
+/* The labels belong to the four columns, so they show with them. */
+.cart-page__labels {
+  --cart-page-labels-space: 0.8rem;
+
+  display: none;
+  padding-block-end: var(--cart-page-labels-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--type-size-note);
+  color: var(--color-muted);
+
+  @media screen and (min-width: 750px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--cart-page-quantity) var(--cart-page-total);
+    gap: var(--cart-page-column-gap);
+  }
+}
+
+.cart-page__labels > :last-child {
+  text-align: end;
+}
+
+/* From 750px a line is one row: picture, words, quantity over "Remove", total. */
+.cart-items--table .cart-item {
+  @media screen and (min-width: 750px) {
+    --cart-item-picture: var(--cart-page-picture);
+    --cart-item-gap: var(--cart-page-column-gap);
+    --cart-item-space: 2rem;
+    --cart-item-row-gap: 0.8rem;
+    --cart-item-price-size: var(--type-size-small);
+    --cart-item-option-size: var(--type-size-small);
+    --cart-item-control: var(--control-height-small);
+    --cart-item-total-top: 1rem;
+
+    grid-template-columns: var(--cart-item-picture) minmax(0, 1fr) var(--cart-page-quantity) var(--cart-page-total);
+    grid-template-areas: 'picture details controls total';
+  }
+}
+
+/* The row's two parts become columns of the line's own grid. */
+.cart-items--table .cart-item__foot {
+  @media screen and (min-width: 750px) {
+    display: contents;
+  }
+}
+
+.cart-items--table .cart-item__controls {
+  @media screen and (min-width: 750px) {
+    flex-direction: column;
+    grid-area: controls;
+    gap: var(--cart-item-text-gap);
+    align-items: flex-start;
+  }
+}
+
+.cart-items--table .cart-item__total {
+  @media screen and (min-width: 750px) {
+    grid-area: total;
+    align-self: start;
+    margin-inline-start: 0;
+    padding-block-start: var(--cart-item-total-top);
+  }
+}
+
+/* Order note: a row that opens
+   ========================================================================== */
+.cart-note {
+  --cart-note-row: var(--control-height);
+  --cart-note-space: 1.6rem;
+  --cart-note-label-size: var(--type-size-small);
+  --cart-note-size: 9.6rem;
+
+  /* Chrome slots a <details> element's content where the reset cannot reach it. */
+  box-sizing: border-box;
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.cart-note__summary {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--cart-note-space);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--cart-note-row);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  list-style: none;
+  cursor: pointer;
+}
+
+.cart-note__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The focus ring is drawn inside the row, where the page's edge cannot cut it on a phone. */
+.cart-note__summary:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: calc(var(--rule-focus) * -1);
+}
+
+.cart-note__sign {
+  flex: none;
+}
+
+.cart-note[open] .cart-note__sign-upright {
+  display: none;
+}
+
+.cart-note__body {
+  box-sizing: border-box;
+  padding-block-end: var(--cart-note-space);
+}
+
+.cart-note__label {
+  font-weight: var(--type-label-weight);
+  font-size: var(--cart-note-label-size);
+}
+
+.cart-note__input {
+  min-block-size: var(--cart-note-size);
+}
+
+/* Summary: a panel on its scheme's ground that stays in view from 990px
+   ========================================================================== */
+.cart-page__summary {
+  --cart-page-summary-padding: 2rem;
+  --cart-page-summary-stick: 2.4rem;
+
+  min-inline-size: 0;
+  padding: var(--cart-page-summary-padding);
+  border-radius: var(--radius);
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --cart-page-summary-padding: 2.4rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    position: sticky;
+    inset-block-start: var(--cart-page-summary-stick);
+  }
+}
+
+/* Under a header that stays, the panel stops below it. */
+:root:has(.header[data-sticky='always'], .header[data-sticky='on-scroll-up']) .cart-page__summary {
+  @media screen and (min-width: 990px) {
+    inset-block-start: calc(var(--header-height, 0px) + var(--cart-page-summary-stick));
+  }
+}
+
+.cart-summary__title {
+  margin: 0;
+  font-size: var(--type-size-body);
+  font-weight: var(--type-label-weight);
+  line-height: 1.3;
+}
+
+/* From 750px the way back to the shop is beside the title. */
+.cart-summary__link--continue {
+  @media screen and (min-width: 750px) {
+    display: none;
+  }
+}
+
+/* Empty cart: the title, a line and the way back, with room around them
+   ========================================================================== */
+.cart-page__band--empty {
+  --cart-page-empty-top: 2.4rem;
+  --cart-page-empty-bottom: 4.8rem;
+
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --cart-page-empty-top: 5.6rem;
+    --cart-page-empty-bottom: 2.4rem;
+  }
+}
+
+/* Padding, not margin: the section's own padding can be 0, and a margin would collapse out through it. */
+.cart-page__band--empty .cart-empty {
+  padding-block: var(--cart-page-empty-top) var(--cart-page-empty-bottom);
+}
+
+.cart-page__band--empty .cart-empty__title {
+  font-size: var(--type-size-title);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+/* A screen taller than the page, with the cart the page's last section: the band grows down to the footer, so no bare ground shows under a coloured band (as the 404 band does). The page's main area hands its spare height to this section, and the section to its band. */
+.content-for-layout:has(> .shopify-section:last-child > .cart-page) {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-for-layout > .shopify-section:last-child:has(> .cart-page),
+.content-for-layout > .shopify-section:last-child > .cart-page,
+.content-for-layout > .shopify-section:last-child > .cart-page > [data-cart-content] {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.content-for-layout > .shopify-section:last-child > .cart-page > [data-cart-content] > .cart-page__band {
+  flex: 1 0 auto;
+}

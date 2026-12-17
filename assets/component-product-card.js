@@ -1,30 +1,45 @@
+/**
+ * <product-card> — a product in a list.
+ *
+ * The card's bar adds the product to the cart. The cart engine handles the
+ * submit; this element only says the bar is busy, from the submit until the
+ * engine reports the outcome (`cart:change` or `cart:error`), so the bar
+ * keeps its colours while it waits.
+ *
+ * @extends HTMLElement
+ */
 export class ProductCard extends HTMLElement {
-  constructor() {
-    super();
-  }
-
   connectedCallback() {
-    this.querySelectorAll('.color-swatch').forEach((s) => s.addEventListener('click', this.onSwatchClick.bind(this)));
+    this.addEventListener('submit', this.onSubmit);
+    document.addEventListener('cart:change', this.onCartSettled);
+    document.addEventListener('cart:error', this.onCartSettled);
   }
 
-  onSwatchClick(event) {
-    const swatch = event.target;
-    const productImage = this.querySelector(`[data-product-image="${this.dataset.productId}"]`);
-    const swatchImageElement = swatch.querySelector('.data-variant-image');
-    let newImageUrl = swatchImageElement ? swatchImageElement.getAttribute('src') : null;
-    let newSrcset = swatchImageElement ? swatchImageElement.getAttribute('srcset') : null;
-    if (newImageUrl === null) {
-      newImageUrl = swatch ? swatch.getAttribute('src') : null;
-      newSrcset = swatch ? swatch.getAttribute('srcset') : null;
-    }
-    this.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('selected'));
-    swatch.classList.add('selected');
-
-    if (productImage && newImageUrl) {
-      productImage.src = newImageUrl;
-      productImage.srcset = newSrcset;
-    }
+  disconnectedCallback() {
+    this.removeEventListener('submit', this.onSubmit);
+    document.removeEventListener('cart:change', this.onCartSettled);
+    document.removeEventListener('cart:error', this.onCartSettled);
   }
+
+  /** @returns {HTMLButtonElement | null} The bar, when it is a button that adds to the cart: a card's, or a compact row's. */
+  get bar() {
+    return this.querySelector('button[name="add"]');
+  }
+
+  /**
+   * @param {SubmitEvent} event
+   */
+  onSubmit = (event) => {
+    const form = /** @type {HTMLFormElement} */ (event.target);
+    if (!(form.getAttribute('action') || '').includes('/cart/add')) return;
+
+    this.bar?.setAttribute('aria-busy', 'true');
+  };
+
+  /** The cart engine answered, with a change or an error: the bar is no longer busy. */
+  onCartSettled = () => {
+    this.bar?.removeAttribute('aria-busy');
+  };
 }
 
 if (!customElements.get('product-card')) {

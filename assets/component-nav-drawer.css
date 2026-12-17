@@ -1,0 +1,201 @@
+/* =============================================================================
+   Menu drawer
+   The menu on a phone: a head, the links three levels deep, and the country
+   and language pickers at the foot. Markup is
+   snippets/component-nav-drawer.liquid and component-nav-list.liquid.
+   ============================================================================= */
+
+/* The drawer leaves a strip of the page showing at the end, as a way out. */
+.nav-drawer {
+  --overlay-dialog-width: 40rem;
+  --nav-drawer-strip: 4rem;
+  --nav-drawer-padding: 2rem;
+
+  inline-size: min(100% - var(--nav-drawer-strip), var(--overlay-dialog-width));
+}
+
+.nav-drawer__panel {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+/* Head: the title and a close button. */
+.nav-drawer__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-block-size: 6.4rem;
+  padding-inline: var(--nav-drawer-padding) 1.2rem;
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.nav-drawer__title {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1.2;
+}
+
+.nav-drawer__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
+  }
+}
+
+.nav-drawer__close .icon {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+}
+
+/* The list scrolls; the head and the foot stay. */
+.nav-drawer__nav {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nav-drawer__foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: var(--nav-drawer-padding);
+  background: var(--color-tint);
+}
+
+/* Menu list
+   Three levels, each row on a thin line. Every row is a link or a
+   <summary>; the ring is drawn inside it, where the drawer's edge cannot
+   cut it.
+   ========================================================================== */
+.nav-list {
+  --nav-list-padding: 2rem;
+  --nav-list-indent: 3.2rem;
+  --nav-list-ring: calc(-1 * var(--rule-focus));
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list__groups,
+.nav-list__rows {
+  /* What a <details> holds sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A <details> and its <summary> sit outside the box-sizing reset. */
+.nav-list__branch {
+  box-sizing: border-box;
+}
+
+.nav-list__top,
+.nav-list__group,
+.nav-list__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-block-size: 5.2rem;
+  padding-block: 1.2rem;
+  padding-inline: var(--nav-list-padding);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: 1.7rem;
+  line-height: 1.4;
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+  list-style: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav-list__top:focus-visible,
+.nav-list__group:focus-visible,
+.nav-list__row:focus-visible {
+  outline-offset: var(--nav-list-ring);
+}
+
+.nav-list__top::-webkit-details-marker,
+.nav-list__group::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .nav-list__top:hover,
+  .nav-list__group:hover,
+  .nav-list__row:hover {
+    background: var(--color-tint);
+  }
+}
+
+.nav-list [aria-current='page'] {
+  text-decoration: underline;
+}
+
+/* First level: the weight of a link. */
+.nav-list__top {
+  font-weight: var(--type-label-weight);
+}
+
+/* The sign is decoration: the <details> says whether it is open. A chevron that turns down when the row opens. */
+.nav-list__sign {
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  rotate: 45deg;
+}
+
+.nav-list__branch[open] > summary > .nav-list__sign {
+  rotate: 135deg;
+}
+
+/* Second level: indented, a little smaller, on the tint. */
+.nav-list__groups {
+  background: var(--color-tint);
+}
+
+.nav-list__group {
+  padding-inline-start: var(--nav-list-indent);
+  font-size: var(--type-size-body);
+}
+
+/* Third level: indented once more. */
+.nav-list__row {
+  min-block-size: 4.4rem;
+  padding-block: 1rem;
+  padding-inline-start: calc(var(--nav-list-indent) + 1.6rem);
+  font-size: var(--type-size-small);
+}
+
+.nav-list__name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.nav-list__row--all {
+  font-weight: var(--type-label-weight);
+}

@@ -1,0 +1,36 @@
+/* =============================================================================
+   Related products
+   ============================================================================= */
+
+/**
+ * "You may also like": a heading over a grid of cards. Markup is
+ * sections/related-products.liquid; the cards and the grid they sit in are
+ * assets/component-product-card.css.
+ */
+.related-products {
+  display: block; /* <product-recommendations> is a custom element. It keeps its place, with no height, while it waits for Shopify's answer. */
+}
+
+.related-products__band {
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+.related-products__inner {
+  --related-products-gap: 2.4rem;
+
+  display: grid;
+  gap: var(--related-products-gap);
+
+  @media screen and (min-width: 750px) {
+    --related-products-gap: 3.2rem;
+  }
+}
+
+.related-products__heading {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}

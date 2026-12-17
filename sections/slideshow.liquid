@@ -1,0 +1,311 @@
+{%- comment -%}
+  Slides side by side in one row, one on the screen at a time, and a black
+  strip under them that stands still while they move. Each slide is an
+  Image banner (blocks/_slide.liquid). The row scrolls sideways and snaps
+  on each slide, so a finger swipes it with no script; <slide-show>
+  (assets/section-slideshow.js) adds the strip's controls and the timer.
+
+  The strip: a pause cell when the slides change by themselves (a light play
+  cell once paused), the showing slide's caption, one numbered cell per
+  slide with the showing one light, then back and next. Below 750px the
+  caption takes the first line and the cells the second. One slide is a
+  banner: the strip keeps its caption only, and goes when that is empty.
+  With no slide the section prints nothing; the editor says how to add one.
+  The strip is the slides' tag, so it takes the "Image color scheme" as the
+  Image banner's tag does; the section's colour scheme is the boxes'.
+
+  The captions are written by the slides between two marks; they are
+  lifted out here and printed in the strip, all but the first hidden.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-slideshow.js' | asset_url }}" type="module"></script>
+
+{%- capture slides_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign slide_count = section.blocks.size
+  assign parts = slides_html | prepend: '<!--slides-->' | split: '<!--slide:caption-->'
+  assign row_html = parts | first | remove: '<!--slides-->'
+  assign first_caption = ''
+-%}
+
+{%- capture captions_html -%}
+  {%- for part in parts offset: 1 -%}
+    {%- liquid
+      assign pieces = part | prepend: '<!---->' | split: '<!--/slide:caption-->'
+      assign caption = pieces | first | remove_first: '<!---->'
+      if forloop.first
+        assign first_caption = caption
+      endif
+    -%}
+    <span class="slideshow__caption-text" data-slideshow-caption{% unless forloop.first %} hidden{% endunless %}>
+      {{- caption -}}
+    </span>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture row_html -%}
+  {{- row_html -}}
+  {%- for part in parts offset: 1 -%}
+    {{- part | split: '<!--/slide:caption-->' | last -}}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- liquid
+  assign show_strip = true
+  if slide_count < 2 and first_caption == blank
+    assign show_strip = false
+  endif
+  assign caption_words = captions_html | strip_html | strip
+  assign autoplay = false
+  if section.settings.autoplay and slide_count > 1
+    assign autoplay = true
+  endif
+-%}
+
+{%- if slide_count > 0 or request.design_mode -%}
+  <slide-show
+    class="slideshow palette-{{ section.settings.color_scheme }} section-spacing"
+    role="region"
+    aria-roledescription="{{ 'slideshow.carousel' | t }}"
+    aria-label="{{ 'slideshow.label' | t }}"
+    data-interval="{{ section.settings.autoplay_speed }}"
+    {% if autoplay %}
+      data-autoplay
+    {% endif %}
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    {%- if slide_count > 0 -%}
+      <div class="slideshow__row" id="SlideshowRow-{{ section.id }}" data-slideshow-row>
+        {{- row_html -}}
+      </div>
+
+      {%- if show_strip -%}
+        <div class="slideshow__strip palette-{{ settings.picture_color_scheme }}">
+          <div class="slideshow__bar{% if caption_words == blank %} slideshow__bar--no-caption{% endif %}">
+            {%- if autoplay -%}
+              <button
+                type="button"
+                class="slideshow__cell slideshow__toggle"
+                aria-controls="SlideshowRow-{{ section.id }}"
+                aria-label="{{ 'slideshow.pause' | t }}"
+                data-slideshow-toggle
+                data-label-pause="{{ 'slideshow.pause' | t }}"
+                data-label-play="{{ 'slideshow.play' | t }}"
+                data-text-pause="{{ 'actions.pause' | t }}"
+                data-text-play="{{ 'actions.play' | t }}"
+              >
+                <svg
+                  class="slideshow__icon slideshow__icon--pause"
+                  aria-hidden="true"
+                  focusable="false"
+                  width="12"
+                  height="14"
+                  viewBox="0 0 12 14"
+                  fill="currentColor"
+                >
+                  <path d="M0 0h4v14H0zM8 0h4v14H8z"/>
+                </svg>
+                <svg
+                  class="slideshow__icon slideshow__icon--play"
+                  aria-hidden="true"
+                  focusable="false"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="currentColor"
+                >
+                  <path d="M2 0l12 7-12 7z"/>
+                </svg>
+                <span data-slideshow-toggle-text>{{ 'actions.pause' | t }}</span>
+              </button>
+            {%- endif -%}
+
+            <span class="slideshow__caption">
+              {{- captions_html -}}
+            </span>
+
+            {%- if slide_count > 1 -%}
+              <div class="slideshow__controls">
+                {%- for i in (1..slide_count) -%}
+                  <button
+                    type="button"
+                    class="slideshow__cell slideshow__number"
+                    aria-controls="SlideshowRow-{{ section.id }}"
+                    aria-label="{{ 'slideshow.go_to' | t: number: i }}"
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                    data-slideshow-go="{{ forloop.index0 }}"
+                  >
+                    {{- i -}}
+                  </button>
+                {%- endfor -%}
+
+                <span class="slideshow__gap"></span>
+
+                <button
+                  type="button"
+                  class="slideshow__cell slideshow__step"
+                  aria-controls="SlideshowRow-{{ section.id }}"
+                  aria-label="{{ 'slideshow.previous' | t }}"
+                  data-slideshow-step="-1"
+                >
+                  <svg
+                    class="slideshow__icon"
+                    aria-hidden="true"
+                    focusable="false"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 26 26"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  >
+                    <path d="M16 5l-8 8 8 8"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="slideshow__cell slideshow__step"
+                  aria-controls="SlideshowRow-{{ section.id }}"
+                  aria-label="{{ 'slideshow.next' | t }}"
+                  data-slideshow-step="1"
+                >
+                  <svg
+                    class="slideshow__icon"
+                    aria-hidden="true"
+                    focusable="false"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 26 26"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  >
+                    <path d="M10 5l8 8-8 8"/>
+                  </svg>
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- elsif request.design_mode -%}
+      <p class="slideshow__empty container">{{ 'editor.slideshow_empty' | t }}</p>
+    {%- endif -%}
+  </slide-show>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.slideshow",
+  "tag": "section",
+  "max_blocks": 6,
+  "blocks": [{ "type": "_slide" }],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.slideshow.autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:sections.slideshow.autoplay_speed",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 6,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.slideshow",
+      "blocks": [
+        {
+          "type": "_slide",
+          "blocks": [
+            { "type": "text", "settings": { "text": "t:settings.default_slide_label", "style": "label" } },
+            { "type": "heading", "settings": { "size": "small" } },
+            { "type": "text", "settings": { "text": "t:settings.default_slide_text" } },
+            { "type": "button" }
+          ]
+        },
+        {
+          "type": "_slide",
+          "settings": { "box_position": "right" },
+          "blocks": [
+            { "type": "text", "settings": { "text": "t:settings.default_slide_label", "style": "label" } },
+            { "type": "heading", "settings": { "size": "small" } },
+            { "type": "text", "settings": { "text": "t:settings.default_slide_text" } },
+            { "type": "button" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,37 @@
+{% doc %}
+  The selected variant's SKU. It keeps its place when a variant has none,
+  so the lines under it do not jump, and is re-rendered when the variant
+  changes (`data-variant-part`).
+
+  @example
+  {% content_for 'block', type: '_product-sku', id: 'product-sku' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign selected_variant = block_product.selected_or_first_available_variant
+-%}
+
+{%- if block_product != blank -%}
+  <p
+    {{ block.shopify_attributes }}
+    class="product__sku{% if selected_variant.sku.size == 0 %} product__sku--empty{% endif %}"
+    id="Sku-{{ section.id }}-{{ block.id }}"
+    data-variant-part
+  >
+    {{- selected_variant.sku -}}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.sku",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:names.sku"
+    }
+  ]
+}
+{% endschema %}

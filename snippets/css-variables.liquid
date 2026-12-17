@@ -1,88 +1,118 @@
 {% doc %}
-  Injects theme CSS custom properties for typography and color schemes.
-  Outputs font-face rules and per-scheme variables used across the theme.
+  Theme tokens that come from settings. Declares the three font families
+  (body, heading, label), sets the type and layout tokens on :root, and
+  writes one palette class per colour scheme. Every colour token holds a
+  real colour, so it is used bare: `color: var(--color-text)`. Muted text,
+  the two line greys and the tint are mixed from the scheme's text and
+  background, so every scheme gets its own. Muted text keeps 4.5:1 and the
+  strong line (a field's, a pill's border) 3:1 on the default schemes; the
+  plain line is a divider and carries no meaning.
+
+  The tokens that never change with a setting (rule weights, type sizes,
+  control heights) are at the top of `assets/critical.css`.
 
   @example
   {% render 'css-variables' %}
 {% enddoc %}
 
 {% style %}
-  [x-cloak] {
-    display: none !important;
+  {%- liquid
+    assign type_roles = 'body,heading,label' | split: ','
+    for role in type_roles
+      case role
+        when 'body'
+          assign face = settings.font_body
+        when 'heading'
+          assign face = settings.font_heading
+        else
+          assign face = settings.font_label
+      endcase
+
+      comment
+        Bold is three steps heavier than the chosen weight, so a 500 body gets
+        an 800 bold. A family without that face falls back to its 700, and to
+        the chosen face when 700 would be lighter.
+      endcomment
+      assign face_bold = face | font_modify: 'weight', '+300'
+      unless face_bold
+        assign face_bold = face | font_modify: 'weight', 'bold'
+      endunless
+      unless face_bold
+        assign face_bold = face
+      endunless
+      assign face_weight = face.weight | plus: 0
+      assign face_bold_weight = face_bold.weight | plus: 0
+      if face_bold_weight < face_weight
+        assign face_bold = face
+        assign face_bold_weight = face_weight
+      endif
+      if role == 'body'
+        assign body_bold_weight = face_bold_weight
+        comment
+          A family with one weight has no bold face; ask for a heavier weight
+          anyway so the browser draws bold text bolder than the rest.
+        endcomment
+        if face_bold_weight == face_weight
+          assign body_bold_weight = face_weight | plus: 300 | at_most: 900
+        endif
+      endif
+
+      assign face_italic = face | font_modify: 'style', 'italic'
+      assign face_bold_italic = face_bold | font_modify: 'style', 'italic'
+
+      echo face | font_face: font_display: 'swap'
+      echo face_italic | font_face: font_display: 'swap'
+      if face_bold_weight > face_weight
+        echo face_bold | font_face: font_display: 'swap'
+        echo face_bold_italic | font_face: font_display: 'swap'
+      endif
+    endfor
+  -%}
+
+  :root {
+    --type-body-family: {{ settings.font_body.family }}, {{ settings.font_body.fallback_families }};
+    --type-body-style: {{ settings.font_body.style }};
+    --type-body-weight: {{ settings.font_body.weight }};
+    --type-body-weight-bold: {{ body_bold_weight }};
+    --type-heading-family: {{ settings.font_heading.family }}, {{ settings.font_heading.fallback_families }};
+    --type-heading-style: {{ settings.font_heading.style }};
+    --type-heading-weight: {{ settings.font_heading.weight }};
+    --type-label-family: {{ settings.font_label.family }}, {{ settings.font_label.fallback_families }};
+    --type-label-style: {{ settings.font_label.style }};
+    --type-label-weight: {{ settings.font_label.weight }};
+    --container-max-width: {{ settings.page_width }}px;
+    --container-gutter: {{ settings.page_margin }}px;
   }
-  
-  {% # Loads all font variantions with display: swap %}
-  {{ settings.type_body_font | font_face: font_display: 'swap' }}
-  {{ settings.type_body_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_body_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_body_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-
-  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
-  {{ settings.type_heading_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_heading_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_heading_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-
-
-
-
 
   {% for scheme in settings.color_schemes -%}
-    {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
-    {% if forloop.index == 1 -%}
-      :root,
-    {%- endif %}
-    .color-{{ scheme.id }} {
-      --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
-      {% if scheme.settings.background_gradient != empty %}
-        --gradient-background: {{ scheme.settings.background_gradient }};
-      {% else %}
-        --gradient-background: {{ scheme.settings.background }};
-      {% endif %}
-
-      {% liquid
-        assign background_color = scheme.settings.background
-        assign background_color_brightness = background_color | color_brightness
-        if background_color_brightness <= 26
-          assign background_color_contrast = background_color | color_lighten: 50
-        elsif background_color_brightness <= 65
-          assign background_color_contrast = background_color | color_lighten: 5
-        else
-          assign background_color_contrast = background_color | color_darken: 25
-        endif
-      %}
-
-      --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --color-background-contrast: {{ background_color_contrast.red }},{{ background_color_contrast.green }},{{ background_color_contrast.blue }};
-      --color-shadow: {{ scheme.settings.shadow.red }},{{ scheme.settings.shadow.green }},{{ scheme.settings.shadow.blue }};
-      --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
-      --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
-      --color-secondary-button: {{ scheme.settings.secondary_button.red }},{{ scheme.settings.secondary_button.green }},{{ scheme.settings.secondary_button.blue }};
-      --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
-      --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
-      --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
-      --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
-      --payment-terms-background-color: rgb({{ scheme.settings.background.rgb }});
+    {%- if forloop.first %}:root,{% endif %}
+    .palette-{{ scheme.id }} {
+      --color-surface: {{ scheme.settings.background }};
+      {%- if scheme.settings.background_gradient != empty %}
+        --color-surface-fill: {{ scheme.settings.background_gradient }};
+      {%- else %}
+        --color-surface-fill: {{ scheme.settings.background }};
+      {%- endif %}
+      --color-text: {{ scheme.settings.text }};
+      --color-primary: {{ scheme.settings.primary }};
+      --color-on-primary: {{ scheme.settings.on_primary }};
+      --color-secondary: {{ scheme.settings.secondary }};
+      --color-on-secondary: {{ scheme.settings.on_secondary }};
+      --color-link: {{ scheme.settings.link }};
+      --color-muted: color-mix(in srgb, var(--color-text) 66%, var(--color-surface));
+      --color-line-strong: color-mix(in srgb, var(--color-text) 50%, var(--color-surface));
+      --color-line: color-mix(in srgb, var(--color-text) 12%, var(--color-surface));
+      --color-tint: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+      {% # Read by Shopify's Shop Pay Installments banner; the name is Shopify's. %}
+      --payment-terms-background-color: {{ scheme.settings.background }};
     }
   {% endfor %}
 
-  {{ scheme_classes | prepend: 'body' }} {
-    color: rgba(var(--color-foreground), 0.75);
-    background-color: rgb(var(--color-background));
-  }
-
-
-  :root {
-    --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-    --font-body-style: {{ settings.type_body_font.style }};
-    --font-body-weight: {{ settings.type_body_font.weight }};
-    --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 900 }};
-    --font-body-scale: 1;
-    --font-heading-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
-    --font-heading-style: {{ settings.type_heading_font.style }};
-    --font-heading-weight: {{ settings.type_heading_font.weight }};
-    --font-heading-scale: 1;
-    --page-width: {{ settings.max_page_width }}px;
-    --page-margin: {{ settings.min_page_margin }}px;
+  body
+  {%- for scheme in settings.color_schemes -%}
+    , .palette-{{ scheme.id }}
+  {%- endfor %} {
+    color: var(--color-text);
+    background-color: var(--color-surface);
   }
 {% endstyle %}

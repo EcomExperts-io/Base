@@ -1,0 +1,313 @@
+/* =============================================================================
+   Video
+   ============================================================================= */
+
+/**
+ * A video across the page, the framed box of words on it, and the strip
+ * under it. Markup is sections/video.liquid; behaviour is <video-banner>
+ * (section-video.js).
+ *
+ * Below 750px the video is a 4:5 frame, the strip under it and the box
+ * under that. From 750px a grid lays the box on the video, whose row is at
+ * least --video-banner-height tall and grows with the box; once a YouTube or
+ * Vimeo player is in the page it takes the row at 16:9 and the box goes
+ * under the strip.
+ */
+.video-banner {
+  --video-banner-height: 60rem;
+  --video-banner-ratio: 4 / 5;
+  --video-banner-player-ratio: 16 / 9;
+  --video-banner-space: 4.8rem;
+  --video-banner-gap: 2.4rem;
+  --video-banner-box: 62rem;
+  --video-banner-box-padding: 2rem;
+  --video-banner-box-gap: 1.4rem;
+  --video-banner-row-height: 4.4rem;
+  --video-banner-cell: 4.8rem;
+  --video-banner-cell-padding: 1.4rem;
+  --video-banner-cell-gap: 0.8rem;
+  --video-banner-text-padding: 1.2rem;
+
+  display: block; /* <video-banner> is a custom element */
+
+  @media screen and (min-width: 750px) {
+    --video-banner-box-padding: 2.4rem;
+    --video-banner-box-gap: 1.6rem;
+  }
+}
+
+.video-banner__stage {
+  display: flex;
+  flex-direction: column;
+
+  @media screen and (min-width: 750px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(calc(var(--video-banner-height) + var(--rule-frame)), auto) auto;
+  }
+}
+
+/* The band opens with a frame rule, in the picture's own colours, above the video's frame. */
+.video-banner__frame {
+  display: grid;
+  border-block-start: var(--rule-frame) solid var(--color-line);
+  background: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    grid-area: 1 / 1;
+  }
+}
+
+.video-banner__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--video-banner-ratio);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: auto;
+  }
+}
+
+.video-banner__video,
+.video-banner__cover,
+.video-banner__embed {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.video-banner__video {
+  display: block;
+  object-fit: cover;
+}
+
+.video-banner__media--mono .video-banner__video {
+  filter: grayscale(1);
+}
+
+.video-banner__cover {
+  display: grid;
+}
+
+/* Once the video has played, its own frames take over from the cover. */
+.video-banner[data-started] .video-banner__cover {
+  display: none;
+}
+
+/* With no cover, Shopify's lifestyle drawing fills the frame on the picture's own ground. */
+.video-banner__placeholder {
+  display: flex;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+}
+
+.video-banner__placeholder-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+}
+
+.video-banner__embed {
+  border: 0;
+}
+
+/* A player in the page: 16:9 across it, no time bar (the player has its own), and the box under the strip. */
+.video-banner[data-embedded] {
+  .video-banner__media {
+    aspect-ratio: var(--video-banner-player-ratio);
+  }
+
+  .video-banner__progress {
+    display: none;
+  }
+
+  .video-banner__stage {
+    @media screen and (min-width: 750px) {
+      grid-template-rows: auto;
+    }
+  }
+
+  .video-banner__inner {
+    @media screen and (min-width: 750px) {
+      grid-area: auto;
+      align-self: auto;
+    }
+  }
+}
+
+/* Box
+   ========================================================================== */
+.video-banner__inner {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  padding-block-start: var(--video-banner-gap);
+
+  @media screen and (min-width: 750px) {
+    grid-area: 1 / 1;
+    align-self: end;
+    padding-block: var(--video-banner-space);
+  }
+}
+
+.video-banner--box-right .video-banner__inner {
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+  }
+}
+
+.video-banner__box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--video-banner-box-gap);
+  inline-size: 100%;
+  padding: var(--video-banner-box-padding);
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    align-items: flex-start;
+    max-inline-size: var(--video-banner-box);
+  }
+}
+
+/* Strip: the time gone by, Pause or Play, Sound, the caption and the time
+   ========================================================================== */
+.video-banner__strip {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-text);
+  color: var(--color-surface);
+
+  @media screen and (min-width: 750px) {
+    grid-area: 2 / 1;
+  }
+}
+
+.video-banner__progress {
+  block-size: var(--rule-frame);
+  background: color-mix(in srgb, var(--color-surface) 24%, var(--color-text));
+}
+
+.video-banner__progress-bar {
+  inline-size: 0;
+  block-size: 100%;
+  background: var(--color-surface);
+}
+
+.video-banner__bar {
+  display: flex;
+  align-items: stretch;
+  min-block-size: var(--video-banner-row-height);
+
+  @media screen and (min-width: 750px) {
+    max-inline-size: calc(var(--container-max-width) + 2 * var(--container-gutter));
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+}
+
+/* From 750px the strip's cells sit inside the page's width, ruled at both ends. */
+.video-banner__bar > :first-child {
+  @media screen and (min-width: 750px) {
+    border-inline-start: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+.video-banner__bar > :last-child {
+  @media screen and (min-width: 750px) {
+    border-inline-end: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+.video-banner__cell {
+  display: flex;
+  flex: none;
+  gap: var(--video-banner-cell-gap);
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--video-banner-cell);
+  min-block-size: var(--video-banner-row-height);
+  padding-block: 0;
+  padding-inline: var(--video-banner-cell-padding);
+  border: 0;
+  border-inline-end: var(--rule-thin) solid var(--color-surface);
+  font: inherit;
+  background: var(--color-text);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.video-banner__cell[hidden] {
+  display: none;
+}
+
+.video-banner__cell:focus-visible {
+  outline: var(--rule-control) solid var(--color-surface);
+  outline-offset: calc(var(--rule-control) * -2);
+}
+
+@media (hover: hover) {
+  .video-banner__cell:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+/* The play cell of a video that is not playing turns light on the dark strip. */
+.video-banner__toggle[data-paused] {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.video-banner__toggle[data-paused]:focus-visible {
+  outline-color: var(--color-text);
+}
+
+.video-banner__icon {
+  flex: none;
+}
+
+.video-banner__toggle .video-banner__icon--play,
+.video-banner__toggle[data-paused] .video-banner__icon--pause,
+.video-banner__sound .video-banner__icon--off,
+.video-banner__sound[data-muted] .video-banner__icon--on {
+  display: none;
+}
+
+.video-banner__toggle[data-paused] .video-banner__icon--play,
+.video-banner__sound[data-muted] .video-banner__icon--off {
+  display: block;
+}
+
+.video-banner__caption {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline: var(--video-banner-text-padding);
+}
+
+.video-banner__time {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: var(--video-banner-text-padding);
+  border-inline-start: var(--rule-thin) solid var(--color-surface);
+}
+
+/* Without scripts nothing could press the cells: the strip keeps the caption and the length. */
+@media (scripting: none) {
+  .video-banner__cell {
+    display: none;
+  }
+}

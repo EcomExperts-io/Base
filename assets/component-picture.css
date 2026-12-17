@@ -1,0 +1,120 @@
+/* =============================================================================
+   Picture
+   ============================================================================= */
+
+/**
+ * Every picture sits on the tint ground of its own palette, with an
+ * optional tag under it. Markup is snippets/component-picture.liquid.
+ *
+ * The frame has the shape (--picture-ratio) and the tag sits inside it, so
+ * adding a tag never changes a layout's height. The element also carries the
+ * palette of the "Picture color scheme" theme setting: its colours do not
+ * follow the section.
+ */
+.picture {
+  --picture-rule: 0px;
+  --picture-air: 9%;
+  --picture-tag-padding: 1.2rem;
+
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  aspect-ratio: var(--picture-ratio, 1 / 1);
+  margin: 0;
+  border: var(--picture-rule) solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* The caller is the frame (a product card): no rule of its own. */
+.picture--bare {
+  --picture-rule: 0px;
+}
+
+/* A cart line, a search suggestion, a gallery's small pictures: less air, smaller corners. The tint keeps a white product apart from a white page. */
+.picture--small {
+  --picture-air: 8%;
+
+  border-radius: var(--radius-small);
+  overflow: hidden;
+}
+
+.picture__frame {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.picture__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A product picture is shown whole, with air around it, and is never cropped. */
+.picture--whole .picture__image {
+  inset: var(--picture-air);
+  inline-size: calc(100% - 2 * var(--picture-air));
+  block-size: calc(100% - 2 * var(--picture-air));
+  object-fit: contain;
+}
+
+/* A photo printed in black and white. */
+.picture--mono .picture__image {
+  filter: grayscale(1);
+}
+
+/* No picture: a blank label on the empty ground. */
+.picture__blank {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* A blank label with nothing printed: three thin lines. A parent may set --picture-rules-gap and --picture-rules-inset. */
+.picture__blank--rules {
+  padding-block: 0;
+  padding-inline: var(--picture-rules-inset, 18%);
+}
+
+.picture__rules {
+  border-block-start: var(--rule-thin) solid var(--color-line-strong);
+}
+
+.picture__rule {
+  display: block;
+  box-sizing: content-box;
+  block-size: var(--picture-rules-gap, 2.6rem);
+  border-block-end: var(--rule-thin) solid var(--color-line-strong);
+}
+
+.picture__rule:last-child {
+  border-block-end: 0;
+}
+
+/* The tag: the caption on a dark strip. */
+.picture__tag {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  min-block-size: var(--control-height-small);
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--color-text) 80%, transparent);
+  color: var(--color-surface);
+}
+
+.picture__caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline: var(--picture-tag-padding);
+}
+

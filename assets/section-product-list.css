@@ -1,0 +1,120 @@
+/* =============================================================================
+   Product list
+   ============================================================================= */
+
+/**
+ * A bar of pills, one per collection, over that collection's cards. Markup
+ * is sections/product-list.liquid; the swap is assets/section-product-list.js.
+ * The cards and the row they sit in are assets/component-product-card.css.
+ */
+.product-list {
+  /* <product-list> is a custom element: without a display it is inline and its bands do not paint. */
+  display: block;
+}
+
+/* The bar: a heading and the pills
+   ========================================================================== */
+.product-list__bar {
+  --product-list-bar-space: 3.2rem;
+
+  padding-block: var(--product-list-bar-space);
+
+  @media screen and (min-width: 750px) {
+    --product-list-bar-space: 4.8rem;
+  }
+}
+
+.product-list__bar-inner {
+  --product-list-bar-gap: 1.6rem;
+  --product-list-bar-gap-inline: 4rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--product-list-bar-gap);
+
+  @media screen and (min-width: 750px) {
+    --product-list-bar-gap: 2rem;
+
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--product-list-bar-gap-inline);
+  }
+}
+
+.product-list__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+/* The list: the collection's name, "View all", the cards
+   ========================================================================== */
+.product-list__body {
+  /* On a phone the row of cards runs to the screen's edges: it takes the container's gutter back. */
+  --product-card-row-bleed: min(var(--container-gutter), 2.4rem);
+}
+
+.product-list__panel {
+  --product-list-head-gap: 2.4rem;
+
+  display: grid;
+  gap: var(--product-list-head-gap);
+
+  @media screen and (min-width: 750px) {
+    --product-list-head-gap: 3.2rem;
+  }
+}
+
+/* The grid above beats the UA's [hidden]. */
+.product-list__panel[hidden] {
+  display: none;
+}
+
+.product-list__head {
+  --product-list-head-space: 1.6rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--product-list-head-space);
+}
+
+.product-list__title {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+.product-list__all {
+  --product-list-all-target: 2.4rem;
+
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  color: inherit;
+  text-underline-offset: 0.3em;
+
+  /* Shorter beside the heading, never under the 24px a pointer target needs. */
+  @media screen and (min-width: 750px) {
+    min-block-size: var(--product-list-all-target);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 0.15em;
+    }
+  }
+}
+
+/* Shown in the theme editor only, when the store has no products to list. */
+.product-list__empty {
+  font-size: var(--type-size-note);
+}

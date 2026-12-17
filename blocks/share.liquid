@@ -1,0 +1,35 @@
+{% doc %}
+  A share button for the page the block is on. It shares the page's canonical
+  link through the device's share sheet, or copies it where there is none.
+
+  It says what it is with a mark around its output:
+  a section that draws a place for the button, as the article does at the end
+  of its tags' row, lifts it out of the other blocks and puts it there.
+
+  @example
+  {% content_for 'block', type: 'share', id: 'share' %}
+{% enddoc %}
+
+<!--block:share-->
+{%- render 'component-share-button',
+  share_url: canonical_url,
+  label: block.settings.label,
+  attributes: block.shopify_attributes
+-%}
+<!--/block:share-->
+
+{% schema %}
+{
+  "name": "t:names.share_button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.button_label",
+      "default": "t:blocks.share.default_share"
+    }
+  ],
+  "presets": [{ "name": "t:names.share_button" }]
+}
+{% endschema %}

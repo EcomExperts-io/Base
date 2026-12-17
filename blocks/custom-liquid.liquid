@@ -1,0 +1,30 @@
+{% doc %}
+  Whatever Liquid the merchant writes: an app snippet, a tracking tag, a
+  one-off piece of markup. Available wherever an app block is. Renders nothing
+  until there is code.
+
+  @example
+  {% content_for 'block', type: 'custom-liquid', id: 'custom-liquid' %}
+{% enddoc %}
+
+{%- if block.settings.custom_liquid != blank -%}
+  <div class="custom-liquid-block" {{ block.shopify_attributes }}>
+    {{ block.settings.custom_liquid }}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.custom_liquid",
+  "tag": null,
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "t:settings.liquid_code",
+      "info": "t:settings.add_app_snippets_or_other_code_to_create_info"
+    }
+  ],
+  "presets": [{ "name": "t:names.custom_liquid" }]
+}
+{% endschema %}

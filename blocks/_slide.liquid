@@ -1,0 +1,122 @@
+{% doc %}
+  One slide of the slideshow (sections/slideshow.liquid), built like the
+  Image banner: the photo fills the slide at the merchant's focal point and
+  the framed box of words sits at its lower left or right corner. Below
+  750px the photo is a 4:3 frame and the box overlaps its foot. With no
+  photo the slide shows Shopify's lifestyle drawing, the one the Theme
+  Store asks for on a slideshow.
+
+  The slide's caption is shown in the strip under the row, which the
+  section draws and this block cannot reach. So the block writes its
+  caption first, between two marks (`<!--slide:caption-->` and
+  `<!--/slide:caption-->`), and the section lifts it out before it prints
+  the slides (`blocks.md`, "A block says what it is with a marker comment").
+
+  The slide says where it stands ("2 of 3") from the section's block list.
+  Its styles are the section's own, `assets/section-slideshow.css`: the
+  block is private and lives in that one section.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign position = 1
+  for item in section.blocks
+    if item.id == block.id
+      assign position = forloop.index
+      break
+    endif
+  endfor
+
+  assign placeholder = 'lifestyle-1'
+  assign odd = position | modulo: 2
+  if odd == 0
+    assign placeholder = 'lifestyle-2'
+  endif
+-%}
+
+{%- capture box_blocks -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- assign box_html = box_blocks | remove: '<!--block:button-->' | strip -%}
+
+<!--slide:caption-->{{ block.settings.caption | escape }}<!--/slide:caption-->
+<div
+  class="slideshow__slide slideshow__slide--box-{{ block.settings.box_position }}"
+  role="group"
+  aria-roledescription="{{ 'slideshow.slide' | t }}"
+  aria-label="{{ 'slideshow.slide_count' | t: index: position, count: section.blocks.size }}"
+  data-slideshow-slide
+  {{ block.shopify_attributes }}
+>
+  <div class="slideshow__picture palette-{{ settings.picture_color_scheme }}">
+    {%- if block.settings.image != blank -%}
+      {% render 'component-picture',
+        image: block.settings.image,
+        ratio: 'auto',
+        bare: true,
+        mono: block.settings.black_and_white,
+        sizes: '100vw'
+      %}
+    {%- else -%}
+      <div class="slideshow__placeholder" aria-hidden="true">
+        {{- placeholder | placeholder_svg_tag: 'slideshow__placeholder-svg' -}}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if box_html != blank -%}
+    <div class="slideshow__inner container">
+      <div class="slideshow__box">{{ box_html }}</div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.slide",
+  "tag": null,
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:settings.show_image_in_black_and_white",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:settings.caption",
+      "info": "t:blocks.slide.caption_info"
+    },
+    {
+      "type": "select",
+      "id": "box_position",
+      "label": "t:settings.text_box_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "left"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.slide",
+      "blocks": [
+        { "type": "text", "settings": { "text": "t:settings.default_slide_label", "style": "label" } },
+        { "type": "heading", "settings": { "size": "small" } },
+        { "type": "text", "settings": { "text": "t:settings.default_slide_text" } },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

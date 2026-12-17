@@ -1,168 +1,467 @@
-  #predictive-results__wrapper {
-    display: flex;
-    gap: 1rem;
-    padding: .5rem 1rem 1rem;
-    border-bottom: .1rem solid rgba(var(--color-foreground), .08) !important;
-  }
+/* =============================================================================
+   Predictive search
+   ============================================================================= */
 
-  #predictive-search {
-    border: 1px solid rgb(var(--color-foreground), 0.2);
-  }
+/**
+ * The inside of the header's search panel: the search form and a close cell
+ * over a heavy rule, then the results that come while the shopper types.
+ * Three lists side by side from 750px (suggestions, products, articles and
+ * pages) with the "Search for …" bar under the third; on a phone the panel
+ * fills the screen, the lists are stacked and scroll, and the bar stays at
+ * the foot. Markup is snippets/component-predictive-search.liquid and, for
+ * the results, sections/predictive-results.liquid; behaviour is
+ * assets/component-predictive-search.js.
+ */
+.predictive-search {
+  --predictive-search-space: 1.6rem;
+  --predictive-search-head-block: 1.2rem;
+  --predictive-search-head-gap: 0.8rem;
+  --predictive-search-close: 4.4rem;
+  --predictive-search-close-icon: 2.6rem;
+  /* On a phone the panel is drawn with a 1.6rem gutter, and its close cell half that from the edge. */
+  --predictive-search-gutter: 1.6rem;
+  --predictive-search-close-gutter: 0.8rem;
 
-  #predictive-results__wrapper>* {
-    flex: 1;
-  }
+  display: flex; /* <predictive-search> is a custom element. */
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
 
-  #predictive-results__wrapper .predictive-search__products {
-    flex: 1.5;
+  @media screen and (min-width: 750px) {
+    --predictive-search-head-block: 1.6rem;
+    --predictive-search-head-gap: 2.4rem;
   }
+}
 
-  #predictive-results__wrapper:empty {
-    display: none;
+/* On a phone the panel is the whole screen, so the results have room and nothing jumps as they arrive. From 750px it is as tall as what it holds (a dialog's own `fit-content`, since `auto` would stretch it between its two edges) and closes with the header's heavy rule. */
+.header-search {
+  block-size: 100dvh;
+
+  @media screen and (min-width: 750px) {
+    block-size: fit-content;
+    border-block-end: var(--rule-heavy) solid var(--color-line);
   }
+}
 
-  .predictive-search__loading {
-    display: grid;
-    place-items: center;
-    padding-block: .5rem;
+/* Head
+   ========================================================================== */
+/* On a phone the head closes with the heavy rule. From 750px the heavy rule is the panel's own foot, and a frame rule parts the head from the results once there are some. */
+.predictive-search__head {
+  flex: none;
+  border-block-end: var(--rule-heavy) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    border-block-end: 0;
   }
+}
 
-  .predictive-search__loading svg {
-    animation: spinner 2s infinite linear;
+.predictive-search__head-inner {
+  display: flex;
+  /* A flex parent cancels the container's stretch: say its width. */
+  inline-size: 100%;
+  gap: var(--predictive-search-head-gap);
+  align-items: center;
+  padding-block: var(--predictive-search-head-block);
+}
+
+/* Two classes, so the phone's gutter holds over the container's own wherever the two stylesheets load. */
+.predictive-search .predictive-search__head-inner {
+  padding-inline: var(--predictive-search-gutter) var(--predictive-search-close-gutter);
+
+  @media screen and (min-width: 750px) {
+    padding-inline: var(--container-gutter);
   }
+}
 
-  #predictive-results__wrapper h3 {
-    margin-block: 0;
-    font-size: 10px;
-    font-weight: normal;
-    letter-spacing: .05rem;
-    text-transform: uppercase;
-    border-bottom: .1rem solid rgba(var(--color-foreground), .08);
-    padding-block: 8px;
-    color: rgba(var(--color-foreground), .7);
+.predictive-search .predictive-search__list {
+  padding-inline: var(--predictive-search-gutter);
+
+  @media screen and (min-width: 750px) {
+    padding-inline: var(--container-gutter);
   }
+}
 
-  #predictive-results__wrapper ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.predictive-search .search-form {
+  --search-form-height: var(--control-height);
+  --search-form-button: calc(2.8rem - var(--rule-control));
+
+  flex: 1;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+/* The field's own ring is kept inside the panel's edge. */
+.predictive-search .search-form .field {
+  flex-basis: 0;
+}
+
+/* On a phone Enter and the bar at the foot run the search; the button would take the field's room. */
+.predictive-search .search-form__submit {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: inline-flex;
   }
+}
 
-  .predictive-search__item {
-    font-size: 14px;
-    display: flex;
-    padding-block: 10px;
-    color: inherit;
-    text-decoration: none;
-  }
+.predictive-search__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--predictive-search-close);
+  block-size: var(--predictive-search-close);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
 
-  .predictive-search__item:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .predictive-search__products a {
-    display: grid;
-    grid-template-columns: 5rem 1fr;
-    grid-column-gap: 1rem;
-    text-decoration: none;
-    color: inherit;
-    padding: 1rem 0 0;
-  }
-
-  .predictive-search__image {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 1 /1;
-    object-fit: cover;
-  }
-
-  .predictive-search__item-vendor {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .predictive-search__item-heading {
-    margin-block: 5px;
-    font-size: 14px;
-  }
-
-  .predictive-search__item-content .price.price--on-sale .price__regular,
-  .predictive-search__item-content .price:not(.price.price--on-sale) .price__sale {
-    display: none;
-  }
-
-  .predictive-search__item-content .price {
-    font-size: 12px;
-  }
-
-  .predictive-search__item-content .price-item.price-item--regular {
-    margin-right: 8px;
-  }
-
-  .predictive-search__item-content .price-item.price-item--sale {
-    color: rgba(var(--color-foreground), .7);
-  }
-
-  #predictive-results__wrapper+a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 15px;
-    padding: 12px 1rem !important;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  #predictive-results__wrapper+a svg {
-    width: 15px;
-  }
-
-  @media (max-width: 768px) {
-    #predictive-results__wrapper {
-      flex-direction: column;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-text);
+      color: var(--color-surface);
     }
   }
+}
 
-  .template-search__search {
-    margin-top: 2rem;
+.predictive-search__close svg {
+  inline-size: var(--predictive-search-close-icon);
+  block-size: var(--predictive-search-close-icon);
+}
+
+/* Body
+   ========================================================================== */
+.predictive-search__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+
+  @media screen and (min-width: 750px) {
+    border-block-start: var(--rule-frame) solid var(--color-line);
+    overflow-y: auto;
   }
+}
 
-  .predictive-search-overlay {
-    position: fixed;
-    top: var(--header-height, 60px);
-    left: 0;
-    width: 100%;
-    height: calc(100% - var(--header-height, 60px));
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 998;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+.predictive-search__body[hidden] {
+  display: none;
+}
+
+.predictive-search__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.predictive-search__searching {
+  margin: 0;
+  padding-block: var(--predictive-search-space);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+}
+
+/* Results
+   ========================================================================== */
+.predictive-results {
+  --predictive-results-gap: 2rem;
+  --predictive-results-column-gap: 4rem;
+  --predictive-results-top: 1.6rem;
+  --predictive-results-bottom: 2rem;
+  --predictive-results-heading-space: 0.8rem;
+  --predictive-results-row: 4.4rem;
+  --predictive-results-row-gap: 1rem;
+  --predictive-results-icon: 2rem;
+  --predictive-results-foot-top: 1.2rem;
+  --predictive-results-foot-bottom: 1.6rem;
+  /* The mark of the result the arrow keys are on: the row turns to the text colour. */
+  --predictive-results-ink: var(--color-text);
+  --predictive-results-ground: var(--color-surface);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+
+  @media screen and (min-width: 750px) {
+    --predictive-results-bottom: 3.2rem;
+    --predictive-results-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    --predictive-results-products-column: 2;
+    --predictive-results-others-column: 3;
+
+    display: grid;
+    flex: none;
+    grid-template-columns: var(--predictive-results-columns);
+    grid-template-rows: auto 1fr;
+    gap: var(--predictive-results-gap) var(--predictive-results-column-gap);
+    align-items: start;
+    padding-block: var(--predictive-results-top) var(--predictive-results-bottom);
   }
+}
 
-
-
-  /* Ensure predictive search components appear above overlay */
-  predictive-search {
-    position: relative;
-    z-index: 1000;
+/* With no suggested searches the products take the first column. */
+.predictive-results:not(:has(.predictive-results__group--queries)) {
+  @media screen and (min-width: 750px) {
+    --predictive-results-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    --predictive-results-products-column: 1;
+    --predictive-results-others-column: 2;
   }
+}
 
-  predictive-search form {
-    position: relative;
-    z-index: 1001;
-    background: rgb(var(--color-background));
-  }
+/* On a phone the lists scroll and the bar under them stays put. From 750px the lists are the grid's own columns. */
+.predictive-results__lists {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--predictive-results-gap);
+  min-block-size: 0;
+  padding-block: var(--predictive-results-top) var(--predictive-results-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
-  #predictive-search {
-    position: relative;
-    z-index: 999;
-    background: rgb(var(--color-background));
+  @media screen and (min-width: 750px) {
+    display: contents;
   }
+}
 
-  #predictive-search-wrapper {
-    position: relative;
-    z-index: 999;
+.predictive-results__group {
+  min-inline-size: 0;
+}
+
+.predictive-results__group--queries {
+  @media screen and (min-width: 750px) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
+}
+
+.predictive-results__group--products {
+  @media screen and (min-width: 750px) {
+    grid-column: var(--predictive-results-products-column);
+    grid-row: 1 / span 2;
+  }
+}
+
+.predictive-results__group--others {
+  @media screen and (min-width: 750px) {
+    grid-column: var(--predictive-results-others-column);
+    grid-row: 1;
+  }
+}
+
+.predictive-results__heading {
+  padding-block-end: var(--predictive-results-heading-space);
+  border-block-end: var(--rule-frame) solid var(--color-line);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+}
+
+.predictive-results__empty {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+
+  @media screen and (min-width: 750px) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* A result
+   A link and an option of the list box. Under the pointer its name is
+   underlined; the one the arrow keys are on turns to the text colour.
+   ========================================================================== */
+.predictive-results__option {
+  text-decoration: none;
+  color: inherit;
+}
+
+.predictive-results__query,
+.predictive-results__product,
+.predictive-results__other {
+  display: flex;
+  gap: var(--predictive-results-row-gap);
+  align-items: center;
+  min-block-size: var(--predictive-results-row);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  background: var(--predictive-results-ground);
+  color: var(--predictive-results-ink);
+}
+
+.predictive-results__option[aria-selected='true'] {
+  --predictive-results-ink: var(--color-surface);
+  --predictive-results-ground: var(--color-text);
+}
+
+/* Inside the panel's edge, where a ring drawn outside the row would be cut. */
+.predictive-results__option:focus-visible {
+  outline-offset: calc(-1 * var(--rule-control));
+}
+
+@media (hover: hover) {
+  .predictive-results__option:hover :is(.predictive-results__query-text, .predictive-results__product-name, .predictive-results__other-title) {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-control);
+    text-underline-offset: 0.15em;
+  }
+}
+
+/* A suggested search: the part already typed is plain, the rest is bold. Shopify marks the typed part. */
+.predictive-results__query {
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--type-size-body);
+}
+
+.predictive-results__icon {
+  flex: none;
+  inline-size: var(--predictive-results-icon);
+  block-size: var(--predictive-results-icon);
+}
+
+.predictive-results__query-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.predictive-results__query-text mark {
+  font-weight: var(--type-body-weight);
+  background: none;
+  color: inherit;
+}
+
+/* A product: its small framed picture, its name over a line, its price at the end. */
+.predictive-results__product {
+  --predictive-results-picture: 6.4rem;
+  --predictive-results-product-gap: 1.4rem;
+  --predictive-results-product-space: 1rem;
+  /* 2rem as drawn: a card's name at the size a row has room for. */
+  --predictive-results-name: 2rem;
+  --predictive-results-line: 1.4rem;
+  --predictive-results-price: 1.6rem;
+  --predictive-results-text-gap: 0.2rem;
+
+  gap: var(--predictive-results-product-gap);
+  padding-block: var(--predictive-results-product-space);
+}
+
+.predictive-results__picture {
+  flex: 0 0 var(--predictive-results-picture);
+}
+
+.predictive-results__product-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--predictive-results-text-gap);
+  min-inline-size: 0;
+}
+
+.predictive-results__product-name {
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--predictive-results-name);
+  line-height: 1.05;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: anywhere;
+}
+
+.predictive-results__product-line {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--predictive-results-line);
+  line-height: 1.2;
+}
+
+/* A long price ("From LE 1,149.00 EGP") wraps under itself and leaves the name its room. */
+.predictive-results__product-price {
+  flex: 0 1 auto;
+  max-inline-size: 40%;
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--predictive-results-price);
+  line-height: 1.2;
+  text-align: end;
+}
+
+/* An article or a page: a tag for its kind, then its title. */
+.predictive-results__other {
+  --predictive-results-other: 4.8rem;
+  --predictive-results-other-space: 0.8rem;
+  --predictive-results-tag-block: 0.3rem;
+  --predictive-results-tag-inline: 0.8rem;
+  --predictive-results-title: 1.6rem;
+
+  min-block-size: var(--predictive-results-other);
+  padding-block: var(--predictive-results-other-space);
+}
+
+.predictive-results__tag {
+  flex: none;
+  padding-block: var(--predictive-results-tag-block);
+  padding-inline: var(--predictive-results-tag-inline);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-note);
+  line-height: normal;
+  background: var(--predictive-results-ink);
+  color: var(--predictive-results-ground);
+}
+
+.predictive-results__other-title {
+  min-inline-size: 0;
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--predictive-results-title);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Foot
+   The bar that runs the full search: under the third list from 750px, at the
+   foot of the screen on a phone, over a frame rule.
+   ========================================================================== */
+.predictive-results__foot {
+  /* The panel's gutter on a phone, which the rule over the bar runs through to the screen's edges. */
+  --predictive-results-bleed: var(--predictive-search-gutter);
+
+  flex: none;
+  margin-inline: calc(-1 * var(--predictive-results-bleed));
+  padding-block: var(--predictive-results-foot-top) var(--predictive-results-foot-bottom);
+  padding-inline: var(--predictive-results-bleed);
+  border-block-start: var(--rule-frame) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    grid-column: var(--predictive-results-others-column);
+    grid-row: 2;
+    margin-inline: 0;
+    padding: 0;
+    border-block-start: 0;
+  }
+}
+
+/* With no article and no page the bar is the third column's first line. */
+.predictive-results:not(:has(.predictive-results__group--others)) .predictive-results__foot {
+  @media screen and (min-width: 750px) {
+    grid-row: 1;
+  }
+}
+
+.predictive-results__all {
+  overflow-wrap: anywhere;
+}
+
+/* The bar the arrow keys are on swaps its two colours, as it does under the pointer. */
+.predictive-results__all[aria-selected='true'] {
+  background: var(--button-label);
+  color: var(--button-fill);
+}

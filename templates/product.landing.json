@@ -1,0 +1,346 @@
+{
+  "sections": {
+    "hero": {
+      "type": "text-with-panel",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "{{ product.title }}",
+            "size": "extra-large"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Say in one line what this product does and why it is different.</p>",
+            "style": "large"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all products",
+            "style": "primary",
+            "link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "layout": "wide",
+        "panel_position": "right",
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "benefits": {
+      "type": "columns",
+      "blocks": {
+        "benefit_1": {
+          "type": "_column",
+          "settings": {
+            "figure": "01",
+            "heading": "Say what it does.",
+            "text": "<p>One line on what the product does for the customer.</p>"
+          }
+        },
+        "benefit_2": {
+          "type": "_column",
+          "settings": {
+            "figure": "02",
+            "heading": "Say how to use it.",
+            "text": "<p>One line on how, when and how often.</p>"
+          }
+        },
+        "benefit_3": {
+          "type": "_column",
+          "settings": {
+            "figure": "03",
+            "heading": "Say what makes it different.",
+            "text": "<p>One line on what you do that others do not.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "benefit_1",
+        "benefit_2",
+        "benefit_3"
+      ],
+      "settings": {
+        "heading": "",
+        "columns_desktop": "3",
+        "columns_mobile": "1",
+        "image_shape": "landscape",
+        "black_and_white": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "compare": {
+      "type": "comparison-table",
+      "blocks": {
+        "row_1": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Say what yours has",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "no"
+          }
+        },
+        "row_2": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Say what others lack",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "no"
+          }
+        },
+        "row_3": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Say what you guarantee",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "no"
+          }
+        },
+        "row_4": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Compare a material",
+            "value_1": "text",
+            "text_1": "Name it",
+            "value_2": "text",
+            "text_2": "Name it",
+            "value_3": "no"
+          }
+        },
+        "row_5": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Compare a price",
+            "value_1": "text",
+            "text_1": "Your price",
+            "value_2": "text",
+            "text_2": "Their price",
+            "value_3": "no"
+          }
+        }
+      },
+      "block_order": [
+        "row_1",
+        "row_2",
+        "row_3",
+        "row_4",
+        "row_5"
+      ],
+      "settings": {
+        "heading": "Compare them side by side.",
+        "text": "<p>Yours next to a typical product.</p>",
+        "column_1": "Ours",
+        "column_2": "A typical product",
+        "column_3": "",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_1": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Paste what a customer said about this product, in their words.",
+            "name": "Customer name",
+            "detail": "Say what they bought"
+          }
+        },
+        "testimonial_2": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Pick a quote that answers a question new customers ask.",
+            "name": "Customer name",
+            "detail": "Say what they bought"
+          }
+        },
+        "testimonial_3": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Keep each quote to two or three lines.",
+            "name": "Customer name",
+            "detail": "Say what they bought"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3"
+      ],
+      "settings": {
+        "heading": "Heard from customers.",
+        "columns_desktop": "3",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "question_1": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I use it?",
+            "content": "<p>Say how to use the product, step by step.</p>",
+            "open": false
+          }
+        },
+        "question_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Which size do I pick?",
+            "content": "<p>Say how to choose between the sizes or versions.</p>",
+            "open": false
+          }
+        },
+        "question_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "What is it made of?",
+            "content": "<p>List the materials or ingredients, and where they come from.</p>",
+            "open": false
+          }
+        },
+        "question_4": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How long does it last?",
+            "content": "<p>Say how long the product lasts with normal use, and how to care for it.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4"
+      ],
+      "settings": {
+        "heading": "Before you buy.",
+        "text": "<p>Short answers. The long ones are on the FAQ page.</p>",
+        "show_topics": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
+    "main": {
+      "type": "product",
+      "blocks": {
+        "text_vendor": {
+          "type": "_product-text",
+          "settings": {
+            "text": "{{ product.vendor }}",
+            "text_style": "label"
+          }
+        },
+        "title": {
+          "type": "_product-title",
+          "settings": {}
+        },
+        "price": {
+          "type": "_product-price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {
+            "picker_type": "button"
+          }
+        },
+        "subscriptions": {
+          "type": "_product-subscriptions",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {}
+        },
+        "description": {
+          "type": "_product-description",
+          "settings": {}
+        },
+        "row_shipping": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Shipping",
+            "content": "<p>Say how soon orders ship and how long they take to arrive.</p>",
+            "open": true
+          }
+        },
+        "row_returns": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Returns",
+            "content": "<p>Say how many days customers have to send a product back.</p>"
+          }
+        },
+        "share": {
+          "type": "_product-share",
+          "settings": {}
+        },
+        "complementary": {
+          "type": "_product-complementary",
+          "settings": {
+            "heading": "Pairs well with",
+            "products_to_show": 3
+          }
+        }
+      },
+      "block_order": [
+        "text_vendor",
+        "title",
+        "price",
+        "variant_picker",
+        "subscriptions",
+        "buy_buttons",
+        "description",
+        "row_shipping",
+        "row_returns",
+        "share",
+        "complementary"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "benefits",
+    "compare",
+    "testimonials",
+    "faq",
+    "main"
+  ]
+}

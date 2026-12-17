@@ -1,0 +1,86 @@
+{% doc %}
+  One form field: a bold label above, the input, and the error under it.
+  The label, the input's id and the error's id are wired here so they
+  always match. The styles are global (assets/critical.css, "Field").
+
+  A field in error doubles its border and says "Error:" before the message,
+  so it is not marked by colour alone; the input carries `aria-invalid` and
+  points at the message with `aria-describedby`.
+
+  @param {string} id - A unique id for the input: suffix it with the section's or block's id
+  @param {string} name - The input's `name`, for example 'contact[email]'
+  @param {string} label - The label's text, already translated
+  @param {string} [type] - 'text' (default), 'email', 'tel', 'search', 'password', 'date', or 'textarea'
+  @param {string} [value] - The value to show, for example what the shopper sent before an error
+  @param {string} [error] - The error message for this field, already translated. Blank means no error
+  @param {boolean} [required] - Whether the field must be filled in (default: false)
+  @param {string} [autocomplete] - The `autocomplete` token for a personal field: 'name', 'email', 'tel'
+  @param {boolean} [label_hidden] - Read the label out without showing it, for a field its button names: a search field (default: false)
+  @param {string} [attributes] - More attributes for the input, as written: the combobox wiring of the search suggestions
+  @param {number} [rows] - For a textarea, how many lines it shows before it scrolls, when that is more than the field's least height: 6 for a message
+  @param {string} [action] - Markup for a button that shares the input's row, under the label and over the error: a one-field form's "Sign up". It drops under the input when the two no longer fit
+
+  @example
+  {% render 'component-field',
+    id: field_id,
+    name: 'contact[email]',
+    label: label_text,
+    type: 'email',
+    required: true,
+    autocomplete: 'email'
+  %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no error, an error (thick border, message read out), a
+  textarea, a textarea of six rows (taller than the least height), a required
+  email left empty (the browser's own message), a hidden label (the input
+  alone, still named), an action (the button level with the input, with and
+  without an error under them).
+{%- endcomment -%}
+
+{%- liquid
+  assign type = type | default: 'text'
+  assign error_id = id | append: '-error'
+-%}
+
+<div class="field">
+  <label class="field__label{% if label_hidden %} visually-hidden{% endif %}" for="{{ id }}">{{ label | escape }}</label>
+
+  {%- if type == 'textarea' -%}
+    <textarea
+      class="field__input field__input--multiline"
+      id="{{ id }}"
+      name="{{ name }}"
+      {% if rows != blank %}rows="{{ rows }}"{% endif %}
+      {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+      {% if required %}required{% endif %}
+      {% if error != blank %}aria-invalid="true" aria-describedby="{{ error_id }}"{% endif %}
+    >
+      {{- value | escape -}}
+    </textarea>
+  {%- else -%}
+    {%- if action != blank -%}
+      <div class="field__row">
+    {%- endif -%}
+    <input
+      class="field__input"
+      type="{{ type }}"
+      id="{{ id }}"
+      name="{{ name }}"
+      value="{{ value | escape }}"
+      {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+      {% if required %}required{% endif %}
+      {% if error != blank %}aria-invalid="true" aria-describedby="{{ error_id }}"{% endif %}
+      {{ attributes }}
+    >
+    {%- if action != blank -%}
+      {{ action }}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if error != blank -%}
+    <p class="field__error" id="{{ error_id }}">{{ 'errors.field' | t: message: error }}</p>
+  {%- endif -%}
+</div>

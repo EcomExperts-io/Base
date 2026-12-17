@@ -1,0 +1,42 @@
+{% doc %}
+  An optional heading over formatted text, in the theme's text styles
+  (snippets/component-rich-text.liquid). Renders nothing when both are empty.
+
+  @example
+  {% content_for 'block', type: 'rich-text', id: 'rich-text' %}
+{% enddoc %}
+
+{%- if block.settings.heading != blank or block.settings.text != blank -%}
+  <div class="rich-text-block" {{ block.shopify_attributes }}>
+    {{ 'component-rich-text.css' | asset_url | stylesheet_tag }}
+    {{ 'block-rich-text.css' | asset_url | stylesheet_tag }}
+
+    {%- if block.settings.heading != blank -%}
+      <h2 class="rich-text-block__heading">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+
+    {% render 'component-rich-text', content: block.settings.text %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.rich_text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.rich_text.default_about_the_store"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.rich_text.default_use_this_text_to"
+    }
+  ],
+  "presets": [{ "name": "t:names.rich_text" }]
+}
+{% endschema %}

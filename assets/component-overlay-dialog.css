@@ -1,0 +1,220 @@
+/* =============================================================================
+   Overlay dialog
+   The shell for everything that opens over the page: modals, drawers, the
+   full-screen media viewer. Behaviour is assets/component-overlay-dialog.js.
+   ============================================================================= */
+
+/* The custom element is only a controller; the <dialog> is the box. */
+.overlay-dialog {
+  display: contents;
+}
+
+.overlay-dialog__dialog {
+  --overlay-dialog-width: 72rem;
+  --overlay-dialog-edge: 1.6rem;
+  --overlay-dialog-speed: 0.25s;
+
+  /* The browser gives a dialog padding, a border and a max size; the variants below set their own. */
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.overlay-dialog__dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 40%, transparent);
+}
+
+/* The panel fills the dialog, so a click that reaches the dialog itself is a click on the backdrop. */
+.overlay-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Variants
+   ========================================================================== */
+
+/* A centred box that grows with its content up to the viewport. */
+.overlay-dialog__dialog--modal {
+  width: min(100% - var(--overlay-dialog-edge) * 2, var(--overlay-dialog-width));
+  max-height: calc(100dvh - var(--overlay-dialog-edge) * 2);
+  margin: auto;
+}
+
+/* A full-height panel on the inline-end edge. */
+.overlay-dialog__dialog--drawer {
+  --overlay-dialog-width: 44rem;
+
+  width: min(100%, var(--overlay-dialog-width));
+  height: 100dvh;
+  max-height: 100dvh;
+  margin-block: 0;
+  margin-inline: auto 0;
+}
+
+/* The same panel on the inline-start edge. */
+.overlay-dialog__dialog--drawer-start {
+  margin-inline: 0 auto;
+}
+
+/* A full-width sheet on the top edge, as tall as its content. */
+.overlay-dialog__dialog--top {
+  width: 100%;
+  max-height: 100dvh;
+  margin: 0 0 auto;
+}
+
+/* Covers the viewport. */
+.overlay-dialog__dialog--fullscreen {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+}
+
+/* Head
+   The title and a close cell over a heavy rule: the top of a drawer or a
+   modal. The panel that holds it is a column (.overlay-dialog__panel).
+   ========================================================================== */
+.overlay-dialog__head {
+  --overlay-dialog-head-size: 6rem;
+  --overlay-dialog-head-padding: 2rem;
+
+  /* The head's size is the cells'; the line is added under them. */
+  box-sizing: content-box;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  min-block-size: var(--overlay-dialog-head-size);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+/* The head is content-box and the reset inherits, so its two cells say border-box again. */
+.overlay-dialog__title {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline: var(--overlay-dialog-head-padding);
+  font-size: var(--type-size-subtitle);
+  line-height: 1.2;
+}
+
+.overlay-dialog__close {
+  --overlay-dialog-close-icon: 2.6rem;
+  --overlay-dialog-close-ring: calc(-1 * (var(--rule-control) + var(--focus-offset)));
+
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--overlay-dialog-head-size);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-text);
+      color: var(--color-surface);
+    }
+  }
+
+  /* The ring is drawn inside the cell, where the dialog's edge cannot cut it. */
+  &:focus-visible {
+    outline-offset: var(--overlay-dialog-close-ring);
+  }
+}
+
+.overlay-dialog__close svg {
+  inline-size: var(--overlay-dialog-close-icon);
+  block-size: var(--overlay-dialog-close-icon);
+}
+
+/* Opening and closing
+   The dialog leaves the top layer when it closes, so both `display` and
+   `overlay` are held for the length of the transition. A browser without
+   @starting-style opens and closes the dialog without the transition.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-dialog__dialog {
+    opacity: 0;
+    transition:
+      opacity var(--overlay-dialog-speed) ease,
+      translate var(--overlay-dialog-speed) ease,
+      overlay var(--overlay-dialog-speed) allow-discrete,
+      display var(--overlay-dialog-speed) allow-discrete;
+  }
+
+  .overlay-dialog__dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--overlay-dialog-speed) ease,
+      overlay var(--overlay-dialog-speed) allow-discrete,
+      display var(--overlay-dialog-speed) allow-discrete;
+  }
+
+  .overlay-dialog__dialog--drawer {
+    translate: 100% 0;
+  }
+
+  .overlay-dialog__dialog--drawer-start,
+  .overlay-dialog__dialog--drawer:dir(rtl) {
+    translate: -100% 0;
+  }
+
+  .overlay-dialog__dialog--drawer-start:dir(rtl) {
+    translate: 100% 0;
+  }
+
+  .overlay-dialog__dialog--top {
+    translate: 0 -100%;
+  }
+
+  .overlay-dialog__dialog[open],
+  .overlay-dialog__dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  .overlay-dialog__dialog[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .overlay-dialog__dialog[open],
+    .overlay-dialog__dialog[open]::backdrop {
+      opacity: 0;
+    }
+
+    .overlay-dialog__dialog--drawer[open] {
+      translate: 100% 0;
+    }
+
+    .overlay-dialog__dialog--top[open] {
+      translate: 0 -100%;
+    }
+
+    .overlay-dialog__dialog--drawer-start[open],
+    .overlay-dialog__dialog--drawer[open]:dir(rtl) {
+      translate: -100% 0;
+    }
+
+    .overlay-dialog__dialog--drawer-start[open]:dir(rtl) {
+      translate: 100% 0;
+    }
+  }
+}

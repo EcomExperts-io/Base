@@ -1,0 +1,195 @@
+{% doc %}
+  One line of the cart: a small framed picture, the name, the price each,
+  what tells this line from another (component-cart-item-options), a unit
+  price, a tag per discount on the line, the quantity, "Remove" and the
+  line's total. The cart page and the cart drawer render the same line; the
+  caller loads assets/component-cart.css, component-picture.css and
+  component-quantity.css.
+
+  The cart engine (assets/cart.js) finds its controls by four names that must
+  stay: `.cart-item`, `.cart-quantity` around the two links and the field,
+  `.cart-item__remove` around the remove link, and `.cart-item__error`, where
+  it writes Shopify's reason when a change is refused. Minus, plus and
+  "Remove" are links to `routes.cart_change_url`, so they work with scripts
+  off.
+
+  Each control carries `data-cart-focus`, the line's number and the control's
+  part, so focus comes back to the same control after the lines are drawn
+  again (assets/cart-view.js).
+
+  @param {line_item} line_item - The cart line
+  @param {number} line_index - The line's place in the cart, from 1
+  @param {string} id_prefix - Starts the line's ids; unique to the place that renders it
+  @param {string} form_id - The id of the cart form the quantity belongs to
+
+  @example
+  {% render 'component-cart-item', line_item: line_item, line_index: forloop.index, id_prefix: 'CartDrawer', form_id: 'CartDrawerForm' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no picture (the blank label's rules), one variant (no option
+  lines), a property that starts with an underscore (hidden), an uploaded
+  file, a selling plan, a unit price, a sale price (the old price struck),
+  a line discount (a tag), a quantity rule (minimum, maximum, step), a name
+  of sixty characters and "LE 1,249.00 EGP" (wrap, never cut).
+{%- endcomment -%}
+
+{%- liquid
+  assign error_id = id_prefix | append: '-Error-' | append: line_index
+
+  comment
+    The price before any reduction: the highest of the line's original price, the variant's compare-at price and the
+    price without the selling plan. It shows struck only when it is above what the shopper pays.
+  endcomment
+  assign old_price = line_item.original_price
+  if line_item.variant.compare_at_price > old_price
+    assign old_price = line_item.variant.compare_at_price
+  endif
+  if line_item.selling_plan_allocation.compare_at_price > old_price
+    assign old_price = line_item.selling_plan_allocation.compare_at_price
+  endif
+  assign old_line_price = old_price | times: line_item.quantity
+
+  assign price_each = line_item.final_price | money
+  assign old_price_each = old_price | money
+  assign line_total = line_item.final_line_price | money
+  assign old_line_total = old_line_price | money
+
+  comment
+    A quantity rule (B2B catalogs set them) allows only multiples of its increment, from its minimum up. One step below the minimum removes the line.
+  endcomment
+  assign quantity_rule = line_item.variant.quantity_rule
+  assign quantity_down = line_item.quantity | minus: quantity_rule.increment
+  if quantity_down < quantity_rule.min
+    assign quantity_down = 0
+  endif
+  assign quantity_up = line_item.quantity | plus: quantity_rule.increment
+-%}
+
+<li class="cart-item" data-cart-line="{{ line_index }}">
+  {%- comment -%} The name beside it is the link a keyboard and a screen reader get; the picture is the same link for a pointer. {%- endcomment -%}
+  <a class="cart-item__picture" href="{{ line_item.url }}" tabindex="-1" aria-hidden="true">
+    {% render 'component-picture',
+      image: line_item.image,
+      fit: 'whole',
+      small: true,
+      rules: true,
+      alt: '',
+      sizes: '112px'
+    %}
+  </a>
+
+  <div class="cart-item__details">
+    <a class="cart-item__name" href="{{ line_item.url }}" data-cart-focus="{{ line_index }}-name" data-verify-mask>
+      {{- line_item.product.title | escape -}}
+    </a>
+
+    {%- if settings.cart_show_vendor and line_item.product.vendor != blank -%}
+      <p class="cart-item__vendor" data-verify-mask>{{ line_item.product.vendor | escape }}</p>
+    {%- endif -%}
+
+    <p class="cart-item__price" data-verify-mask>
+      {%- if old_price > line_item.final_price -%}
+        <span class="visually-hidden">{{ 'price.sale' | t }}</span>
+        <span>{{ 'cart.price_each' | t: price: price_each }}</span>
+        <span class="visually-hidden">{{ 'price.regular' | t }}</span>
+        <s class="cart-item__old-price">{{ old_price_each }}</s>
+      {%- else -%}
+        <span>{{ 'cart.price_each' | t: price: price_each }}</span>
+      {%- endif -%}
+    </p>
+
+    {% render 'component-cart-item-options', line_item: line_item %}
+
+    {%- if line_item.unit_price_measurement -%}
+      <p class="cart-item__option" data-verify-mask>
+        <span class="visually-hidden">{{ 'price.unit' | t }}</span>
+        {{ line_item.unit_price | money }}
+        <span aria-hidden="true">/</span>
+        <span class="visually-hidden">{{ 'price.unit_separator' | t }}</span>
+        {% if line_item.unit_price_measurement.reference_value != 1 -%}
+          {{ line_item.unit_price_measurement.reference_value }}
+        {%- endif -%}
+        {{ line_item.unit_price_measurement.reference_unit }}
+      </p>
+    {%- endif -%}
+
+    {%- if line_item.line_level_discount_allocations.size > 0 -%}
+      <ul class="cart-item__discounts" role="list">
+        {%- for discount_allocation in line_item.line_level_discount_allocations -%}
+          {%- assign discount_amount = discount_allocation.amount | money -%}
+          <li class="cart-item__discount" data-verify-mask>
+            {{-
+              'cart.discount_with_amount'
+              | t: title: discount_allocation.discount_application.title, amount: discount_amount
+            -}}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} One row under the words on a phone and in the drawer; where it is too narrow, the total drops under the controls. {%- endcomment -%}
+  <div class="cart-item__foot">
+  <div class="cart-item__controls">
+    <div class="quantity cart-quantity">
+      <a
+        class="quantity__button"
+        href="{{ routes.cart_change_url }}?line={{ line_index }}&amp;quantity={{ quantity_down }}"
+        aria-label="{{ 'cart.decrease_quantity' | t: product_name: line_item.title }}"
+        data-cart-focus="{{ line_index }}-minus"
+      >
+        <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10"/></svg>
+      </a>
+
+      <input
+        class="quantity__input"
+        name="updates[]"
+        value="{{ line_item.quantity }}"
+        type="number"
+        inputmode="numeric"
+        min="{{ quantity_rule.min }}"
+        {% if quantity_rule.max != null %}
+          max="{{ quantity_rule.max }}"
+        {% endif %}
+        step="{{ quantity_rule.increment }}"
+        form="{{ form_id }}"
+        aria-label="{{ 'cart.quantity' | t: product_name: line_item.title }}"
+        aria-describedby="{{ error_id }}"
+        data-cart-focus="{{ line_index }}-quantity"
+        data-verify-mask
+      >
+
+      <a
+        class="quantity__button"
+        href="{{ routes.cart_change_url }}?line={{ line_index }}&amp;quantity={{ quantity_up }}"
+        aria-label="{{ 'cart.increase_quantity' | t: product_name: line_item.title }}"
+        data-cart-focus="{{ line_index }}-plus"
+      >
+        <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M7 2v10"/></svg>
+      </a>
+    </div>
+
+    <p class="cart-item__remove">
+      <a href="{{ line_item.url_to_remove }}" data-cart-focus="{{ line_index }}-remove">
+        {{- 'cart.remove' | t -}}
+        <span class="visually-hidden">{{ line_item.title | escape }}</span>
+      </a>
+    </p>
+  </div>
+
+  <p class="cart-item__total" data-verify-mask>
+    {%- if old_line_price > line_item.final_line_price -%}
+      <span class="visually-hidden">{{ 'price.sale' | t }}</span>
+      <strong class="cart-item__total-price">{{ line_total }}</strong>
+      <span class="visually-hidden">{{ 'price.regular' | t }}</span>
+      <s class="cart-item__old-price">{{ old_line_total }}</s>
+    {%- else -%}
+      <strong class="cart-item__total-price">{{ line_total }}</strong>
+    {%- endif -%}
+  </p>
+  </div>
+
+  {%- comment -%} Empty until Shopify refuses a change; cart.js writes the reason here and the view reads it out. {%- endcomment -%}
+  <p class="cart-item__error" id="{{ error_id }}"></p>
+</li>

@@ -1,0 +1,48 @@
+{% doc %}
+  One fact as a row: a label and its value. The value is typed, or connected
+  to a product field in the theme editor, so it follows the product being
+  shown. With no value the row is not drawn on the storefront; in the theme
+  editor it shows its label and a line saying what to do.
+
+  Markup is snippets/component-spec-row.liquid; the styles are global
+  (assets/critical.css, "Spec row").
+
+  @example
+  {% content_for 'block', type: 'spec-row', id: 'row', closest.product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign hint = ''
+  if request.design_mode
+    assign hint = 'editor.spec_row_empty' | t
+  endif
+-%}
+
+{% render 'component-spec-row',
+  label: block.settings.label,
+  value: block.settings.value,
+  hint: hint,
+  attributes: block.shopify_attributes
+%}
+
+{% schema %}
+{
+  "name": "t:names.spec_row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "default": "t:blocks.spec_row.default_label"
+    },
+    {
+      "type": "text",
+      "id": "value",
+      "label": "t:blocks.spec_row.value",
+      "info": "t:blocks.spec_row.value_info"
+    }
+  ],
+  "presets": [{ "name": "t:names.spec_row" }]
+}
+{% endschema %}

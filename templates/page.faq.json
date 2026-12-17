@@ -1,74 +1,198 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
- {
+{
   "sections": {
-    "faq_F6YWwR": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "faq": {
       "type": "faq",
       "blocks": {
-        "faq_item_BatHny": {
-          "type": "faq_item",
+        "topic_1": {
+          "type": "_faq-topic",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "heading": "Orders and shipping"
           }
         },
-        "faq_item_zyTkXj": {
-          "type": "faq_item",
+        "question_1_1": {
+          "type": "collapsible-row",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "heading": "When will my order ship?",
+            "content": "<p>Say by what time an order must be placed to leave the same day, and when customers get a tracking link.</p>",
+            "open": false
           }
         },
-        "faq_item_ybRyND": {
-          "type": "faq_item",
+        "question_1_2": {
+          "type": "collapsible-row",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "heading": "Do you ship outside the country?",
+            "content": "<p>List the countries you ship to, and say whether duties and taxes are paid at checkout.</p>",
+            "open": false
           }
         },
-        "faq_item_YqCwMf": {
-          "type": "faq_item",
+        "question_1_3": {
+          "type": "collapsible-row",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "heading": "Can I change my order?",
+            "content": "<p>Say how soon after ordering customers can still change an order, and how to ask.</p>",
+            "open": false
+          }
+        },
+        "topic_2": {
+          "type": "_faq-topic",
+          "settings": {
+            "heading": "Products"
+          }
+        },
+        "question_2_1": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Where do I find a product's details?",
+            "content": "<p>Point customers to the description and details on each product page.</p>",
+            "open": false
+          }
+        },
+        "question_2_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I pick the right size?",
+            "content": "<p>Say how to choose between sizes or versions, and where customers can ask if they are unsure.</p>",
+            "open": false
+          }
+        },
+        "question_2_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I care for my product?",
+            "content": "<p>Say how to clean, store or look after what you sell.</p>",
+            "open": false
+          }
+        },
+        "topic_3": {
+          "type": "_faq-topic",
+          "settings": {
+            "heading": "Returns"
+          }
+        },
+        "question_3_1": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Can I return an opened product?",
+            "content": "<p>Say whether opened products can come back, and what you do when something went wrong.</p>",
+            "open": false
+          }
+        },
+        "question_3_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How long do refunds take?",
+            "content": "<p>Say when a refund is sent, and that banks may take a few more days.</p>",
+            "open": false
           }
         }
       },
       "block_order": [
-        "faq_item_BatHny",
-        "faq_item_zyTkXj",
-        "faq_item_ybRyND",
-        "faq_item_YqCwMf"
+        "topic_1",
+        "question_1_1",
+        "question_1_2",
+        "question_1_3",
+        "topic_2",
+        "question_2_1",
+        "question_2_2",
+        "question_2_3",
+        "topic_3",
+        "question_3_1",
+        "question_3_2"
       ],
-      "name": "FAQ",
       "settings": {
-        "title": "FREQUENTLY ASKED QUESTIONS",
+        "heading": "",
+        "show_topics": true,
         "color_scheme": "scheme-1",
-        "padding_top": 40,
-        "padding_bottom": 40
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     },
-    "link_readme_faq_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "contact": {
+      "type": "text-with-panel",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Still stuck?",
+            "size": "small"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Say who reads the messages and how soon they reply.</p>",
+            "style": "large"
+          }
+        },
+        "panel": {
+          "type": "panel",
+          "settings": {
+            "heading": "Write to us"
+          },
+          "blocks": {
+            "row_1": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Email",
+                "value": "[YOUR EMAIL]"
+              }
+            },
+            "row_2": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Hours",
+                "value": "[YOUR HOURS]"
+              }
+            },
+            "row_3": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Replies",
+                "value": "Within two working days"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Contact us",
+                "link": "/pages/contact",
+                "style": "primary"
+              }
+            }
+          },
+          "block_order": [
+            "row_1",
+            "row_2",
+            "row_3",
+            "button"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "panel"
+      ],
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/faq.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
+        "layout": "equal",
+        "panel_position": "right",
+        "color_scheme": "scheme-2",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
       }
     }
   },
   "order": [
-    "faq_F6YWwR",
-    "link_readme_faq_Ay7yfa"
+    "main",
+    "faq",
+    "contact"
   ]
 }

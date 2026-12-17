@@ -1,0 +1,132 @@
+/* =============================================================================
+   Comparison table
+   ============================================================================= */
+
+/**
+ * The heading and a line of text, then the table in a frame: the column
+ * names over a heavy rule, a thin rule between rows. The merchant's own
+ * column has a frame rule on its side, its head filled with the palette's
+ * accent and its values bold. Markup is sections/comparison-table.liquid
+ * and blocks/_comparison-row.liquid.
+ *
+ * The table's layout is fixed, so its columns keep their widths whatever
+ * the words, and a long word breaks inside its cell: three columns fit a
+ * phone at 390px.
+ */
+.comparison-table {
+  --comparison-intro-gap: 1.6rem;
+  --comparison-intro-space: 2.8rem;
+  --comparison-intro-width: 76rem;
+  --comparison-table-width: 104rem;
+  --comparison-cell-padding-block: 1.2rem;
+  --comparison-cell-padding-inline: 1rem;
+  --comparison-cell-size: var(--type-size-small);
+  --comparison-head-size: var(--type-size-body);
+  --comparison-label-width: 34%;
+
+  @media screen and (min-width: 750px) {
+    --comparison-intro-space: 4.8rem;
+    --comparison-cell-padding-block: 1.8rem;
+    --comparison-cell-padding-inline: 2.4rem;
+    --comparison-cell-size: var(--type-size-lead);
+    --comparison-head-size: var(--type-size-card);
+    --comparison-label-width: 38%;
+  }
+}
+
+.comparison-table__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--comparison-intro-gap);
+  max-inline-size: var(--comparison-intro-width);
+  margin-block-end: var(--comparison-intro-space);
+}
+
+.comparison-table__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.comparison-table__table {
+  inline-size: 100%;
+  max-inline-size: var(--comparison-table-width);
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: var(--rule-thin) solid var(--color-line);
+  font-size: var(--comparison-cell-size);
+  line-height: 1.3;
+}
+
+.comparison-table__table :is(th, td) {
+  padding-block: var(--comparison-cell-padding-block);
+  padding-inline: var(--comparison-cell-padding-inline);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.comparison-table__corner {
+  inline-size: var(--comparison-label-width);
+}
+
+/* The column names stand on the line that closes the head. */
+.comparison-table__head {
+  vertical-align: bottom;
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--comparison-head-size);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+  text-align: center;
+}
+
+.comparison-table__corner {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.comparison-table__head--ours {
+  border-inline-start-width: var(--rule-frame);
+  background: var(--color-tint);
+}
+
+.comparison-table__row + .comparison-table__row :is(th, td) {
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+.comparison-table__label {
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-body-weight-bold);
+  text-align: start;
+}
+
+.comparison-table__cell {
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+  text-align: center;
+}
+
+.comparison-table__cell--ours {
+  border-inline-start-width: var(--rule-frame);
+  font-weight: var(--type-body-weight-bold);
+}
+
+.comparison-table__mark {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Shown in the theme editor only, when the table has no row. */
+.comparison-table__empty {
+  --comparison-empty-padding: 1.6rem;
+
+  margin: 0;
+  padding: var(--comparison-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+  font-size: var(--type-size-note);
+}

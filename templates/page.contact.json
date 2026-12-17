@@ -1,0 +1,44 @@
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "blocks": {
+        "hours": {
+          "type": "spec-row",
+          "settings": {
+            "label": "Hours",
+            "value": ""
+          }
+        },
+        "replies": {
+          "type": "spec-row",
+          "settings": {
+            "label": "Replies",
+            "value": ""
+          }
+        },
+        "ships_from": {
+          "type": "spec-row",
+          "settings": {
+            "label": "Ships from",
+            "value": ""
+          }
+        },
+        "contact-form": {
+          "type": "contact-form",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "hours",
+        "replies",
+        "ships_from",
+        "contact-form"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

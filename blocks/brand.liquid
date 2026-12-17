@@ -1,0 +1,68 @@
+{% doc %}
+  The store's own introduction: the image, heading and description from the
+  theme's Brand information settings, and optionally its social links. One
+  place to edit, wherever the block is used. With no image and no heading
+  set, the shop's name stands as the heading, so the block always says whose
+  store this is.
+
+  The stylesheet tag sits inside the block's root, not before it: a section
+  that lays its blocks out with sibling selectors (first, last, next to)
+  needs the blocks to be each other's neighbours.
+
+  @example
+  {% content_for 'block', type: 'brand', id: 'brand' %}
+{% enddoc %}
+
+<div class="brand-block" {{ block.shopify_attributes }}>
+  {{ 'block-brand.css' | asset_url | stylesheet_tag }}
+
+  {%- if settings.brand_image != blank -%}
+    {%- assign brand_image_alt = settings.brand_image.alt | default: shop.name -%}
+    <div class="brand-block__image" style="--brand-block-image-width: {{ settings.brand_image_width }}px;">
+      {{
+        settings.brand_image
+        | image_url: width: 1100
+        | image_tag:
+          loading: 'lazy',
+          widths: '100, 200, 300, 400, 550, 800, 1100',
+          sizes: '(min-width: 750px) 30vw, 90vw',
+          alt: brand_image_alt
+      }}
+    </div>
+  {%- endif -%}
+
+  {%- if settings.brand_heading != blank -%}
+    <h2 class="brand-block__heading">{{ settings.brand_heading }}</h2>
+  {%- elsif settings.brand_image == blank -%}
+    <h2 class="brand-block__heading">{{ shop.name | escape }}</h2>
+  {%- endif -%}
+
+  {%- if settings.brand_text != blank -%}
+    <div class="brand-block__text">{{ settings.brand_text }}</div>
+  {%- endif -%}
+
+  {%- if block.settings.show_social -%}
+    {%- render 'component-social-links' -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.brand_information",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.brand.the_image_heading_and_description_come_from_the_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "t:blocks.brand.show_social_media_links",
+      "info": "t:blocks.brand.shown_when_links_are_set_in_the_social_info",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "t:names.brand_information" }]
+}
+{% endschema %}

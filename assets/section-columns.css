@@ -1,0 +1,123 @@
+/* =============================================================================
+   Columns
+   ============================================================================= */
+
+/**
+ * The heading and a line of text, then the columns. Markup is
+ * sections/columns.liquid and blocks/_column.liquid. A column is a picture
+ * in the theme's frame (assets/component-picture.css), then a heavy rule
+ * with the figure, the name, the words and the link under it.
+ *
+ * --columns-mobile and --columns-desktop are the section's settings: the
+ * mobile count below 750px, two across from 750px, the desktop count from
+ * 990px.
+ */
+.columns {
+  --columns-gap-block: 4rem;
+  --columns-gap-inline: 1.6rem;
+  --columns-intro-gap: 1.6rem;
+  --columns-intro-space: 2.8rem;
+  --columns-intro-width: 76rem;
+  --columns-column-gap: 2rem;
+  --columns-body-gap: 1rem;
+  --columns-body-space: 1.4rem;
+  /* A figure is set at the title size: big beside the column's heading, and a word as long as "[NUMBER]" still fits four columns at 1440. */
+  --columns-figure-size: var(--type-size-title);
+  --columns-figure-tracking: var(--type-tracking-tight);
+
+  @media screen and (min-width: 750px) {
+    --columns-gap-block: 4.8rem;
+    --columns-gap-inline: 3.2rem;
+    --columns-intro-space: 4.8rem;
+  }
+}
+
+.columns__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--columns-intro-gap);
+  max-inline-size: var(--columns-intro-width);
+  margin-block-end: var(--columns-intro-space);
+}
+
+.columns__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.columns__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns-mobile, 1), minmax(0, 1fr));
+  gap: var(--columns-gap-block) var(--columns-gap-inline);
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(min(var(--columns-desktop, 3), 2), minmax(0, 1fr));
+  }
+
+  @media screen and (min-width: 990px) {
+    grid-template-columns: repeat(var(--columns-desktop, 3), minmax(0, 1fr));
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--columns-column-gap);
+  min-inline-size: 0;
+}
+
+.column__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--columns-body-gap);
+  padding-block-start: var(--columns-body-space);
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+.column__figure {
+  margin: 0;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--columns-figure-size);
+  line-height: 1;
+  letter-spacing: var(--columns-figure-tracking);
+  overflow-wrap: break-word;
+}
+
+.column__heading {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: break-word;
+}
+
+.column__link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  color: currentColor;
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-thin);
+  text-underline-offset: 0.2em;
+}
+
+/* Shown in the theme editor only, when the section has no column. */
+.columns__empty {
+  --columns-empty-padding: 1.6rem;
+
+  margin: 0;
+  padding: var(--columns-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+  font-size: var(--type-size-note);
+}

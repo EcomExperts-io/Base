@@ -1,0 +1,64 @@
+/* =============================================================================
+   404 page
+   ============================================================================= */
+
+/**
+ * The page for an address that leads nowhere. It is the shared intro band
+ * (assets/component-intro-band.css) with a search form and two buttons
+ * under its words; this file only sets what the board draws differently
+ * from the band's and the form's own values. Markup is sections/404.liquid.
+ */
+
+/* 2.4rem between the band's parts at every width, as drawn; a labelled band is closer set. */
+.not-found .intro-band {
+  --intro-band-gap: 2.4rem;
+}
+
+/* The form, then the two links, the band's gap apart. */
+.not-found__ways {
+  --not-found-gap: 2.4rem;
+
+  display: grid;
+  gap: var(--not-found-gap);
+}
+
+/* The search field at the height and size of the buttons under it, as drawn; on the search page it is a step larger. */
+.not-found .search-form {
+  --search-form-height: var(--control-height);
+  --search-form-padding: 1.4rem;
+  --search-form-size: var(--type-size-body);
+}
+
+.not-found .search-form .field__input {
+  font-weight: var(--type-body-weight);
+}
+
+/* One under the other and as wide as the screen on a phone; side by side, as wide as their words, from 750px. */
+.not-found__links {
+  --not-found-links-gap: 1.2rem;
+
+  display: grid;
+  gap: var(--not-found-links-gap);
+
+  @media screen and (min-width: 750px) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* A screen taller than the page: the band grows down to the footer, so no bare ground shows under it. The page's main area hands its spare height to this section, and the section to its band. */
+.content-for-layout:has(> .shopify-section > .not-found) {
+  display: flex;
+  flex-direction: column;
+}
+
+.shopify-section:has(> .not-found),
+.not-found {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.not-found > .intro-band {
+  flex: 1 0 auto;
+}

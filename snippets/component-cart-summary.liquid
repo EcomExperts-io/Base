@@ -1,0 +1,92 @@
+{% doc %}
+  What the cart comes to: the subtotal, discount codes, automatic discounts,
+  the estimated total, a line about taxes and shipping, the checkout button
+  and Shopify's express checkout buttons. The cart page
+  renders it as its "Summary" panel and the cart drawer as its foot; the
+  caller gives it its colour scheme and loads assets/component-cart.css.
+
+  The express buttons are Shopify's and are never restyled. Their element
+  carries `data-cart-keep`, so it is carried over when the summary is drawn
+  again and Shopify's script does not have to set the buttons up twice.
+
+  @param {string} context - 'page' (a title, "Continue shopping") or 'drawer' ("View cart")
+  @param {string} form_id - The id the cart form takes; each line's quantity field names it
+  @param {string} [continue_url] - Where "Continue shopping" leads, on the page
+
+  @example
+  {% render 'component-cart-summary', context: 'drawer', form_id: 'CartDrawerForm' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no discount (subtotal, total), a code and an automatic discount
+  at once, prices with tax included and without, duties included, no express
+  method (nothing under the bar), "LE 1,249.00 EGP" (the bar grows to two
+  lines, the total drops under its label).
+{%- endcomment -%}
+
+{%- liquid
+  assign subtotal = cart.items_subtotal_price | money
+  assign total = cart.total_price | money
+  if settings.show_currency_code
+    assign total = cart.total_price | money_with_currency
+  endif
+
+  assign tax_note_key = 'cart.taxes_at_checkout'
+  if cart.duties_included and cart.taxes_included
+    assign tax_note_key = 'cart.duties_and_taxes_included'
+  elsif cart.taxes_included
+    assign tax_note_key = 'cart.taxes_included'
+  elsif cart.duties_included
+    assign tax_note_key = 'cart.duties_included'
+  endif
+-%}
+
+<div class="cart-summary cart-summary--{{ context }}">
+  {%- if context == 'page' -%}
+    <h2 class="cart-summary__title">{{ 'cart.summary' | t }}</h2>
+  {%- endif -%}
+
+  <p class="cart-summary__row">
+    <span class="cart-summary__label">{{ 'cart.subtotal' | t }}</span>
+    <span data-verify-mask>{{ subtotal }}</span>
+  </p>
+
+  {%- render 'component-cart-discount' -%}
+
+  {%- for discount_application in cart.cart_level_discount_applications -%}
+    {%- if discount_application.type == 'discount_code' -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign discount_amount = discount_application.total_allocated_amount | money -%}
+    <p class="cart-summary__row">
+      <span class="cart-summary__label" data-verify-mask>{{ discount_application.title | escape }}</span>
+      <span data-verify-mask>{{ 'cart.discount_amount' | t: amount: discount_amount }}</span>
+    </p>
+  {%- endfor -%}
+
+  <p class="cart-summary__total">
+    <span class="cart-summary__label">{{ 'cart.estimated_total' | t }}</span>
+    <strong class="cart-summary__total-price" data-verify-mask>{{ total }}</strong>
+  </p>
+  <p class="cart-summary__note">{{ tax_note_key | t }}</p>
+
+  {%- form 'cart', cart, id: form_id, class: 'cart-summary__form' -%}
+    <button type="submit" name="checkout" class="button button--full" data-cart-focus="checkout">
+      {{- 'cart.checkout' | t -}}
+    </button>
+  {%- endform -%}
+
+  {%- if additional_checkout_buttons -%}
+    <div class="cart-summary__express additional-checkout-buttons--vertical" data-cart-keep>
+      {{ content_for_additional_checkout_buttons }}
+    </div>
+  {%- endif -%}
+
+  {%- if context == 'drawer' -%}
+    <a class="cart-summary__link" href="{{ routes.cart_url }}" data-cart-focus="view">{{ 'cart.view' | t }}</a>
+  {%- elsif continue_url != blank -%}
+    <a class="cart-summary__link cart-summary__link--continue" href="{{ continue_url }}" data-cart-focus="continue-foot">
+      {{- 'actions.continue_shopping' | t -}}
+    </a>
+  {%- endif -%}
+</div>

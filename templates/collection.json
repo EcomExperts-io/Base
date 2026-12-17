@@ -11,47 +11,10 @@
   "sections": {
     "main": {
       "type": "collection",
-      "disabled": true,
-      "settings": {
-        "products_per_page": 32,
-        "columns_desktop": 5,
-        "color_scheme": "",
-        "show_vendor": true,
-        "show_rating": false,
-        "quick_add": "standard",
-        "enable_swatches": true,
-        "swatch_type": "color",
-        "swatch_trigger": "Color",
-        "enable_infinite_scroll": true,
-        "button_text_color": "#838383",
-        "button_border_color": "#838383",
-        "button_background_color": "#ffffff",
-        "enable_filtering": true,
-        "filter_type": "drawer",
-        "collapse_filters": true,
-        "show_filter_count": true,
-        "enable_sorting": true,
-        "columns_mobile": "2",
-        "padding_top": 36,
-        "padding_bottom": 32
-      }
-    },
-    "4454a1cc-67eb-42a7-9455-31c0f289765a": {
-      "type": "apps",
-      "blocks": {
-        "272c23ef-86af-48b2-99dd-fef9c4db2073": {
-          "type": "shopify://apps/boost-ai-search-filter/blocks/filter-product-list-ssr/7fc998ae-a150-4367-bab8-505d8a4503f7",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "272c23ef-86af-48b2-99dd-fef9c4db2073"
-      ],
       "settings": {}
     }
   },
   "order": [
-    "main",
-    "4454a1cc-67eb-42a7-9455-31c0f289765a"
+    "main"
   ]
 }

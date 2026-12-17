@@ -1,0 +1,76 @@
+/* =============================================================================
+   Cart drawer
+   The drawer's own layout: the shared dialog head
+   (component-overlay-dialog.css), the lines that scroll, and a foot that
+   stays. A line and the foot's rows are component-cart.css. Markup is
+   snippets/component-cart-drawer.liquid; behaviour is
+   assets/component-cart-drawer.js.
+   ============================================================================= */
+
+/**
+ * The dialog. On a phone it leaves a strip of the page at the side, as drawn.
+ */
+.cart-drawer {
+  --overlay-dialog-width: 48.4rem;
+  --cart-drawer-strip: 4rem;
+  --cart-drawer-padding: 2rem;
+
+  inline-size: min(100% - var(--cart-drawer-strip), var(--overlay-dialog-width));
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    --cart-drawer-padding: 2.4rem;
+  }
+}
+
+/* The head and the foot stay; the lines scroll between them. */
+.cart-drawer__panel {
+  overflow: hidden;
+}
+
+/* The head is as tall as drawn: 6.8rem over its rule. */
+.cart-drawer .overlay-dialog__head {
+  --overlay-dialog-head-size: 6.8rem;
+  --overlay-dialog-head-padding: var(--cart-drawer-padding);
+}
+
+.cart-drawer__items {
+  flex: 1;
+  min-block-size: 0;
+  padding-inline: var(--cart-drawer-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The foot's first rule is the frame rule over it, so the last line needs none of its own. */
+.cart-drawer__items > .cart-item:last-child {
+  border-block-end: 0;
+}
+
+.cart-drawer__foot {
+  --cart-drawer-foot-top: 0.8rem;
+  --cart-drawer-foot-bottom: 1.6rem;
+
+  flex: none;
+  /* A short screen, or a phone on its side: the foot gives way before the lines vanish. */
+  max-block-size: 70%;
+  padding-block: var(--cart-drawer-foot-top) var(--cart-drawer-foot-bottom);
+  padding-inline: var(--cart-drawer-padding);
+  overflow-y: auto;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+/* The empty cart fills the drawer under the head. */
+.cart-drawer__empty {
+  --cart-drawer-empty-space: 3.2rem;
+
+  flex: 1;
+  min-block-size: 0;
+  padding-block: var(--cart-drawer-empty-space);
+  padding-inline: var(--cart-drawer-padding);
+  overflow-y: auto;
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}

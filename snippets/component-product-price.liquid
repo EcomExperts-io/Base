@@ -1,13 +1,23 @@
 {% doc %}
-  Renders a product's price block including regular, sale, compare-at, unit price,
-  and optional badges for Sale and Sold Out. Supports volume pricing messaging.
+  A product's price: what it costs now and, when it is on sale, what it cost
+  before. Used by the product page's price block. Without `use_variant` it
+  prints the lowest price ("From …" when the sizes differ) beside the
+  cheapest variant's own old price.
 
-  @param {product} [product] - Product object to render prices for
-  @param {boolean} [placeholder] - Render placeholder pricing when no product
-  @param {boolean} [use_variant] - Use selected/first variant instead of product
-  @param {boolean} [show_badges] - Show Sale and Sold Out badges
-  @param {string}  [price_class] - Extra class on the price wrapper
-  @param {boolean} [show_compare_at_price] - Show compare-at price when applicable
+  Test cases: one size; sizes with one price; only the cheapest size on
+  sale; only a dearer size on sale (no old price, no "Sale"); sizes on sale
+  at different old prices.
+
+  The same markup is updated in place by component-selling-plans.js when a
+  shopper picks a subscription, which is why the "was" price is always in the
+  markup and only hidden: `data-price-current`, `data-price-was`,
+  `data-price-compare`, `data-price-label` and `data-price-sale-badge` are
+  that script's handles.
+
+  @param {product} product - The product
+  @param {boolean} [use_variant] - Price the selected (or first available) variant instead of the product; a product-level price reads "From …" when its variants differ
+  @param {boolean} [show_badges] - Add the "Sale" and "Sold out" badges
+  @param {string} [price_class] - Extra class on the wrapper, for example 'price--large'
 
   @example
   {% render 'component-product-price', product: product %}
@@ -15,121 +25,114 @@
 {% enddoc %}
 
 {%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign target = product
+
+  # The variant whose old price is shown: the one priced, or for a "From" price
+  # the cheapest, so a struck price is never another size's. The list is
+  # sorted because `find: 'price'` matches no variant.
+  assign compare_variant = variant
   if use_variant
-    assign target = product.selected_or_first_available_variant
-  elsif placeholder
-    assign target = null
+    assign target = variant
+  elsif product.price_varies
+    assign compare_variant = product.variants | sort: 'price' | first
+  endif
+
+  assign volume_pricing = product.quantity_price_breaks_configured?
+
+  # A sale is a higher compare-at price. When only some variants have one, a
+  # product-level price cannot honestly show a single "was" price.
+  assign on_sale = false
+  if compare_variant.compare_at_price > compare_variant.price
+    assign on_sale = true
+  endif
+  assign compare_is_mixed = false
+  if product.price_varies == false and product.compare_at_price_varies
+    assign compare_is_mixed = true
+  endif
+
+  if settings.show_currency_code
+    assign current = target.price | money_with_currency
+    assign compare = compare_variant.compare_at_price | money_with_currency
+    assign lowest = product.price_min | money_with_currency
+    assign highest = product.price_max | money_with_currency
   else
-    assign target = product
+    assign current = target.price | money
+    assign compare = compare_variant.compare_at_price | money
+    assign lowest = product.price_min | money
+    assign highest = product.price_max | money
   endif
 
-  assign compare_at_price = target.compare_at_price
-  assign price = target.price | default: 1999
-  assign price_min = product.price_min
-  assign price_max = product.price_max
-  assign available = target.available | default: false
-  assign money_price = price | money
-  assign money_price_min = price_min | money
-  assign money_price_max = price_max | money
-  if settings.currency_code_enabled
-    assign money_price = price | money_with_currency
-    assign money_price_min = price_min | money_with_currency
-    assign money_price_max = price_max | money_with_currency
+  if volume_pricing
+    assign current = 'price.range' | t: minimum: lowest, maximum: highest
+  elsif target == product and product.price_varies
+    assign current = 'price.from_html' | t: price: current
   endif
 
-  if target == product and product.price_varies
-    assign money_price = 'products.product.price.from_price_html' | t: price: money_price
+  assign label_key = 'price.regular'
+  if on_sale
+    assign label_key = 'price.sale'
   endif
 -%}
 
-{%- unless target == null and placeholder == null -%}
+{%- if product != blank -%}
   <div
-    class="
-      price
-      {%- if price_class %} {{ price_class }}{% endif -%}
-      {%- if available == false %} price--sold-out{% endif -%}
-      {%- if compare_at_price > price and product.quantity_price_breaks_configured? != true %} price--on-sale{% endif -%}
-      {%- if compare_at_price > price and product.quantity_price_breaks_configured? %} volume-pricing--sale-badge{% endif -%}
-      {%- if product.price_varies == false and product.compare_at_price_varies %} price--no-compare{% endif -%}
-      {%- if show_badges %} price--show-badge{% endif -%}
+    class="price
+      {%- if price_class != blank %} {{ price_class }}{% endif -%}
+      {%- if on_sale %} price--on-sale{% endif -%}
+      {%- unless target.available %} price--sold-out{% endunless -%}
     "
+    data-price
   >
-    <div class="price__container">
-      {%- comment -%}
-        Explanation of description list:
-          - div.price__regular: Displayed when there are no variants on sale
-          - div.price__sale: Displayed when a variant is a sale
-      {%- endcomment -%}
-      <div class="price__regular">
-        {%- if product.quantity_price_breaks_configured? -%}
-          {%- if show_compare_at_price and compare_at_price -%}
-            {%- unless product.price_varies == false and product.compare_at_price_varies %}
-              <span class="visually-hidden visually-hidden--inline">
-                {{- 'products.product.price.regular_price' | t -}}
-              </span>
-              <span>
-                <s class="price-item price-item--regular variant-item__old-price">
-                  {% if settings.currency_code_enabled %}
-                    {{ compare_at_price | money_with_currency }}
-                  {% else %}
-                    {{ compare_at_price | money }}
-                  {% endif %}
-                </s>
-              </span>
-            {%- endunless -%}
-          {%- endif -%}
-          <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.regular_price' | t }}</span>
-          <span class="price-item price-item--regular">
-            {{- 'products.product.volume_pricing.price_range' | t: minimum: money_price_min, maximum: money_price_max -}}
-          </span>
-        {%- else -%}
-          <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.regular_price' | t }}</span>
-          <span class="price-item price-item--regular">
-            {{ money_price }}
-          </span>
-        {%- endif -%}
-      </div>
-      <div class="price__sale">
-        {%- unless product.price_varies == false and product.compare_at_price_varies %}
-          <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.regular_price' | t }}</span>
-          <span>
-            <s class="price-item price-item--regular">
-              {% if settings.currency_code_enabled %}
-                {{ compare_at_price | money_with_currency }}
-              {% else %}
-                {{ compare_at_price | money }}
-              {% endif %}
-            </s>
-          </span>
-        {%- endunless -%}
-        <span class="visually-hidden visually-hidden--inline">{{ 'products.product.price.sale_price' | t }}</span>
-        <span class="price-item price-item--sale price-item--last">
-          {{ money_price }}
-        </span>
-      </div>
-      <small class="unit-price caption{% if product.selected_or_first_available_variant.unit_price_measurement == nil %} hidden{% endif %}">
-        <span class="visually-hidden">{{ 'products.product.price.unit_price' | t }}</span>
-        <span class="price-item price-item--last">
-          <span>{{- product.selected_or_first_available_variant.unit_price | money -}}</span>
-          <span aria-hidden="true">/</span>
-          <span class="visually-hidden">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
-          <span>
-            {%- if product.selected_or_first_available_variant.unit_price_measurement.reference_value != 1 -%}
-              {{- product.selected_or_first_available_variant.unit_price_measurement.reference_value -}}
-            {%- endif -%}
-            {{ product.selected_or_first_available_variant.unit_price_measurement.reference_unit }}
-          </span>
-        </span>
-      </small>
-    </div>
-    {%- if show_badges -%}
-      <span class="badge price__badge-sale">
-        {{ 'products.product.on_sale' | t }}
-      </span>
+    <span
+      class="visually-hidden"
+      data-price-label
+      data-regular-label="{{ 'price.regular' | t }}"
+      data-sale-label="{{ 'price.sale' | t }}"
+    >
+      {{- label_key | t -}}
+    </span>
+    <span class="price__current" data-price-current>{{ current }}</span>
 
-      <span class="badge price__badge-sold-out">
-        {{ 'products.product.sold_out' | t }}
-      </span>
+    <span
+      class="price__was"
+      data-price-was
+      {% if on_sale == false or compare_is_mixed %}
+        hidden
+      {% endif %}
+    >
+      <span class="visually-hidden">{{ 'price.regular' | t }}</span>
+      <s class="price__compare" data-price-compare>{{ compare }}</s>
+    </span>
+
+    {%- if variant.unit_price_measurement -%}
+      <small class="price__unit">
+        <span class="visually-hidden">{{ 'price.unit' | t }}</span>
+        {{ variant.unit_price | money }}
+        <span aria-hidden="true">/</span>
+        <span class="visually-hidden">{{ 'price.unit_separator' | t }}</span>
+        {% if variant.unit_price_measurement.reference_value != 1 -%}
+          {{ variant.unit_price_measurement.reference_value }}
+        {%- endif -%}
+        {{ variant.unit_price_measurement.reference_unit }}
+      </small>
+    {%- endif -%}
+
+    {%- if show_badges -%}
+      {%- if target.available == false -%}
+        <span class="price__badge price__badge--sold-out">{{ 'product.sold_out' | t }}</span>
+      {%- else -%}
+        {%- comment -%} Always in the markup: a discounted subscription can put the price on sale after the page has loaded. {%- endcomment -%}
+        <span
+          class="price__badge"
+          data-price-sale-badge
+          {% unless on_sale %}
+            hidden
+          {% endunless %}
+        >
+          {{- 'product.on_sale' | t -}}
+        </span>
+      {%- endif -%}
     {%- endif -%}
   </div>
-{% endunless %}
+{%- endif -%}

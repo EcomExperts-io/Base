@@ -1,0 +1,131 @@
+/* =============================================================================
+   Image banner
+   ============================================================================= */
+
+/**
+ * A picture across the page, a box of words at its lower corner and the
+ * picture's tag under it. Markup is sections/image-banner.liquid; the
+ * picture is snippets/component-picture.liquid.
+ *
+ * Below 750px the picture is a 4:3 frame and the box overlaps its foot. From
+ * 750px the picture fills the stage, which is at least --image-banner-height
+ * tall and grows with the box.
+ */
+.image-banner {
+  --image-banner-height: 56rem;
+  --image-banner-ratio: 4 / 3;
+  --image-banner-overlap: 4.8rem;
+  --image-banner-space: 4.8rem;
+  --image-banner-tag: 0rem;
+  --image-banner-box: 62rem;
+  --image-banner-box-padding: 2rem;
+  --image-banner-box-gap: 1.4rem;
+
+  @media screen and (min-width: 750px) {
+    --image-banner-box-padding: 4rem;
+    --image-banner-box-gap: 1.6rem;
+  }
+}
+
+/* With a caption the tag takes a control's height at the foot of the picture. */
+.image-banner--tagged {
+  @media screen and (min-width: 750px) {
+    --image-banner-tag: var(--control-height-small);
+  }
+}
+
+.image-banner__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+    min-block-size: var(--image-banner-height);
+  }
+}
+
+/* The picture takes its colours from the picture colour scheme. */
+.image-banner__picture {
+  display: grid;
+
+  @media screen and (min-width: 750px) {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.image-banner__picture .picture {
+  /* The caption lines up with the page's content, whatever the screen's width. */
+  --picture-tag-padding: max(var(--container-gutter), calc((100% - var(--container-max-width)) / 2));
+
+  aspect-ratio: var(--image-banner-ratio);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: auto;
+  }
+}
+
+/* With no picture, Shopify's lifestyle placeholder fills the frame on the picture's own ground. */
+.image-banner__placeholder {
+  display: flex;
+  min-block-size: 0;
+  overflow: hidden;
+  aspect-ratio: var(--image-banner-ratio);
+  background: var(--color-surface);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: auto;
+  }
+}
+
+.image-banner__placeholder-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+}
+
+/* On a phone the box overlaps the picture's foot and would cover the tag. */
+.image-banner__picture .picture__tag {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: flex;
+  }
+}
+
+.image-banner__inner {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  margin-block-start: calc(-1 * var(--image-banner-overlap));
+
+  @media screen and (min-width: 750px) {
+    margin-block-start: 0;
+    padding-block: var(--image-banner-space) calc(var(--image-banner-space) + var(--image-banner-tag));
+  }
+}
+
+.image-banner--box-right .image-banner__inner {
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+  }
+}
+
+.image-banner__box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--image-banner-box-gap);
+  inline-size: 100%;
+  padding: var(--image-banner-box-padding);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    align-items: flex-start;
+    max-inline-size: var(--image-banner-box);
+  }
+}

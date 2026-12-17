@@ -1,0 +1,373 @@
+/* =============================================================================
+   Product media gallery
+   ============================================================================= */
+
+/**
+ * A product's pictures in one of three layouts: thumbnails (one picture and
+ * small pictures under it), carousel (one picture, arrows on its sides and a
+ * count) and columns (two columns from 990px). Markup is
+ * snippets/component-product-media-gallery.liquid; behaviour is
+ * <media-gallery> (component-product-media-gallery.js).
+ *
+ * Every layout is one row that snaps below 990px, so a phone swipes it; the
+ * columns layout turns the row into a grid from 990px. Each picture sits on
+ * the picture colour scheme, with the theme's radius and no frame.
+ */
+.media-gallery {
+  --media-gallery-air: 9%;
+  --media-gallery-gap: 1.2rem;
+  --media-gallery-thumb-gap: 0.8rem;
+  --media-gallery-arrow: 4rem;
+  --media-gallery-edge: 1.2rem;
+  --media-gallery-dot: 0.6rem;
+  --media-gallery-mark: 2.2rem;
+  --media-gallery-mark-size: 1.2rem;
+  --media-gallery-mark-padding: 0.4rem;
+  --media-gallery-play-half: 0.5rem;
+  --media-gallery-play-width: 0.8rem;
+  --media-gallery-pause-bar: 0.3rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--media-gallery-gap);
+  min-inline-size: 0;
+
+  @media screen and (min-width: 750px) {
+    --media-gallery-thumb-gap: 1.2rem;
+    --media-gallery-edge: 1.6rem;
+  }
+}
+
+/* Frame and row
+   ========================================================================== */
+.media-gallery__frame {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.media-gallery__track {
+  display: flex;
+  gap: var(--media-gallery-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+}
+
+.media-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.media-gallery__slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 1 / 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Columns, below 990px: the next picture shows at the edge, so the row says it moves. */
+.media-gallery--columns .media-gallery__track {
+  border-radius: 0;
+}
+
+.media-gallery--columns .media-gallery__slide {
+  flex-basis: 88%;
+}
+
+@media screen and (min-width: 990px) {
+  .media-gallery--columns .media-gallery__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .media-gallery--columns .media-gallery__dots {
+    display: none;
+  }
+}
+
+.media-gallery__zoom {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.media-gallery__zoom:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: calc(var(--rule-focus) * -2);
+}
+
+/* A picture is shown whole, with air around it; "Fill" crops it to the frame at the merchant's focal point. */
+.media-gallery .product-media__image,
+.media-gallery .product-media__video,
+.media-gallery .product-media__embed,
+.media-gallery .product-media__model {
+  position: absolute;
+  inset: var(--media-gallery-air);
+  inline-size: calc(100% - 2 * var(--media-gallery-air));
+  block-size: calc(100% - 2 * var(--media-gallery-air));
+  border: 0;
+  object-fit: contain;
+}
+
+.media-gallery--fill .media-gallery__slide .product-media__image {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A video, a player and a 3D model take the whole frame: their own ground is the picture's. */
+.media-gallery .product-media__video,
+.media-gallery .product-media__embed,
+.media-gallery .product-media__model,
+.media-gallery .product-media__poster {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.media-gallery .product-media__poster {
+  object-fit: cover;
+}
+
+/* No media: the product's name, quiet and centred. */
+.media-gallery__blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  padding: 9%;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.media-gallery__blank-title {
+  font-size: var(--type-size-subtitle);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Arrows, count, Play and "View in your space", over the picture
+   ========================================================================== */
+.media-gallery__arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  display: none;
+  place-items: center;
+  inline-size: var(--media-gallery-arrow);
+  block-size: var(--media-gallery-arrow);
+  padding: 0;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  translate: 0 -50%;
+  cursor: pointer;
+}
+
+.media-gallery__arrow--previous {
+  inset-inline-start: var(--media-gallery-edge);
+}
+
+.media-gallery__arrow--next {
+  inset-inline-end: var(--media-gallery-edge);
+}
+
+.media-gallery__arrow:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .media-gallery__arrow:hover {
+    border-color: var(--color-text);
+  }
+}
+
+/* The arrows point the way the row reads. */
+[dir='rtl'] .media-gallery__arrow svg {
+  scale: -1 1;
+}
+
+/* Arrows are the carousel's on a screen with a pointer; a phone swipes. */
+@media screen and (min-width: 750px) {
+  .media-gallery--carousel .media-gallery__arrow {
+    display: grid;
+  }
+}
+
+.media-gallery__count {
+  position: absolute;
+  inset-block-end: var(--media-gallery-edge);
+  inset-inline-end: var(--media-gallery-edge);
+  padding: 0.2rem 0.8rem;
+  border-radius: var(--radius-small);
+  font-size: var(--type-size-note);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--color-surface);
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+/* Only the carousel counts: the small pictures and the dots already say where the row is. */
+.media-gallery--thumbnails .media-gallery__count,
+.media-gallery--columns .media-gallery__count {
+  display: none;
+}
+
+.media-gallery__actions {
+  position: absolute;
+  inset-block-end: var(--media-gallery-edge);
+  inset-inline-start: var(--media-gallery-edge);
+  display: flex;
+  gap: 0.8rem;
+}
+
+.media-gallery__action {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  padding-inline: 1.4rem;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--type-size-small);
+  font-weight: var(--type-label-weight);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.media-gallery__action[hidden],
+.media-gallery__ar[data-shopify-xr-hidden] {
+  display: none;
+}
+
+.media-gallery__action:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.media-gallery__play-icon {
+  inline-size: 0;
+  block-size: 0;
+  border-block: var(--media-gallery-play-half) solid transparent;
+  border-inline-start: var(--media-gallery-play-width) solid currentColor;
+}
+
+.media-gallery__play[aria-pressed='true'] .media-gallery__play-icon {
+  inline-size: var(--media-gallery-play-width);
+  block-size: calc(var(--media-gallery-play-half) * 2);
+  border-block: 0;
+  border-inline: var(--media-gallery-pause-bar) solid currentColor;
+}
+
+/* Dots, under the row on a phone, for carousel and columns
+   ========================================================================== */
+.media-gallery__dots {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.media-gallery__dot {
+  inline-size: var(--media-gallery-dot);
+  block-size: var(--media-gallery-dot);
+  border-radius: 50%;
+  background: var(--color-line-strong);
+}
+
+.media-gallery__dot[data-current] {
+  background: var(--color-text);
+}
+
+@media screen and (min-width: 750px) {
+  .media-gallery__dots {
+    display: none;
+  }
+}
+
+/* Small pictures
+   ========================================================================== */
+.media-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--media-gallery-thumb-gap);
+}
+
+.media-gallery__thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0;
+  border: var(--rule-thin) solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.media-gallery__thumb[aria-pressed='true'] {
+  border-color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .media-gallery__thumb:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .media-gallery__thumb[aria-pressed='true']:hover {
+    border-color: var(--color-text);
+  }
+}
+
+.media-gallery__thumb:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.media-gallery__thumb .product-media__image {
+  --media-gallery-air: 8%;
+}
+
+.media-gallery--fill .media-gallery__thumb .product-media__image {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A video and a 3D model carry a small ink mark. */
+.media-gallery__mark {
+  position: absolute;
+  inset-block-end: var(--media-gallery-mark-padding);
+  inset-inline-start: var(--media-gallery-mark-padding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--media-gallery-mark);
+  block-size: var(--media-gallery-mark);
+  padding-inline: var(--media-gallery-mark-padding);
+  border-radius: var(--radius-small);
+  font-weight: var(--type-label-weight);
+  font-size: var(--media-gallery-mark-size);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .media-gallery__track {
+    scroll-behavior: smooth;
+  }
+}

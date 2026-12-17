@@ -1,0 +1,146 @@
+/* =============================================================================
+   Text with panel
+   ============================================================================= */
+
+/**
+ * Words beside a panel. Markup is sections/text-with-panel.liquid: a text
+ * column (the heading and text blocks, then one row of buttons) and an aside
+ * column (the panel blocks). The two sit side by side where both fit at
+ * their own width and stack where they do not, so no breakpoint decides it.
+ */
+.text-with-panel {
+  --text-with-panel-gap: 3.2rem;
+  --text-with-panel-text-gap: 2rem;
+  --text-with-panel-actions-gap: 1.2rem;
+  --text-with-panel-column: 42rem;
+  /* A panel starts from the column's width plus its own frame and padding, as drawn, so it ends up the wider of the two. */
+  --text-with-panel-aside: 47.6rem;
+  /* The design's 44rem at its 1.9rem text, kept at the lead size so the lines break where they are drawn. */
+  --text-with-panel-measure: 46.4rem;
+
+  @media screen and (min-width: 750px) {
+    --text-with-panel-gap: 4.8rem;
+    --text-with-panel-text-gap: 2.4rem;
+  }
+}
+
+/* A light band on another ground than the page's closes itself with a frame rule. */
+.text-with-panel--ruled {
+  border-block: var(--rule-frame) solid var(--color-line);
+}
+
+.text-with-panel__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--text-with-panel-gap);
+}
+
+.text-with-panel__text {
+  display: flex;
+  flex: 1 1 var(--text-with-panel-column);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--text-with-panel-text-gap);
+  min-inline-size: 0;
+}
+
+/* Running text keeps a readable measure beside a panel. */
+.text-with-panel__text > .text-block {
+  @media screen and (min-width: 750px) {
+    max-inline-size: var(--text-with-panel-measure);
+  }
+}
+
+/* The buttons, side by side; on a phone each takes the full width. */
+.text-with-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--text-with-panel-actions-gap);
+  inline-size: 100%;
+}
+
+/* A heading or a text the merchant puts after a button keeps a line of its own. */
+.text-with-panel__actions > * {
+  flex: 1 1 100%;
+}
+
+.text-with-panel__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+.text-with-panel__aside {
+  display: grid;
+  flex: 1 1 var(--text-with-panel-aside);
+  gap: var(--text-with-panel-text-gap);
+  min-inline-size: 0;
+}
+
+/* Nothing drawn in the aside (a panel with no rows yet): the text takes the row. */
+.text-with-panel__aside:not(:has(> :not(link) > *)) {
+  display: none;
+}
+
+/* Rows that open follow each other with no gap: they are one list. */
+.text-with-panel__text > .collapsible-row + .collapsible-row {
+  margin-block-start: calc(var(--text-with-panel-text-gap) * -1);
+}
+
+/* Panel on the left
+   ========================================================================== */
+
+/**
+ * The product page's facts beside its description: the panel comes first
+ * and keeps a label's width, the text takes the rest, and both start at the
+ * top, because the text is as long as the merchant writes it.
+ */
+.text-with-panel--panel-left {
+  --text-with-panel-column: 48rem;
+  --text-with-panel-aside: 46.4rem;
+  --text-with-panel-aside-max: 60.4rem;
+  --text-with-panel-measure: 60rem;
+}
+
+.text-with-panel--panel-left .text-with-panel__inner {
+  align-items: flex-start;
+}
+
+.text-with-panel--panel-left .text-with-panel__aside {
+  max-inline-size: var(--text-with-panel-aside-max);
+}
+
+/* Wide text column
+   ========================================================================== */
+
+/**
+ * The page's opening: the text takes the room, the panel keeps a label's
+ * width, and the text spreads to the panel's height, its heading at the top
+ * and the rest at the foot.
+ */
+.text-with-panel--wide {
+  --text-with-panel-text-gap: 2.4rem;
+  --text-with-panel-gap: 4rem;
+  --text-with-panel-column: 52rem;
+  --text-with-panel-aside: 42.4rem;
+  --text-with-panel-aside-max: 56.4rem;
+  --text-with-panel-measure: 48rem;
+
+  @media screen and (min-width: 750px) {
+    --text-with-panel-gap: 4.8rem;
+  }
+}
+
+.text-with-panel--wide .text-with-panel__inner {
+  align-items: stretch;
+}
+
+.text-with-panel--wide .text-with-panel__aside {
+  align-content: start;
+  max-inline-size: var(--text-with-panel-aside-max);
+}
+
+.text-with-panel--wide .heading-block + :not(.heading-block) {
+  margin-block-start: auto;
+}

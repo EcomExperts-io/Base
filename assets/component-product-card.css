@@ -1,512 +1,217 @@
-.product__media-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  max-width: 100%;
-  display: block;
-}
+/* =============================================================================
+   Product card
+   ============================================================================= */
 
-.card--card .card-information {
-  padding: 3px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.card-heading, .card__heading {
-  padding: 1rem 0 0 0;
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-  min-height: auto;
-}
-
-.product__subscription {
-  margin-top: 2rem;
-}
-
-h2.card-heading.product-grid-heading, .card__heading {
-  font-size: 2rem;
-}
-
-.card-heading a, .card__heading a {
-  color: rgb(var(--color-foreground));
-  text-decoration: none;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.product-card:hover .card-heading a {
-  text-decoration: none;
-}
-
-.product-card-child {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  text-decoration: none;
-  position: relative;
-  z-index: 1;
-  flex-direction: column;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-
-
-.product-color-swatches:empty {
-  display: none;
-}
-
-.product-color-swatches {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  margin-top: 10px;
-  min-height: 25px;
-  margin-bottom: 10px;
-}
-
-.color-swatches {
-  display: flex;
-  gap: 5px;
-  margin: 8px 0;
-}
-
-.color-swatch {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px solid #ddd;
-  cursor: pointer;
-  transition: border 0.2s ease;
-  margin-right: 5px;
-  overflow: hidden;
-}
-
-.color-swatch img {
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.color-swatch.selected {
-  border: 1px solid #000;
-}
-
-.color-swatch:hover {
-  border-color: #000;
-}
-
-.color-swatch:last-child {
-  margin-right: 0px;
-}
-
-.swatch-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  text-decoration: line-through;
-}
-
-.card-pricing {
-  margin-top: -1px;
-  font-size: 1.6rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1.72;
-  color: #121212;
-}
-
-.card--standard .card-information {
-  padding: 3px 0 0 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  flex: 1;
-  gap: 0;
-}
-
-.card-information {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: space-between;
-}
-
-
-
-.card--standard .price--on-sale .price__sale {
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-  align-items: center;
-}
-
-.price--on-sale .price__regular {
-  font-size: 1.4rem;
-  text-decoration: line-through;
-  color: #121212;
-  opacity: 0.7;
-}
-
-.price--on-sale .price__sale {
-  font-size: 1.6rem;
-  font-weight: 400;
-}
-
+/**
+ * A product in a list. Markup is snippets/component-product-card.liquid:
+ * the picture, the body (vendor, name, price, unit price) and, with quick
+ * add on, a foot with one small button. The foot sits at the bottom of the
+ * card, so the buttons of a row of cards line up.
+ */
 .product-card {
-  position: relative;
-  text-align: left;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
+  --product-card-text-gap: 1.2rem;
+  --product-card-line-gap: 0.4rem;
+  --product-card-tag-inset: 1rem;
+  --product-card-title-size: var(--type-size-body);
 
-.product-card.card--card {
-  border: none;
-  border-radius: 0;
-  overflow: hidden;
-  width: 100%;
-}
-
-.product-card.card--card:after,
-.product-card.card--standard .card-media:after {
-  display: none;
-}
-
-.product-card.card--card .card-media {
-  overflow: hidden;
-}
-
-.card-media, .article-card__image--medium {
-  display: flex;
-  position: relative;
-  align-items: stretch;
-  width: 100%;
-  margin: 0;
-  border-radius: 0;
-}
-
-.product-card.card--standard .card-media-child {
-  width: 100%;
-  height: auto;
-  border-radius: 0;
-}
-
-.product-card.card--standard .card-media {
-  border: none;
-  border-radius: 0;
-  box-sizing: border-box;
-}
-
-.card-media:before, .article-card__image--medium:before {
-  content: '';
-  width: 0;
-  height: 0;
-  padding-bottom: 104.2%; /* 272px / 261px from Figma */
-}
-
-.card-media-child, .article-card__image{
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  overflow: hidden;
-  width: 100%;
-  z-index: 1;
-}
-
-.card-media-child img, .article-card__image{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-}
-
-.product-card .card-media img {
-  transition: none;
-}
-
-.product-card:hover .card-media img {
-  transform: none;
-}
-
-.card-badge-wrapper {
-  display: flex;
-  width: 100%;
-  padding: 12px 10px;
-}
-
-.card__badge {
-  z-index: 1;
-  background: #3752b2;
-  color: #fff;
-  padding: 4px 12px;
-  border-radius: 99px;
-}
-
-.card-badge-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
-.card-badge-wrapper.right {
-  justify-content: flex-start;
-}
-
-.card__badge.top {
-  align-self: flex-start;
-}
-
-.card__badge.bottom {
-  align-self: flex-start;
-}
-
-/******************* Article Card *******************/
-.article-card-wrapper {
-  position: relative;
-}
-.article-card-wrapper .card--text {
-  display: flex;
-  position: relative;
-  padding: 1rem;
-  align-items: center;
-  background: #f5f5f5;
-}
-.article-card-wrapper .card--text::before {
-  content: '';
-  width: 0;
-  height: 0;
-  padding-bottom: var(--ratio-percent);
-}
-.article-card{
-  height: 100%;
-}
-.card__inner{
+  /* <product-card> is a custom element: without a display it is inline. */
   display: flex;
   flex-direction: column;
-  height: 100%;
-}
-.card__content{
-  flex: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  text-decoration: none;
-}
+  gap: var(--product-card-text-gap);
+  min-inline-size: 0;
+  color: var(--color-text);
 
-.card--text .card__content{
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  justify-content: center;
-}
-
-.card--text .card__content:hover{
-  text-decoration: underline;
-  color: rgb(var(--color-foreground));
-}
-
-.card--text .card__content .card__badge-wrapper{
-  padding: 1rem 0;
-}
-
-.card__badge-wrapper {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  padding: 1rem;
-}
-
-.article-card__badge {
-  border: 1px solid rgba(var(--color-badge-border), 0.5);
-  border-radius: 4rem;
-  position: relative;
-  font-size: 1.2rem;
-  letter-spacing: .1rem;
-  line-height: 1;
-  padding: 0.5rem 1.3rem;
-  background-color: rgb(var(--color-badge-background));
-  color: rgb(var(--color-badge-foreground));
-}
-
-.page-card__title {
-  color: rgb(var(--color-foreground));
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Quick Add Icon Button */
-.card-media {
-  position: relative;
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+  @media screen and (min-width: 750px) {
+    --product-card-title-size: 1.5rem;
   }
 }
-.quick-add__icon-wrapper {
-  display: none;
-  animation: fadeIn 0.2s ease-in-out;
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  z-index: 2;
-  pointer-events: auto;
+
+/* Picture: shown whole on the picture scheme's ground, its corner tag on top
+   ========================================================================== */
+.product-card__picture {
+  position: relative;
 }
 
-.product-card:hover .quick-add__icon-wrapper {
+.product-card__picture-link {
   display: block;
 }
 
-.quick-add__icon-wrapper form {
+/* Sale is filled in ink, sold out is outlined: the words say it, the look only repeats it. */
+.product-card__tag {
+  position: absolute;
+  inset-block-start: var(--product-card-tag-inset);
+  inset-inline-start: var(--product-card-tag-inset);
+  padding-block: 0.2rem;
+  padding-inline: 0.6rem;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius-small);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+  line-height: 1.4;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.product-card__tag--sold-out {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Body: vendor, name, price
+   ========================================================================== */
+.product-card__body {
+  display: grid;
+  gap: var(--product-card-line-gap);
+}
+
+.product-card__vendor,
+.product-card__unit {
   margin: 0;
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  color: var(--color-muted);
 }
 
-.quick-add__icon-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 22px;
-  background-color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  white-space: nowrap;
+.product-card__title {
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--product-card-title-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
-.quick-add__icon-button:hover {
-  padding-right: 16px;
-}
+/* Never under the 24px a pointer target needs; the padding is taken back
+   with a margin so the title's lines keep their place. */
+.product-card__link {
+  --product-card-link-reach: 0.3rem;
 
-.quick-add__icon-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  pointer-events: none;
-}
-
-.quick-add__icon-button:disabled:hover {
-  background-color: #fff;
-  padding: 0 12px;
-}
-
-.quick-add__icon-button[aria-disabled="true"] {
-  pointer-events: none;
-  opacity: 0.7;
-}
-
-.add-to-cart-text {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-}
-
-.svg-wrapper.add-to-cart-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-}
-
-.svg-wrapper.add-to-cart-icon svg {
-  width: 20px;
-  height: 20px;
-  color: #121212;
-  transition: color 0.3s ease;
-}
-
-.add-to-cart-text__content {
   display: inline-block;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 500;
-  color: #121212;
-  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
+  padding-block: var(--product-card-link-reach);
+  margin-block: calc(var(--product-card-link-reach) * -1);
+  color: inherit;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
 }
 
-.quick-add__icon-button:hover .add-to-cart-text__content {
-  max-width: 50px;
-  opacity: 1;
+.product-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.8rem;
+  margin: 0;
+  font-size: var(--product-card-title-size);
+  line-height: 1.4;
 }
 
-@media (max-width: 768px) {
-  .product-card.card--standard .card-media-child {
-    width: 100%;
-    height: auto;
-  }
-  
-  .card--card .card-information {
-    padding: 2px 0;
-  }
-  
-  .card-heading, .card__heading {
-    font-size: 1.3rem;
-  }
-  
-  .card-pricing {
-    font-size: 1.5rem;
-  }
+.product-card__price-was {
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
 
-  .product-card:hover .quick-add__icon-wrapper {
-    display: none;
-  }
+/* Foot: quick add
+   ========================================================================== */
+.product-card__foot {
+  margin-block-start: auto;
+}
 
-  .quick-add__icon-wrapper {
-    display: none;
-    bottom: 8px;
-    right: 8px;
-  }
+.product-card__form {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+}
 
-  .quick-add__icon-button {
-    min-width: 40px;
-    height: 40px;
-    padding: 0 10px;
-    border-radius: 20px;
-  }
+.product-card__action {
+  inline-size: 100%;
+}
 
-  .quick-add__icon-button:hover {
-    padding-right: 10px;
-  }
+/* While the cart answers, cart.js marks the button busy: it keeps its colours, so it does not read as sold out. */
+.product-card__action[aria-busy='true'] {
+  cursor: progress;
+}
 
-  .svg-wrapper.add-to-cart-icon {
-    width: 18px;
-    height: 18px;
-  }
+/* Why Shopify refused an add (no more in stock), written by cart.js. Empty, it takes no room. */
+.product-card__error {
+  margin: 0;
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+}
 
-  .svg-wrapper.add-to-cart-icon svg {
-    width: 18px;
-    height: 18px;
-  }
+.product-card__error:empty {
+  display: none;
+}
 
-  .is-visually-hidden-mobile {
-    display: none !important;
-  }
+/* =============================================================================
+   Product card grid and row
+   ============================================================================= */
 
-  .add-to-cart-text {
-    gap: 0;
+/**
+ * The two lists a section puts its cards in. From 750px both are a grid of
+ * as many columns as the section asks for (--product-card-columns), never
+ * narrower than --product-card-min.
+ *
+ * Below 750px they differ. A .product-card-grid is two columns (a
+ * collection, search results). A .product-card-row is one row of cards that
+ * swipes sideways and snaps at the start (the home page, related products);
+ * a section that wants it to run to the screen's edges sets
+ * --product-card-row-bleed to its container's gutter.
+ */
+.product-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 3.2rem;
+}
+
+.product-card-row {
+  --product-card-row-width: 26rem;
+  --product-card-row-foot: 1.6rem;
+
+  /* Holds the cards' visually hidden text: positioned from outside the row, it would escape the row's clipping and widen the page. */
+  position: relative;
+  display: flex;
+  margin-inline: calc(-1 * var(--product-card-row-bleed, 0px));
+  padding-block-end: var(--product-card-row-foot);
+  padding-inline: var(--product-card-row-bleed, 0px);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--product-card-row-bleed, 0px);
+}
+
+.product-card-grid,
+.product-card-row {
+  --product-card-gap: 1.6rem;
+  --product-card-min: 22rem;
+
+  column-gap: var(--product-card-gap);
+
+  @media screen and (min-width: 750px) {
+    --product-card-gap: 2.4rem;
+    --product-card-track: calc(
+      (100% - (var(--product-card-columns, 4) - 1) * var(--product-card-gap)) / var(--product-card-columns, 4)
+    );
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--product-card-min), var(--product-card-track)), 1fr));
+    row-gap: 4.8rem;
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
   }
+}
+
+/* In the row every card keeps one width, however narrow the phone, and stops at the row's start. */
+.product-card-row > * {
+  flex: 0 0 min(var(--product-card-row-width), 75%);
+  scroll-snap-align: start;
 }

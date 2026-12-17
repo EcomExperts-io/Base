@@ -1,85 +1,121 @@
-{% comment %}
-  Renders an article card for a given blog with settings to either show the image or not.
+{% doc %}
+  An article as a card of a list: its picture, its date, the title and the
+  excerpt. The caller renders it as an item of a `<ul>` and loads
+  assets/component-article-card.css and assets/component-picture.css.
 
-  Accepts:
-  - blog: {Object} Blog object
-  - article: {Object} Article object
-  - show_image: {String} The setting either show the article image or not. If it's not included it will show the image by default
-  - show_date: {String} The setting either show the article date or not. If it's not included it will not show the image by default
-  - show_author: {String} The setting either show the article author or not. If it's not included it will not show the author by default
-  - show_badge: {String} The setting either show the blog badge or not.
-  - lazy_load: {Boolean} Image should be lazy loaded. Default: true (optional)
+  The title is the card's one link. The stylesheet stretches it over the
+  whole card, so the picture takes a click too and a keyboard stops here
+  once. With no picture the ground is left empty. A wide card ends with
+  "Read more", printed for the eye: the title's link already says it.
 
-  Usage:
-  {% render 'article-card' blog: blog, article: article, show_image: section.settings.show_image %}
-{% endcomment %}
+  What the card shows is the caller's to say, never the page's: a list on
+  another page passes its own switches and heading level.
 
-{%- if article and article != empty -%}
-  <div class="article-card-wrapper card-wrapper underline-links-hover">
-    <div class="card article-card {% if article.image and show_image %} card--media{% else %} card--text{% endif %}">
-      <div class="card__inner">
-        {%- if show_image == true and article.image -%}
-          <a href="{{ article.url }}" class="article-card__image-wrapper card__media">
-            <div class="article-card__image--medium">
-              <img
-                srcset="
-                  {%- if article.image.src.width >= 165 -%}{{ article.image.src | image_url: width: 165 }} 165w,{%- endif -%}
-                  {%- if article.image.src.width >= 360 -%}{{ article.image.src | image_url: width: 360 }} 360w,{%- endif -%}
-                  {%- if article.image.src.width >= 533 -%}{{ article.image.src | image_url: width: 533 }} 533w,{%- endif -%}
-                  {%- if article.image.src.width >= 720 -%}{{ article.image.src | image_url: width: 720 }} 720w,{%- endif -%}
-                  {%- if article.image.src.width >= 1000 -%}{{ article.image.src | image_url: width: 1000 }} 1000w,{%- endif -%}
-                  {%- if article.image.src.width >= 1500 -%}{{ article.image.src | image_url: width: 1500 }} 1500w,{%- endif -%}
-                  {{ article.image.src | image_url }} {{ article.image.src.width }}w
-                "
-                src="{{ article.image.src | image_url: width: 533 }}"
-                alt="{{ article.image.src.alt | escape }}"
-                {% unless lazy_load == false %}
-                  loading="lazy"
-                {% endunless %}
-                width="{{ article.image.width }}"
-                height="{{ article.image.height }}"
-                class="article-card__image"
-              >
-              {%- if show_badge -%}
-                <div class="card__badge-wrapper">
-                  <div class="card__badge article-card__badge ">
-                    <span class="badge">{{ 'blogs.article.blog' | t }}</span>
-                  </div>
-                </div>
+  @param {article} article - The article
+  @param {string} [layout] - 'wide' spans the card over its row with the title one step larger and, from 990px, lays it on its side, the picture at the start: the first article of a list
+  @param {boolean} [show_image] - Show the picture, or the empty ground when the article has none (default: true)
+  @param {boolean} [show_date] - Show the date the article was published (default: true)
+  @param {boolean} [show_author] - Show the article's author (default: false)
+  @param {boolean} [show_comment_count] - Show how many comments the article has, when its blog takes comments (default: false)
+  @param {boolean} [mono] - Print the picture in black and white (default: false)
+  @param {number} [heading_level] - The title's heading level (default: 2)
+  @param {number} [index] - The card's place in its list, from 1: the first row's pictures load at once
+  @param {number} [columns] - How many cards a row holds on desktop (default: 3)
 
-              {%- endif -%}
-            </div>
-          </a>
-        {%- endif -%}
-        <div class="card__content">
-          <div class="card__information">
-            <h3 class="card__heading{% if show_excerpt %} h2{% endif %}">
-              <a href="{{ article.url }}" class="article-card__title">
-                {{ article.title | truncate: 50 | escape }}
-              </a>
-            </h3>
-            <div class="article-card__info">
-              {%- if show_date -%}
-                <p class="article-card__date">{{ article.published_at | time_tag: '%B %Y' }}</p>
-              {%- endif -%}
-              {%- if show_author -%}
-                <p class="article-card__author">{{ article.author }}</p>
-              {%- endif -%}
-            </div>
-            {%- if show_excerpt -%}
-              {%- if article.excerpt.size > 0 or article.content.size > 0 -%}
-                <p class="article-card__excerpt">
-                  {%- if article.excerpt.size > 0 -%}
-                    {{ article.excerpt | strip_html | truncatewords: 30 }}
-                  {%- else -%}
-                    {{ article.content | strip_html | truncatewords: 30 }}
-                  {%- endif -%}
-                </p>
-              {%- endif -%}
-            {%- endif -%}
-          </div>
-        </div>
+  @example
+  {% render 'component-article-card', article: article, layout: 'wide', index: forloop.index, columns: 3 %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no picture (the empty ground), pictures switched off (a wide
+  card is then words across the row), no excerpt (the start of the text),
+  no text at all (no line), no date (no line over the title), author and
+  comment count on (both join the line; no count when the blog takes no
+  comments), a title of ninety characters (wraps), a tall and a wide
+  picture (both cropped to the shape by the stylesheet, never by the image
+  URL).
+{%- endcomment -%}
+
+{%- liquid
+  assign show_image = show_image | default: true, allow_false: true
+  assign show_date = show_date | default: true, allow_false: true
+  assign show_author = show_author | default: false, allow_false: true
+  assign show_comment_count = show_comment_count | default: false, allow_false: true
+  if article.author == blank
+    assign show_author = false
+  endif
+  unless article.comments_enabled?
+    assign show_comment_count = false
+  endunless
+  assign heading_level = heading_level | default: 2
+  assign columns = columns | default: 3
+  assign index = index | default: 99
+
+  assign picture_loading = 'lazy'
+  if index <= columns
+    assign picture_loading = 'eager'
+  endif
+  assign picture_share = 100 | divided_by: columns
+  assign picture_sizes = '(min-width: 990px) ' | append: picture_share | append: 'vw, (min-width: 750px) 50vw, 100vw'
+  if layout == 'wide'
+    assign picture_sizes = '(min-width: 990px) 50vw, 100vw'
+  endif
+
+
+  # Shopify gives an article's picture the title as its alt text until the merchant writes one. The title is printed under the picture, so that alt would only say it twice.
+  assign picture_decorative = false
+  if article.image.alt == blank or article.image.alt == article.title
+    assign picture_decorative = true
+  endif
+
+  # `excerpt_or_content` is the merchant's own excerpt, or the article's text when there is none. The excerpt is shown whole; the text is cut to its start. A space goes where a paragraph, a heading, a list item or a line ends, or their words run together once the tags are gone.
+  assign card_text = article.excerpt_or_content | replace: '</p>', ' </p>' | replace: '</h', ' </h' | replace: '</li>', ' </li>' | replace: '</div>', ' </div>' | replace: '<br', ' <br'
+  assign card_text = card_text | strip_html | strip
+  if article.excerpt == blank
+    assign card_text = card_text | truncatewords: 30
+  endif
+-%}
+
+{%- if article != blank -%}
+  <li class="article-card{% if layout == 'wide' %} article-card--wide{% endif %}{% if show_image %} article-card--pictured{% endif %}">
+    {%- if show_image -%}
+      <div class="article-card__picture">
+        {% render 'component-picture',
+          image: article.image,
+          ratio: 'auto',
+          bare: true,
+          mono: mono,
+          decorative: picture_decorative,
+          loading: picture_loading,
+          sizes: picture_sizes
+        %}
       </div>
+    {%- endif -%}
+
+    <div class="article-card__body">
+      {%- if show_date or show_author or show_comment_count -%}
+        <p class="article-card__meta">
+          {%- if show_date -%}
+            <span data-verify-mask>{{ article.published_at | time_tag: format: 'date' }}</span>
+          {%- endif -%}
+          {%- if show_author -%}
+            <span data-verify-mask>{{ 'blog.by_author' | t: author: article.author }}</span>
+          {%- endif -%}
+          {%- if show_comment_count -%}
+            <span data-verify-mask>{{ 'blog.comments_count' | t: count: article.comments_count }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+
+      <h{{ heading_level }} class="article-card__title">
+        <a class="article-card__link" href="{{ article.url }}" data-verify-mask>{{ article.title | escape }}</a>
+      </h{{ heading_level }}>
+      {%- if card_text != blank -%}
+        <p class="article-card__text" data-verify-mask>{{ card_text }}</p>
+      {%- endif -%}
+      {%- if layout == 'wide' -%}
+        <span class="article-card__more" aria-hidden="true">{{ 'blog.read_more' | t }}</span>
+      {%- endif -%}
     </div>
-  </div>
+  </li>
 {%- endif -%}

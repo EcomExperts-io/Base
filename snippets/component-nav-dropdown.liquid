@@ -1,131 +1,92 @@
 {% doc %}
-  Renders a dropdown navigation list with support for nested child links.
-  Can render in a drawer style for mobile or inline for the header.
+  The header's links from the desktop width, with a short list under each
+  link that has children: the "Dropdown" desktop menu type. A second-level
+  link with children opens its own list beside the first. Each link with a
+  list is a native <details>; <disclosure-group>
+  (component-disclosure-group.js) keeps one open at a time on each level,
+  closes them on a click away, Escape or focus leaving, and slides a list
+  back in when it would run past the side of the screen. The styles are in
+  assets/component-nav-dropdown.css; the links themselves in
+  assets/section-header.css.
 
-  @param {string} [nav_style] - 'drawer' to render classes for drawer navigation
-  @param {linklist} menu - Menu object to render
-  @param {string} menu_color_scheme - Color scheme handle for menu background
+  @param {linklist} menu - The menu to render
+  @param {string} menu_color_scheme - Colour scheme handle for the lists
 
   @example
-  {% render 'component-nav-dropdown', nav_style: 'drawer', menu: section.settings.menu, menu_color_scheme: section.settings.menu_color_scheme %}
+  {% render 'component-nav-dropdown', menu: section.settings.menu, menu_color_scheme: 'scheme-1' %}
 {% enddoc %}
-{% unless nav_style == 'drawer' %}
-  {% style %}
-    #main-header .nav-dropdown,
-    #main-header .nav-dropdown_child {
-      position: absolute;
-      top: 100%;
-      gap: 0;
-      align-items: stretch;
-      flex-direction: column;
-      flex-wrap: nowrap ;
-      margin-top: 1px;
-      overflow: hidden;
-      max-height: calc(100vh - var(--header-height)- var(--announcement-bar-height, 0px));
-      overflow-y: auto;
-    }
-    
-    .header-sticky #main-header .nav-dropdown {
-      max-height: calc(100vh - var(--header-height));
-    }
-    
-    #main-header .nav-dropdown {
-      box-shadow: rgba(0, 0, 0, 0.1) 0 1px 3px 0, rgba(0, 0, 0, 0.06) 0 1px 2px 0;
-    }
-    #main-header .nav-dropdown_child {
-      position: static;
-    }
-    #main-header .nav-dropdown a,
-    #main-header .nav-dropdown .menu-toggle {
-      display: flex;
-      min-width: 20ch;
-      width: 100%;
-      font-size: 15px;
-      line-height: 1.5;
-      padding: 12px 18px;
-      border-bottom: 1px solid rgb(var(--color-foreground), 0.2);
-    }
-  {% endstyle %}
-{% endunless %}
-<ul
-  {% if nav_style == 'drawer' %}
-    class="menu-drawer_navigation"
-  {% endif %}
->
-  {% for link in menu.links %}
-    <li x-data="{ menuOpen: false, activeSubMenu: null }" @click.outside="menuOpen = false; activeSubMenu = null">
-      {% if link.links != blank %}
-        <div
-          @click="menuOpen = !menuOpen"
-          :class="{ 'menu-open': menuOpen }"
-          class="menu-toggle"
-        >
-          {{- link.title | escape -}}
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </div>
-        <ul
-          x-show="menuOpen"
-          class="nav-{{ nav_style }} color-{{ menu_color_scheme }} gradient"
-          x-transition
-          role="list"
-          x-cloak
-        >
-          {%- for childlink in link.links -%}
-            <li>
-              {% if childlink.links == blank %}
-                <a
-                  href="{{ childlink.url }}"
-                  class="header__menu-item header__menu-item--child"
-                  {% if childlink.current %}
-                    aria-current="page"
-                  {% endif %}
-                >
-                  <span> {{ childlink.title | escape }} </span>
-                </a>
-              {% else %}
-                <div
-                  @click="activeSubMenu = (activeSubMenu === '{{ childlink.title | escape }}' ? null : '{{ childlink.title | escape }}')"
-                  :class="{ 'menu-open': activeSubMenu === '{{ childlink.title | escape }}' }"
-                  class="menu-toggle"
-                >
-                  {{- childlink.title | escape -}}
-                  {{- 'icon-caret.svg' | inline_asset_content -}}
-                </div>
-                <ul
-                  x-show="activeSubMenu === '{{ childlink.title | escape }}'"
-                  class="nav-dropdown_child"
-                  x-transition
-                  role="list"
-                  x-cloak
-                >
-                  {%- for grandchildlink in childlink.links -%}
-                    <li>
-                      <a
-                        href="{{ grandchildlink.url }}"
-                        class="header__menu-item header__menu-item--grandchild"
-                        {% if grandchildlink.current %}
-                          aria-current="page"
-                        {% endif %}
-                      >
-                      <span> {{ grandchildlink.title | escape }} </span>
-                      </a>
-                    </li>
-                  {%- endfor -%}
-                </ul>
-              {% endif %}
-            </li>
-          {%- endfor -%}
-        </ul>
-      {% else %}
-        <a
-          href="{{ link.url }}"
-          {% if link.current %}
-            aria-current="page"
-          {% endif %}
-        >
-          {{- link.title | escape -}}
-        </a>
-      {% endif %}
-    </li>
-  {% endfor %}
-</ul>
+
+{%- comment -%}
+  Test cases: a link with no children (a plain link); two levels; three
+  levels (the second list opens beside the first); a forty-character name
+  (wraps inside the list); the last top-level link with a list near the
+  right edge (the list moves back in).
+{%- endcomment -%}
+
+{{ 'component-nav-dropdown.css' | asset_url | stylesheet_tag }}
+
+<disclosure-group class="disclosure-group" data-exclusive data-dismiss data-keep-in-view>
+  <ul class="header__nav-list" role="list">
+    {%- for link in menu.links -%}
+      <li class="header__nav-item">
+        {%- if link.links == blank -%}
+          <a
+            href="{{ link.url }}"
+            class="header__cell header__cell--nav"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        {%- else -%}
+          <details class="nav-dropdown">
+            <summary class="header__cell header__cell--nav">
+              {{- link.title | escape -}}
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </summary>
+            <ul class="nav-dropdown__list palette-{{ menu_color_scheme }}" role="list">
+              {%- for child in link.links -%}
+                <li class="nav-dropdown__item">
+                  {%- if child.links == blank -%}
+                    <a
+                      href="{{ child.url }}"
+                      class="nav-dropdown__link"
+                      {% if child.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{- child.title | escape -}}
+                    </a>
+                  {%- else -%}
+                    <details class="nav-dropdown nav-dropdown--nested">
+                      <summary class="nav-dropdown__link">
+                        {{- child.title | escape -}}
+                        {{- 'icon-caret.svg' | inline_asset_content -}}
+                      </summary>
+                      <ul class="nav-dropdown__list nav-dropdown__list--nested palette-{{ menu_color_scheme }}" role="list">
+                        {%- for grandchild in child.links -%}
+                          <li class="nav-dropdown__item">
+                            <a
+                              href="{{ grandchild.url }}"
+                              class="nav-dropdown__link"
+                              {% if grandchild.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              {{- grandchild.title | escape -}}
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </details>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </details>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</disclosure-group>

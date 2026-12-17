@@ -1,0 +1,380 @@
+{%- comment -%}
+  A video across the page, built like the Image banner: the framed box of
+  words sits on it, left or right, and a black strip under it holds the
+  time gone by (a light bar along its top), Pause or Play, Sound, the
+  caption and the time.
+
+  A video uploaded to Shopify plays in the page (`video_tag`). With "Play
+  automatically" it starts muted and repeating once it is on the screen,
+  and never for a customer who asks for less motion. A YouTube or Vimeo
+  link shows the cover image and keeps its player in a <template> until
+  Play is pressed, so the page loads no outside frame by itself; the
+  player then takes the banner at 16:9 and runs on its own controls, and
+  the box moves under it. <video-banner> (assets/section-video.js) runs
+  the cells.
+
+  The strip comes before the box in the page: below 750px, and at 200%
+  zoom, they stack in that order under the video. From 750px a grid lays
+  the box on the video, so a keyboard reaches the video's cells before the
+  box's button, the order in which they sit on a phone.
+
+  The strip is the video's tag, so it takes the "Image color scheme" as
+  the Image banner's tag does; the section's colour scheme is the box's.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-video.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'section-video.js' | asset_url }}" type="module"></script>
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign box_html = blocks_html | remove: '<!--block:button-->' | strip
+  assign video = section.settings.video
+  assign link = section.settings.video_url
+  assign caption = section.settings.caption
+
+  assign source = 'none'
+  if video != blank
+    assign source = 'file'
+  elsif link != blank
+    assign source = 'link'
+  endif
+
+  assign autoplay = false
+  if source == 'file' and section.settings.autoplay
+    assign autoplay = true
+  endif
+
+  assign show_strip = true
+  if source == 'none' and caption == blank
+    assign show_strip = false
+  endif
+
+  if source == 'file'
+    assign total_seconds = video.duration | divided_by: 1000
+    assign total_minutes = total_seconds | divided_by: 60
+    assign total_rest = total_seconds | modulo: 60 | prepend: '0' | slice: -2, 2
+    assign total_time = total_minutes | append: ':' | append: total_rest
+  endif
+
+  assign player_name = 'video.player' | t
+  assign player_title = caption | default: player_name
+-%}
+
+<video-banner
+  class="video-banner video-banner--box-{{ section.settings.box_position }} palette-{{ section.settings.color_scheme }} section-spacing"
+  {% if autoplay %}
+    data-autoplay
+  {% endif %}
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="video-banner__stage">
+    <div class="video-banner__frame palette-{{ settings.picture_color_scheme }}">
+      <div
+        class="video-banner__media{% if section.settings.black_and_white %} video-banner__media--mono{% endif %}"
+        data-video-media
+      >
+        {%- if source == 'file' -%}
+          {%- comment -%}
+            video_tag puts the preview as an <img> with no alt inside the <video>, for browsers that cannot play it: it is decorative there.
+          {%- endcomment -%}
+          {%- capture video_markup -%}
+          {{
+            video
+            | video_tag:
+              class: 'video-banner__video',
+              image_size: '1920x',
+              muted: autoplay,
+              loop: autoplay,
+              playsinline: true,
+              controls: false,
+              preload: 'none'
+          }}
+          {%- endcapture -%}
+          {{ video_markup | replace: '<img ', '<img alt="" ' }}
+        {%- endif -%}
+
+        {%- if source != 'file' or section.settings.cover_image != blank -%}
+          <div class="video-banner__cover" data-video-cover>
+            {%- if section.settings.cover_image != blank -%}
+              {% render 'component-picture',
+                image: section.settings.cover_image,
+                ratio: 'auto',
+                bare: true,
+                mono: section.settings.black_and_white,
+                sizes: '100vw'
+              %}
+            {%- else -%}
+              <div class="video-banner__placeholder" aria-hidden="true">
+                {{- 'lifestyle-2' | placeholder_svg_tag: 'video-banner__placeholder-svg' -}}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if source == 'link' -%}
+          {%- liquid
+            if link.type == 'youtube'
+              assign player_url = 'https://www.youtube-nocookie.com/embed/' | append: link.id | append: '?autoplay=1&playsinline=1&rel=0'
+            else
+              assign player_url = 'https://player.vimeo.com/video/' | append: link.id | append: '?autoplay=1&dnt=1'
+            endif
+          -%}
+          <template data-video-template>
+            <iframe
+              class="video-banner__embed"
+              src="{{ player_url | escape }}"
+              title="{{ player_title | escape }}"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </template>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if show_strip -%}
+      <div class="video-banner__strip palette-{{ settings.picture_color_scheme }}" data-video-strip>
+        {%- if source != 'none' -%}
+          <div class="video-banner__progress" aria-hidden="true">
+            <div class="video-banner__progress-bar" data-video-progress></div>
+          </div>
+        {%- endif -%}
+
+        <div class="video-banner__bar">
+          {%- if source != 'none' -%}
+            <button
+              type="button"
+              class="video-banner__cell video-banner__toggle"
+              aria-label="{{ 'video.play' | t }}"
+              data-video-toggle
+              data-paused
+              data-label-play="{{ 'video.play' | t }}"
+              data-label-pause="{{ 'video.pause' | t }}"
+              data-text-play="{{ 'actions.play' | t }}"
+              data-text-pause="{{ 'actions.pause' | t }}"
+            >
+              <svg
+                class="video-banner__icon video-banner__icon--pause"
+                aria-hidden="true"
+                focusable="false"
+                width="12"
+                height="14"
+                viewBox="0 0 12 14"
+                fill="currentColor"
+              >
+                <path d="M0 0h4v14H0zM8 0h4v14H8z"/>
+              </svg>
+              <svg
+                class="video-banner__icon video-banner__icon--play"
+                aria-hidden="true"
+                focusable="false"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="currentColor"
+              >
+                <path d="M2 0l12 7-12 7z"/>
+              </svg>
+              <span data-video-toggle-text>{{ 'actions.play' | t }}</span>
+            </button>
+          {%- endif -%}
+
+          {%- if source == 'file' -%}
+            <button
+              type="button"
+              class="video-banner__cell video-banner__sound"
+              aria-label="{% if autoplay %}{{ 'video.sound_off_label' | t }}{% else %}{{ 'video.sound_on_label' | t }}{% endif %}"
+              data-video-sound
+              {% if autoplay %}
+                data-muted
+              {% endif %}
+              data-label-off="{{ 'video.sound_off_label' | t }}"
+              data-label-on="{{ 'video.sound_on_label' | t }}"
+              data-text-off="{{ 'video.sound_off' | t }}"
+              data-text-on="{{ 'video.sound_on' | t }}"
+            >
+              <svg
+                class="video-banner__icon video-banner__icon--off"
+                aria-hidden="true"
+                focusable="false"
+                width="20"
+                height="16"
+                viewBox="0 0 20 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 5h4l5-4v14l-5-4H1z" fill="currentColor" stroke="none"/>
+                <path d="M13 5l6 6M19 5l-6 6"/>
+              </svg>
+              <svg
+                class="video-banner__icon video-banner__icon--on"
+                aria-hidden="true"
+                focusable="false"
+                width="20"
+                height="16"
+                viewBox="0 0 20 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 5h4l5-4v14l-5-4H1z" fill="currentColor" stroke="none"/>
+                <path d="M13 4c2 1 3 2.5 3 4s-1 3-3 4M15 1c3 2 4 4.5 4 7s-1 5-4 7"/>
+              </svg>
+              <span data-video-sound-text>
+                {%- if autoplay -%}{{ 'video.sound_off' | t }}{%- else -%}{{ 'video.sound_on' | t }}{%- endif -%}
+              </span>
+            </button>
+          {%- endif -%}
+
+          <span class="video-banner__caption" data-video-caption>{{ caption | escape }}</span>
+
+          {%- if source == 'file' -%}
+            <span
+              class="video-banner__time"
+              data-video-time
+              data-time-template="{{ 'video.time' | t: current: '[current]', total: '[total]' }}"
+              data-total="{{ total_time }}"
+            >
+              {{- 'video.time' | t: current: '0:00', total: total_time -}}
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if box_html != blank -%}
+      <div class="video-banner__inner container">
+        <div class="video-banner__box">{{ box_html }}</div>
+      </div>
+    {%- endif -%}
+  </div>
+</video-banner>
+
+{% schema %}
+{
+  "name": "t:names.video",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }],
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.video.video"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "t:sections.video.video_link",
+      "info": "t:sections.video.video_link_info",
+      "accept": ["youtube", "vimeo"],
+      "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+    },
+    {
+      "type": "image_picker",
+      "id": "cover_image",
+      "label": "t:sections.video.cover_image",
+      "info": "t:sections.video.cover_image_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.video.play_automatically",
+      "info": "t:sections.video.play_automatically_info",
+      "default": true,
+      "visible_if": "{{ section.settings.video != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:sections.video.show_video_in_black_and_white",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:settings.caption"
+    },
+    {
+      "type": "select",
+      "id": "box_position",
+      "label": "t:settings.text_box_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.video",
+      "blocks": [
+        { "type": "text", "settings": { "text": "t:sections.video.default_label", "style": "label" } },
+        { "type": "heading", "settings": { "size": "small" } },
+        { "type": "text", "settings": { "text": "t:sections.video.default_text" } },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

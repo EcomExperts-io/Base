@@ -1,0 +1,15 @@
+/* Rich text block: an optional heading over formatted text. Markup is blocks/rich-text.liquid; the text's own look is assets/component-rich-text.css. */
+.rich-text-block {
+  --rich-text-block-gap: 1.6rem;
+
+  display: grid;
+  gap: var(--rich-text-block-gap);
+  min-inline-size: 0;
+}
+
+/* A heading among other blocks, not a page's: the band step of the scale. */
+.rich-text-block__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1;
+}

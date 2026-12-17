@@ -1,6 +1,38 @@
 /** Critical CSS for the theme. This file is included on every page. */
 
-/* Reset styles inspired by https://www.joshwcomeau.com/css/custom-css-reset/ */
+/**
+ * Design tokens that no setting changes: the four rule weights, control
+ * heights and the type scale. The tokens that come from settings (fonts,
+ * colours, page width) are in snippets/css-variables.liquid.
+ */
+:root {
+  --rule-thin: 1px;
+  --rule-control: 1px;
+  --rule-frame: 1px;
+  --rule-heavy: 1px;
+  --rule-focus: 2px;
+  --focus-offset: 2px;
+  --radius: 4px;
+  --radius-small: 2px;
+  --control-height: 4.8rem;
+  --control-height-small: 4rem;
+  --type-size-display: clamp(3.6rem, 2.8vw + 1.6rem, 5.6rem);
+  --type-size-statement: clamp(3.2rem, 2vw + 1.8rem, 4.8rem);
+  --type-size-title: clamp(3rem, 1.4vw + 2rem, 4rem);
+  --type-size-title-small: clamp(2.4rem, 0.6vw + 2rem, 2.8rem);
+  --type-size-panel: clamp(2.4rem, 0.6vw + 2rem, 2.8rem);
+  --type-size-band: clamp(2.4rem, 0.6vw + 2rem, 2.8rem);
+  --type-size-card: clamp(1.8rem, 0.3vw + 1.6rem, 2rem);
+  --type-size-subtitle: 1.8rem;
+  --type-size-lead: 1.8rem;
+  --type-size-body: 1.6rem;
+  --type-size-small: 1.4rem;
+  --type-size-note: 1.2rem;
+  --type-tracking-tight: -0.02em;
+  --type-tracking-snug: -0.01em;
+}
+
+/* Reset: every box is sized by its border, and no element brings a margin of its own. */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -27,14 +59,23 @@ body {
   flex-direction: column;
   min-height: 100svh;
   margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: 0.06rem;
-  line-height: 1.1;
-  font-family: var(--font-body-family);
-  font-style: var(--font-body-style);
-  font-weight: var(--font-body-weight);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+  font-size: 1.6rem;
+  line-height: 1.6;
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-body-weight);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-body);
+  }
+}
+
+/* One focus ring for every control: the text colour, so it shows on any palette. */
+:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
 }
 
 /**
@@ -65,11 +106,10 @@ body {
   left: 6px;
   z-index: 9999;
   padding: 8px 16px;
-  background-color: var(--color-foreground);
-  color: var(--color-background);
+  background-color: var(--color-text);
+  color: var(--color-surface);
   text-decoration: none;
-  border-radius: 4px;
-  font-weight: 600;
+  font-weight: var(--type-body-weight-bold);
   font-size: 1.4rem;
   transition: top 0.2s ease-in-out;
 }
@@ -84,9 +124,40 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading-family);
-  font-style: var(--font-heading-style);
-  font-weight: var(--font-heading-weight);
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  line-height: 1.2;
+  letter-spacing: var(--type-tracking-snug);
+}
+
+/* Six levels, six sizes. Display, statement and panel sizes are chosen by the block that needs them. */
+h1 {
+  font-size: var(--type-size-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+h2 {
+  font-size: var(--type-size-title-small);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+h3 {
+  font-size: var(--type-size-band);
+}
+
+h4 {
+  font-size: var(--type-size-card);
+}
+
+h5 {
+  font-size: var(--type-size-subtitle);
+}
+
+h6 {
+  font-size: var(--type-size-body);
 }
 
 img,
@@ -106,13 +177,13 @@ select {
 }
 
 select {
-  background-color: var(--color-background);
+  background-color: var(--color-surface);
   color: currentcolor;
 }
 
 dialog {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+  background-color: var(--color-surface);
+  color: var(--color-text);
 }
 
 p {
@@ -148,7 +219,7 @@ p:empty {
 
 /**
  * Shopify sections span full-width for backgrounds.
- * Content width is constrained using the .page-width class inside sections.
+ * Content width is constrained using the .container class inside sections.
  */
 .shopify-section {
   position: relative;
@@ -156,27 +227,55 @@ p:empty {
 }
 
 /**
- * Page width container - constrains content to max-width with side margins.
- * Used inside sections to create centered, constrained content areas.
+ * Page width container. The page width setting is the width of the content;
+ * the page margin setting is the gutter added at each side, capped on a phone.
  */
-.page-width {
-  max-width: var(--page-width);
+.container {
+  max-width: calc(var(--container-max-width) + 2 * var(--container-gutter));
   margin-inline: auto;
-  padding-inline: var(--page-margin);
+  padding-inline: min(var(--container-gutter), 2.4rem);
+
+  @media screen and (min-width: 750px) {
+    padding-inline: var(--container-gutter);
+  }
+}
+
+/**
+ * Section spacing - the merchant's four padding settings, passed in as custom
+ * properties on the section wrapper's style attribute.
+ */
+.section-spacing {
+  padding-block: var(--section-padding-top-mobile, 0) var(--section-padding-bottom-mobile, 0);
+}
+
+@media screen and (min-width: 750px) {
+  .section-spacing {
+    padding-block: var(--section-padding-top, 0) var(--section-padding-bottom, 0);
+  }
 }
 
 /**
  * Full-width utility - spans entire viewport width.
- * Use for elements that need to break out of .page-width constraints.
+ * Use for elements that need to break out of .container constraints.
  */
 .full-width {
   width: 100%;
-  margin-inline: calc(var(--page-margin) * -1);
-  padding-inline: var(--page-margin);
+  margin-inline: calc(var(--container-gutter) * -1);
+  padding-inline: var(--container-gutter);
 }
 
 .hidden {
   display: none !important;
+}
+
+/* <disclosure-group> only adds behaviour to the <details> inside it. */
+.disclosure-group {
+  display: contents;
+}
+
+/* <fit-text> (component-fit-text.js) reads each word on one line while it measures the heading around it. */
+fit-text[data-fit='measure'] {
+  overflow-wrap: normal;
 }
 
 .visually-hidden {
@@ -188,6 +287,8 @@ p:empty {
   padding: 0;
   border: 0;
   clip: rect(0 0 0 0);
+  /* Without this the text wraps one word to a line inside the 1px box, and some screen readers then run the words together. */
+  white-space: nowrap;
   word-wrap: normal !important;
 }
 
@@ -196,127 +297,318 @@ p:empty {
   height: 1em;
 }
 
-.page-width {
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: 0 1.5rem;
+/* =============================================================================
+   Button
+   ============================================================================= */
+
+/**
+ * One control, three looks, each taken from the palette it sits in:
+ * .button is the primary look, --secondary the accent, --outline the page
+ * colour with a border. Under the pointer the fill and the label swap.
+ */
+.button {
+  --button-fill: var(--color-primary);
+  --button-label: var(--color-on-primary);
+  --button-edge: var(--color-primary);
+  --button-padding: 2.4rem;
+  --button-padding-block: 0.8rem;
+  --button-gap: 1.2rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  min-block-size: var(--control-height);
+  padding-block: var(--button-padding-block);
+  padding-inline: var(--button-padding);
+  border: var(--rule-control) solid var(--button-edge);
+  border-radius: var(--radius);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  background: var(--button-fill);
+  color: var(--button-label);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--button-fill) 86%, var(--button-label));
+    }
+  }
 }
 
-.caption-large,
-.customer .field input,
-.customer select,
-.field__input,
-.form__label,
-.select__select {
-  font-size: 1.3rem;
-  line-height: calc(1 + .5 / var(--font-body-scale));
-  letter-spacing: .04rem;
+/* The second button is drawn: its label colour is its edge, so it reads as an outline on any ground. */
+.button--secondary {
+  --button-fill: var(--color-secondary);
+  --button-label: var(--color-on-secondary);
+  --button-edge: var(--color-on-secondary);
 }
 
+.button--outline {
+  --button-fill: var(--color-surface);
+  --button-label: var(--color-text);
+  --button-edge: var(--color-text);
 
-.loading__spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 20px;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
+  }
 }
 
-.drawer__wrapper {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(600px, 100%);
-  height: 100dvh;
+/* Split bar: the action at the left, a value such as a price at the right. A long value drops to a second line. */
+.button--split {
+  --button-split-padding: 1.6rem;
+
   display: flex;
-  flex-direction: column;
-  background: inherit;
-  transform: translate(0%, 0px);
-  transition: transform 0.2s;
-  box-sizing: border-box;
-  z-index: 20;
-  pointer-events: auto;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding-inline: var(--button-split-padding);
+  text-align: start;
 }
 
-.drawer-overlay {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background: #0003;
-  transition: opacity 0.4s;
-  z-index: 19;
+.button--full {
+  display: flex;
+  inline-size: 100%;
 }
 
-splash-screen,
-.splash-screen {
-  position: fixed;
-  inset: 0;
+/* The small size: a card's quick add, a filter's apply. */
+.button--small {
+  --button-padding: 1.6rem;
+  --button-padding-block: 0.6rem;
+
+  min-block-size: var(--control-height-small);
+  font-size: var(--type-size-small);
+}
+
+/* Cannot be pressed: the mute ground, said by the attribute as well as the look. */
+.button:disabled,
+.button[aria-disabled='true'] {
+  --button-fill: var(--color-tint);
+  --button-label: var(--color-muted);
+  --button-edge: var(--color-line-strong);
+
+  background: var(--button-fill);
+  color: var(--button-label);
+  cursor: not-allowed;
+}
+
+/* =============================================================================
+   Spec row
+   ============================================================================= */
+
+/**
+ * A fact as a row: bold label at the start, value at the end, a thin rule
+ * under. Markup is snippets/component-spec-row.liquid. It is the base unit
+ * of the look and is on most pages, so it lives here. A parent that wants
+ * the smaller row of a card sets --spec-row-size, --spec-row-space and
+ * --spec-row-leading on itself (1.5rem, 1rem and 1.07).
+ */
+.spec-row {
+  --spec-row-gap: 1.6rem;
+  --spec-row-space-default: 1.4rem;
+
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spec-row-gap);
+  margin: 0;
+  padding-block: var(--spec-row-space, var(--spec-row-space-default));
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--spec-row-size, var(--type-size-body));
+  line-height: var(--spec-row-leading, 1.4);
+}
+
+/* The last row of a run closes against its frame, so it carries no rule of its own. */
+.spec-row:last-child {
+  border-block-end: 0;
+}
+
+/* The label stays on the first line; a long value wraps beside it. */
+.spec-row__label {
+  flex: none;
+  max-inline-size: 60%;
+  font-weight: var(--type-label-weight);
+}
+
+.spec-row__value {
+  min-inline-size: 0;
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/* Shown in the theme editor only, in place of a value that is not set yet. */
+.spec-row__hint {
+  font-size: var(--type-size-note);
+}
+
+/* =============================================================================
+   Heading and text blocks
+   ============================================================================= */
+
+/**
+ * The words a merchant places in a section: blocks/heading.liquid and
+ * blocks/text.liquid. Both are on most pages and are a few lines each, so
+ * they live here, as the button does. A heading picks one of four steps of
+ * the type scale; it is a level 2 heading whatever its size.
+ */
+.heading-block {
+  /* The two largest steps are set tighter than the tracking tokens, as drawn. */
+  --heading-block-tracking-display: -0.03em;
+  --heading-block-tracking-statement: -0.025em;
+
+  margin: 0;
+  font-size: var(--type-size-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+  /* A title's lines are evened out; the two largest sizes break where the column ends, as drawn. */
+  text-wrap: balance;
+  /* A word longer than the column (a long product title at display size on a phone) breaks instead of pushing the page sideways. */
+  overflow-wrap: anywhere;
+}
+
+.heading-block--extra-large {
+  font-size: var(--type-size-display);
+  line-height: 1.05;
+  letter-spacing: var(--heading-block-tracking-display);
+  text-wrap: wrap;
+  /* The two largest sizes hold few letters a line on a phone, and not many more beside a panel: a long word is hyphenated rather than cut anywhere. */
+  hyphens: auto;
+}
+
+.heading-block--large {
+  font-size: var(--type-size-statement);
+  line-height: 1.08;
+  letter-spacing: var(--heading-block-tracking-statement);
+  text-wrap: wrap;
+  hyphens: auto;
+}
+
+.heading-block--small {
+  font-size: var(--type-size-title-small);
+}
+
+.text-block {
+  --text-block-flow: 1.2rem;
+  min-inline-size: 0;
+  font-size: var(--type-size-body);
+  line-height: 1.6;
+}
+
+.text-block > * {
+  margin-block: 0;
+}
+
+.text-block > * + * {
+  margin-block-start: var(--text-block-flow);
+}
+
+.text-block a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.text-block--large {
+  font-size: var(--type-size-lead);
+}
+
+/* The small line above a heading. */
+.text-block--label {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* =============================================================================
+   Field
+   ============================================================================= */
+
+/**
+ * A form field: a bold label above, the input, and the error under it.
+ * Markup is snippets/component-field.liquid.
+ */
+.field {
+  --field-gap: 0.8rem;
+  --field-padding: 1.4rem;
+  --field-label-size: var(--type-size-small);
+  --field-multiline-size: 14rem;
+  /* A field in error doubles its border, so the mark is not colour alone. */
+  --field-error-rule: 2px;
+
   display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  font: 16px/1.4 system-ui, sans-serif;
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1);
-  transition:
-    opacity var(--splash-screen-fade-duration, 4000ms) ease,
-    transform var(--splash-screen-fade-duration, 4000ms) ease,
-    visibility 0s linear var(--splash-screen-fade-duration, 4000ms);
-  z-index: 9999;
+  gap: var(--field-gap);
+  min-inline-size: 0;
 }
 
-splash-screen[data-hidden='true'],
-.splash-screen-returning splash-screen {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(1.02);
-  pointer-events: none;
+.field__label {
+  font-family: var(--type-label-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--field-label-size);
+  line-height: 1.4;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  splash-screen,
-  .splash-screen {
-    transition:
-      opacity 200ms linear,
-      visibility 0s linear 200ms;
-  }
+.field__input {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding-inline: var(--field-padding);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-body-weight);
+  font-size: var(--type-size-body);
+  /* A section on a dark scheme may fill its fields: it sets --field-fill and --field-ink (the footer does). */
+  background: var(--field-fill, var(--color-surface));
+  color: var(--field-ink, var(--color-text));
+}
 
-  splash-screen[data-hidden='true'],
-  .splash-screen-returning splash-screen {
-    transform: none;
+/* A button that shares the input's row (a one-field form). It drops under the input, as wide as the row, when the input would get narrower than --field-row-basis; a parent with little room sets that lower. */
+.field__row {
+  --field-row-gap: 1rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--field-row-gap);
+}
+
+.field__row .field__input {
+  flex: 1 1 var(--field-row-basis, 28rem);
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.field__row .button {
+  flex: 1 1 auto;
+
+  @media screen and (min-width: 750px) {
+    flex: 0 0 auto;
   }
 }
 
-@media screen and (min-width: 769px) {
-  body {
-    font-size: 1.6rem;
-  }
-  .large-up-hide {
-    display: none !important;
-  }
+.field__input--multiline {
+  display: block;
+  min-block-size: var(--field-multiline-size);
+  padding-block: var(--field-padding);
+  line-height: 1.45;
+  resize: vertical;
 }
 
-
-/* Mobile-first responsive design */
-@media screen and (max-width: 768px) {
-  .shopify-section {
-    display: block;
-    padding: 0;
-  }
-  
-  .shopify-section > * {
-    grid-column: auto;
-  }
-  
-  .page-width {
-    padding: 0 1rem;
-  }
-
-  .small-hide {
-    display: none !important;
-  }
+.field__input[aria-invalid='true'] {
+  border-width: var(--field-error-rule);
+  border-color: var(--color-text);
 }
+
+.field__error {
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+}
+

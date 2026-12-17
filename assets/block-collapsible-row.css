@@ -1,0 +1,100 @@
+/* =============================================================================
+   Collapsible row
+   ============================================================================= */
+
+/**
+ * A row that opens: a heading with a plus that turns into a minus, and the
+ * text under it. Markup is blocks/collapsible-row.liquid. Rows that follow
+ * each other are one list, a thin line above, between and under them. The parent closes the gap between
+ * two rows; the row itself sets no margin.
+ */
+.collapsible-row {
+  --collapsible-row-height: 5.2rem;
+  --collapsible-row-gap: 1.6rem;
+  --collapsible-row-heading: var(--type-size-body);
+  --collapsible-row-sign: 1.2rem;
+  --collapsible-row-content-space: 1.6rem;
+  --collapsible-row-measure: 60rem;
+
+  display: block; /* <collapsible-row> is a custom element. */
+  align-self: stretch;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border-block: var(--rule-thin) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    --collapsible-row-height: 5.6rem;
+  }
+}
+
+/* Not the first of a run: the row above already closed with a rule. */
+.collapsible-row + .collapsible-row {
+  border-block-start: 0;
+}
+
+
+/* What a <details> holds is content-box in Chrome: say border-box again. */
+.collapsible-row__details,
+.collapsible-row__summary,
+.collapsible-row__content {
+  box-sizing: border-box;
+}
+
+.collapsible-row__summary {
+  display: flex;
+  gap: var(--collapsible-row-gap);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--collapsible-row-height);
+  list-style: none;
+  cursor: pointer;
+}
+
+.collapsible-row__summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-row__summary:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.collapsible-row__heading {
+  font-weight: var(--type-label-weight);
+  font-size: var(--collapsible-row-heading);
+  line-height: 1.2;
+}
+
+/* A plus drawn from two rules; open, the upright one goes and it reads as a minus. */
+.collapsible-row__sign {
+  position: relative;
+  flex: none;
+  inline-size: var(--collapsible-row-sign);
+  block-size: var(--collapsible-row-sign);
+}
+
+.collapsible-row__sign::before,
+.collapsible-row__sign::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - var(--rule-thin) / 2);
+  inset-inline: 0;
+  block-size: var(--rule-thin);
+  background: currentColor;
+}
+
+.collapsible-row__sign::after {
+  rotate: 90deg;
+}
+
+.collapsible-row__details[open] .collapsible-row__sign::after {
+  display: none;
+}
+
+.collapsible-row__content {
+  max-inline-size: var(--collapsible-row-measure);
+  padding-block-end: var(--collapsible-row-content-space);
+  font-size: var(--type-size-small);
+  line-height: 1.6;
+  color: var(--color-muted);
+}

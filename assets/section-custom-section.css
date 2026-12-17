@@ -1,0 +1,47 @@
+/* Custom section: any theme blocks, one under the other, at the page width or in the narrow reading column. Markup is sections/custom-section.liquid. */
+.custom-section {
+  --custom-section-gap: 2.4rem;
+  --custom-section-narrow-width: 72rem;
+
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+/* A row that wraps, where every block takes a whole line: only buttons are let off that, so the ones that follow each other share a line. */
+.custom-section__content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--custom-section-gap);
+}
+
+/* A flex item's automatic minimum is its content; without the zero a long word or a wide embed pushes the column past the screen. */
+.custom-section__content > * {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+}
+
+/* The column a page's text has: the gutters are the container's. */
+.custom-section__content--narrow {
+  max-inline-size: calc(var(--custom-section-narrow-width) + 2 * var(--container-gutter));
+}
+
+/* A button keeps its own width from the tablet up; on a phone it is a bar across the column. */
+.custom-section__content > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 0 auto;
+  }
+}
+
+/* Fact rows that follow each other are one table: a heavy rule opens it, no gap between its rows, and the last keeps its rule. */
+.custom-section__content > .spec-row {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.custom-section__content > .spec-row:first-child,
+.custom-section__content > :not(.spec-row) + .spec-row {
+  border-block-start: var(--rule-heavy) solid var(--color-line);
+}
+
+.custom-section__content > .spec-row + .spec-row {
+  margin-block-start: calc(var(--custom-section-gap) * -1);
+}

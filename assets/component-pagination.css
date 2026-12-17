@@ -1,78 +1,122 @@
-.pagination-wrapper {
-  margin-top: 50px;
+/* =============================================================================
+   Pagination
+   ============================================================================= */
+
+/**
+ * Page links under a list: "Previous", numbered cells, "Next". The page
+ * shown is filled with the ink; the others are bare numbers. Markup is
+ * snippets/component-pagination.liquid.
+ */
+.pagination {
+  --pagination-space-above: 3.2rem;
+  --pagination-gap: 0.4rem;
+  --pagination-step-padding: 1.2rem;
+
+  margin-block-start: var(--pagination-space-above);
+
+  @media screen and (min-width: 750px) {
+    --pagination-space-above: 4.8rem;
+    --pagination-gap: 0.4rem;
+  }
 }
 
 .pagination__list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pagination-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @media screen and (min-width: 750px) {
+    justify-content: center;
+  }
 }
 
-.pagination__list > li:not(:last-child) {
-  margin-right: 10px;
+/* A phone has no room for a row of cells: it says the page in words between the two steps. */
+.pagination__status {
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+
+  @media screen and (min-width: 750px) {
+    display: none;
+  }
 }
 
-.pagination__list > li {
-  flex: 1 0 44px;
-  max-width: 44px;
+.pagination__cell {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: block;
+  }
 }
 
-.pagination__item {
-  color: rgb(var(--color-foreground));
-  display: inline-flex;
-  justify-content: center;
+.pagination__link,
+.pagination__gap {
+  display: flex;
   align-items: center;
-  position: relative;
-  height: 44px;
-  width: 100%;
-  padding: 0;
+  justify-content: center;
+  min-inline-size: var(--control-height-small);
+  min-block-size: var(--control-height-small);
+  border-radius: var(--radius);
+  font-size: var(--type-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.pagination__link {
   text-decoration: none;
-  font-size: 18px;
-  font-weight: 400;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
+  }
 }
 
-.pagination__item.pagination__item--current {
-  cursor: not-allowed;
+.pagination__link:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
 }
 
-.pagination__item--current:after,
-.pagination__item:hover:after {
-  content: '';
-  display: block;
-  width: 20px;
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translate(-50%);
-  background-color: currentColor;
+.pagination__link--step {
+  padding-inline: var(--pagination-step-padding);
 }
 
-a.pagination__item--current:hover:after,
-a.pagination__item--current:after {
-  height: 1px;
+/* The page being shown is filled, and said by aria-current. */
+.pagination__link[aria-current] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-.pagination__item--previous .icon {
-  margin-left: -2px;
-  transform: rotate(90deg);
+/* No page that way: muted, and not a link. */
+.pagination__link[aria-disabled='true'] {
+  color: var(--color-muted);
 }
 
-.pagination__item--next .icon {
-  margin-right: -2px;
-  transform: rotate(-90deg);
+.pagination__link--step {
+  border: var(--rule-thin) solid var(--color-line-strong);
 }
 
-.pagination-wrapper .svg-wrapper {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 20px;
-  height: 20px;
-}
+/* Compact
+   ========================================================================== */
 
-.pagination__item .icon-caret {
-  height: 6px;
+/* Inside a frame (an article's comments): the two steps and the page in words at every width, with no room of its own above. */
+.pagination--compact {
+  margin-block-start: 0;
+
+  .pagination__list {
+    justify-content: space-between;
+  }
+
+  .pagination__status {
+    display: block;
+  }
+
+  .pagination__cell {
+    display: none;
+  }
 }

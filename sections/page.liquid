@@ -1,80 +1,149 @@
+{%- comment -%}
+  A page: the intro band (breadcrumb, the page's title as the h1), the
+  page's text in the narrow column an article's text has, then any blocks
+  the merchant adds: fact rows, rich text, Custom Liquid, an app.
+
+  A block that is a panel, the contact form, is set beside the text from
+  990px and under it on a phone: the contact page is this section with the
+  form and three fact rows. A section cannot read its blocks' settings, so
+  the form says what it is (<!--block:aside-->, blocks/contact-form.liquid)
+  and the section lifts it out of the other blocks. With nothing beside it
+  (no text, no row) the form stands alone in the narrow column.
+
+  The four paddings are the text's: the band keeps its own room, as drawn.
+
+  No `presets`: main section for the `page` template. A merchant places it by
+  choosing the template, not by adding it in the theme editor.
+{%- endcomment -%}
+
+{{ 'component-intro-band.css' | asset_url | stylesheet_tag }}
+{{ 'component-rich-text.css' | asset_url | stylesheet_tag }}
 {{ 'section-page.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{% render 'component-intro-band', title: page.title, scheme: section.settings.intro_color_scheme %}
 
-  .page-width--narrow {
-    max-width: {{ section.settings.max_page_width_narrow }}px;
-    margin: 0 auto;
-  }
+{%- capture blocks_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
 
-  @media screen and (min-width: 769px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- liquid
+  assign main_markup = ''
+  assign aside_markup = ''
+  assign block_pieces = blocks_markup | split: '<!--block:aside-->'
+  for block_piece in block_pieces
+    if forloop.first
+      assign main_markup = block_piece
+      continue
+    endif
+    assign piece_parts = block_piece | split: '<!--/block:aside-->'
+    assign aside_markup = aside_markup | append: piece_parts[0]
+    assign main_markup = main_markup | append: piece_parts[1]
+  endfor
+  assign main_markup = main_markup | strip
+  assign aside_markup = aside_markup | strip
 
-<div class="color-{{ section.settings.color_scheme }}">
-  <div class="page-width page-width--narrow section-{{ section.id }}-padding">
-  <h1 class="main-page-title page-title">
-    {{ page.title | escape }}
-  </h1>
-  <div class="rte">
-    {{ page.content }}
+  assign has_main = false
+  if page.content != blank or main_markup != blank
+    assign has_main = true
+  endif
+-%}
+
+{%- if has_main or aside_markup != blank -%}
+  <div
+    class="page palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="page__inner{% if has_main and aside_markup != blank %} page__inner--split{% else %} text-column{% endif %} container">
+      {%- if has_main -%}
+        <div class="page__main">
+          {% render 'component-rich-text', content: page.content, lead: true %}
+
+          {%- if main_markup != blank -%}
+            <div class="page__blocks">{{ main_markup }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if aside_markup != blank -%}
+        <div class="page__aside">{{ aside_markup }}</div>
+      {%- endif -%}
+    </div>
   </div>
-  </div>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "t:sections.main-page.name",
+  "name": "t:names.page",
   "tag": "section",
   "class": "section",
+  "blocks": [
+    { "type": "spec-row" },
+    { "type": "contact-form" },
+    { "type": "rich-text" },
+    { "type": "custom-liquid" },
+    { "type": "@app" }
+  ],
   "settings": [
     {
       "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
+      "id": "intro_color_scheme",
+      "label": "t:settings.intro_color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "range",
-      "id": "max_page_width_narrow",
-      "min": 600,
-      "max": 1200,
-      "step": 25,
-      "default": 1000,
-      "unit": "px",
-      "label": "t:labels.page_width_narrow"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
     }
   ]
 }

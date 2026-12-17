@@ -1,0 +1,57 @@
+/* =============================================================================
+   Panel
+   ============================================================================= */
+
+/**
+ * A rounded box: a thin frame, a title over a line, then what it holds. Takes the
+ * palette of the section it sits in. Used by blocks/panel.liquid; the
+ * summaries reuse the classes.
+ */
+.panel {
+  --panel-padding: 1.6rem;
+  --panel-title-gap: 1rem;
+  /* A panel's rows are a step smaller on a phone and set at the face's own line height, as drawn. */
+  --spec-row-size: 1.6rem;
+  --spec-row-leading: 1.1;
+
+  min-inline-size: 0;
+  padding: var(--panel-padding);
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --panel-padding: 2.4rem;
+    --spec-row-size: var(--type-size-body);
+  }
+}
+
+.panel__title {
+  margin: 0;
+  padding-block: 0 var(--panel-title-gap);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--type-size-panel);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+}
+
+/* The theme editor empties a heading in place before it re-renders the block: no text, no rule. */
+.panel__title:empty {
+  display: none;
+}
+
+/* Nothing inside, nothing drawn. */
+.panel:not(:has(> *)) {
+  display: none;
+}
+
+/* A button in the panel takes its full width, inside the frame's padding, with room above it. */
+.panel > .button {
+  display: flex;
+  margin-block-start: var(--panel-title-gap);
+}
+
+.panel > .button:first-child {
+  margin-block-start: 0;
+}

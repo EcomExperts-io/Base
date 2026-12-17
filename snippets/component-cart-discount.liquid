@@ -1,70 +1,53 @@
-<cart-discount-form>
-  <div class="cart-discount">
-    <form id="cart-discount-form" class="cart-discount__form">
-      <input
-        id="discount-code-input"
-        name="discount_code"
-        type="text"
-        class="cart-discount__input"
-        placeholder="{{ 'cart.discount_code' | t }}"
-        required
-      >
-      <button type="submit" class="cart-discount__button">
-        {{ 'cart.apply' | t }}
-      </button>
-    </form>
+{% doc %}
+  The discount codes the cart carries, in the cart's summary: a row for each
+  code, with what it saves when it is a code on the whole cart.
 
-    <div class="cart-discount__error" style="display: none;" role="alert">
-      <span class="svg-wrapper">
-        {{- 'icon-error.svg' | inline_asset_content -}}
+  A shopper applies a code at checkout or through a discount link; the theme
+  has no field to type one in. The requirements page names cart-level
+  discount codes among the features left to apps, "even if no API access is
+  required" (read 2026-12-13). Applied discounts are always shown: that part
+  is required.
+
+  With no code the snippet renders nothing.
+
+  @example
+  {% render 'component-cart-discount' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no code (nothing), one code on the whole cart, one on a single
+  product (it is a line's discount and still a row here), two codes, a code
+  of thirty characters (the tag wraps).
+{%- endcomment -%}
+
+{%- liquid
+  comment
+    A code on the whole cart comes off after the subtotal, so its row says what it saves. A code on single products
+    has already come off those lines (the subtotal holds it, and the line's tag says the amount): its row is the tag alone.
+  endcomment
+  assign order_codes = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
+-%}
+
+{%- capture code_rows -%}
+  {%- for discount_application in cart.discount_applications -%}
+    {%- if discount_application.type != 'discount_code' -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign discount_amount = discount_application.total_allocated_amount | money -%}
+    <li class="cart-summary__row cart-discount__row">
+      <span class="cart-discount__code">
+        <span class="visually-hidden">{{ 'cart.discount_code' | t }}</span>
+        <span data-verify-mask>{{ discount_application.title | escape }}</span>
       </span>
-      <p class="cart-discount__error-text"></p>
-    </div>
+      {%- if order_codes contains discount_application.title -%}
+        <span data-verify-mask>{{ 'cart.discount_amount' | t: amount: discount_amount }}</span>
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
 
-    <ul class="cart-discount__codes">
-      {%- for discount_application in cart.cart_level_discount_applications -%}
-        {%- if discount_application.type == 'discount_code' -%}
-          <li
-            class="cart-discount__pill"
-            data-discount-code="{{ discount_application.title | escape }}"
-          >
-            <p class="cart-discount__pill-code">
-              {{ discount_application.title | escape }}
-            </p>
-            <button
-              type="button"
-              class="cart-discount__pill-remove"
-              aria-label="{{ 'cart.remove_discount' | t: default: 'Remove discount' }} {{ discount_application.title | escape }}"
-            >
-              {{- 'icon-close.svg' | inline_asset_content -}}
-            </button>
-          </li>
-        {%- endif -%}
-      {%- endfor -%}
-      
-      {%- for item in cart.items -%}
-        {%- if item.discounts.size > 0 -%}
-          {%- for discount in item.discounts -%}
-            {%- if discount.title -%}
-              <li
-                class="cart-discount__pill"
-                data-discount-code="{{ discount.title | escape }}"
-              >
-                <p class="cart-discount__pill-code">
-                  {{ discount.title | escape }}
-                </p>
-                <button
-                  type="button"
-                  class="cart-discount__pill-remove"
-                  aria-label="{{ 'cart.remove_discount' | t: default: 'Remove discount' }} {{ discount.title | escape }}"
-                >
-                  {{- 'icon-close.svg' | inline_asset_content -}}
-                </button>
-              </li>
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endif -%}
-      {%- endfor -%}
-    </ul>
-  </div>
-</cart-discount-form>
+{%- if code_rows != blank -%}
+  <ul class="cart-discount" role="list">
+    {{ code_rows }}
+  </ul>
+{%- endif -%}

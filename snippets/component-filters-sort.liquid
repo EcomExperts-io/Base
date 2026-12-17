@@ -1,0 +1,37 @@
+{% doc %}
+  The "Sort by" field of a collection or of search results: a label and a
+  native list. It belongs to the filter form through its `form` attribute, so
+  it can sit in the bar over the list or in the filter drawer, and
+  `<collection-info>` moves it between the two in the sidebar layout. The
+  caller loads assets/component-filters.css.
+
+  @param {object} results - `collection` or `search`: anything with `sort_options`
+  @param {string} section_id - The section's id, which scopes the ids here
+
+  @example
+  {% render 'component-filters-sort', results: collection, section_id: section.id %}
+{% enddoc %}
+
+{%- assign sort_by = results.sort_by | default: results.default_sort_by -%}
+
+<div class="filters-sort" data-filters-sort>
+  <label class="filters-sort__label" for="SortBy-{{ section_id }}">{{ 'filters.sort_by' | t }}</label>
+  <select
+    id="SortBy-{{ section_id }}"
+    class="filters-sort__select"
+    name="sort_by"
+    form="FiltersForm-{{ section_id }}"
+    data-filters-control
+  >
+    {%- for option in results.sort_options -%}
+      <option
+        value="{{ option.value | escape }}"
+        {% if option.value == sort_by %}
+          selected
+        {% endif %}
+      >
+        {{- option.name | escape -}}
+      </option>
+    {%- endfor -%}
+  </select>
+</div>

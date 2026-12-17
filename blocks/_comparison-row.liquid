@@ -1,0 +1,122 @@
+{% doc %}
+  One row of the Comparison table (sections/comparison-table.liquid): the
+  row's name, then a value under each column. A value is a tick, a cross or
+  a few words; a tick and a cross are read out as "Yes" and "No". The third
+  value is drawn only when the section names a third column. With no name
+  the row is not drawn.
+
+  The row is a real table row; its styles are the section's own,
+  assets/section-comparison-table.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign columns = 2
+  if section.settings.column_3 != blank
+    assign columns = 3
+  endif
+-%}
+
+{%- if block.settings.label != blank -%}
+  <tr class="comparison-table__row" {{ block.shopify_attributes }}>
+    <th class="comparison-table__label" scope="row">{{ block.settings.label | escape }}</th>
+    {%- for i in (1..columns) -%}
+      {%- liquid
+        assign value_key = 'value_' | append: i
+        assign text_key = 'text_' | append: i
+        assign value = block.settings[value_key]
+        assign value_text = block.settings[text_key]
+      -%}
+      <td class="comparison-table__cell{% if forloop.first %} comparison-table__cell--ours{% endif %}">
+        {%- case value -%}
+          {%- when 'yes' -%}
+            <svg class="comparison-table__mark" aria-hidden="true" focusable="false" viewBox="0 0 26 26" width="22" height="22">
+              <path d="M4 13l6 6L22 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="visually-hidden">{{ 'comparison.yes' | t }}</span>
+          {%- when 'no' -%}
+            <svg class="comparison-table__mark" aria-hidden="true" focusable="false" viewBox="0 0 26 26" width="20" height="20">
+              <path d="M6 6l14 14M20 6L6 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="visually-hidden">{{ 'comparison.no' | t }}</span>
+          {%- else -%}
+            {{ value_text | escape }}
+        {%- endcase -%}
+      </td>
+    {%- endfor -%}
+  </tr>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.comparison_row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "default": "t:blocks.comparison_row.default_label"
+    },
+    {
+      "type": "select",
+      "id": "value_1",
+      "label": "t:blocks.comparison_row.value_1",
+      "options": [
+        { "value": "yes", "label": "t:options.yes" },
+        { "value": "no", "label": "t:options.no" },
+        { "value": "text", "label": "t:options.text" }
+      ],
+      "default": "yes"
+    },
+    {
+      "type": "text",
+      "id": "text_1",
+      "label": "t:blocks.comparison_row.text_1",
+      "visible_if": "{{ block.settings.value_1 == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "value_2",
+      "label": "t:blocks.comparison_row.value_2",
+      "options": [
+        { "value": "yes", "label": "t:options.yes" },
+        { "value": "no", "label": "t:options.no" },
+        { "value": "text", "label": "t:options.text" }
+      ],
+      "default": "no"
+    },
+    {
+      "type": "text",
+      "id": "text_2",
+      "label": "t:blocks.comparison_row.text_2",
+      "visible_if": "{{ block.settings.value_2 == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "value_3",
+      "label": "t:blocks.comparison_row.value_3",
+      "info": "t:blocks.comparison_row.value_3_info",
+      "options": [
+        { "value": "yes", "label": "t:options.yes" },
+        { "value": "no", "label": "t:options.no" },
+        { "value": "text", "label": "t:options.text" }
+      ],
+      "default": "no"
+    },
+    {
+      "type": "text",
+      "id": "text_3",
+      "label": "t:blocks.comparison_row.text_3",
+      "visible_if": "{{ block.settings.value_3 == 'text' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.comparison_row"
+    }
+  ]
+}
+{% endschema %}

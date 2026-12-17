@@ -1,0 +1,47 @@
+{% doc %}
+  A topic of the FAQ section: a heading over a heavy rule, and the questions
+  that follow it belong to it, up to the next topic. Only the FAQ section
+  offers it.
+
+  The section cannot read a block's settings, so the topic says what it is:
+  `<!--block:topic-->` before it, then its link for the section's topic
+  list between `<!--topic-link-->` marks, then the heading, closed by `<!--/faq-topic-->`. The section
+  splits on the marks, puts each topic and its questions in a group, and
+  builds the list from the links. The heading is a level 2; under a section
+  heading the section makes it a level 3.
+
+  Renders nothing without a heading.
+
+  @example
+  {% content_for 'block', type: '_faq-topic', id: 'topic' %}
+{% enddoc %}
+
+{%- if block.settings.heading != blank -%}
+  <!--block:topic-->
+  <!--topic-link--><a class="faq__topic-link" href="#FaqTopic-{{ block.id }}">{{ block.settings.heading | escape }}</a><!--/topic-link-->
+  {{ 'block-faq-topic.css' | asset_url | stylesheet_tag }}
+  <h2 id="FaqTopic-{{ block.id }}" class="faq-topic" {{ block.shopify_attributes }}>
+    {{- block.settings.heading | escape -}}
+  </h2><!--/faq-topic-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.topic",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.faq_topic.default_heading",
+      "info": "t:blocks.faq_topic.heading_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.topic"
+    }
+  ]
+}
+{% endschema %}

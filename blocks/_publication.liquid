@@ -1,0 +1,85 @@
+{% doc %}
+  One publication of the Press section (sections/press.liquid): its logo,
+  a short line from the article, and a link to it. The logo is printed in
+  the section's text colour, so every logo looks like part of the label;
+  with no logo the publication's name is set in its place. With no name
+  the cell is not drawn: the name is the logo's alt text.
+
+  Its styles are the section's own, assets/section-press.css; the section
+  sets the logo's colour (--press-logo-filter).
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.name != blank -%}
+  <li class="publication" {{ block.shopify_attributes }}>
+    <figure class="publication__figure">
+      {%- capture mark -%}
+        {%- if block.settings.logo != blank -%}
+          {{
+            block.settings.logo
+            | image_url: width: 480
+            | image_tag:
+              widths: '160, 240, 320, 480',
+              sizes: '(min-width: 990px) 240px, 160px',
+              loading: 'lazy',
+              class: 'publication__logo',
+              alt: block.settings.name
+          }}
+        {%- else -%}
+          <span class="publication__name">{{ block.settings.name | escape }}</span>
+        {%- endif -%}
+      {%- endcapture -%}
+      <div class="publication__mark">
+        {%- if block.settings.link != blank -%}
+          <a class="publication__link" href="{{ block.settings.link }}">{{ mark }}</a>
+        {%- else -%}
+          {{ mark }}
+        {%- endif -%}
+      </div>
+      {%- if block.settings.quote != blank -%}
+        <blockquote class="publication__quote">
+          <p>{{ block.settings.quote | escape }}</p>
+        </blockquote>
+      {%- endif -%}
+    </figure>
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.publication",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:blocks.publication.logo",
+      "info": "t:blocks.publication.logo_info"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "t:blocks.publication.name",
+      "info": "t:blocks.publication.name_info",
+      "default": "t:blocks.publication.default_name"
+    },
+    {
+      "type": "text",
+      "id": "quote",
+      "label": "t:blocks.publication.quote"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:blocks.publication.link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.publication"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,365 @@
+/* =============================================================================
+   Gift card page
+   ============================================================================= */
+
+/**
+ * The page a gift card's link opens: the store's mark over the card, a
+ * rounded panel in a thin frame. One column on a phone; from 750px the QR
+ * code and the wallet badge stand beside the rows. The card takes the
+ * palette's primary button turned inside out: its label colour as the
+ * ground, its fill as the text, which is paper and ink on every default
+ * scheme.
+ * Markup is templates/gift_card.liquid.
+ */
+.gift-card-page {
+  --gift-card-page-gutter: 2.4rem;
+  --gift-card-page-top: 2.4rem;
+  --gift-card-page-bottom: 3.2rem;
+  --gift-card-page-gap: 2rem;
+  --gift-card-width: 86rem;
+
+  align-items: center;
+  gap: var(--gift-card-page-gap);
+  padding-block: var(--gift-card-page-top) var(--gift-card-page-bottom);
+  padding-inline: var(--gift-card-page-gutter);
+  background: var(--color-surface-fill);
+
+  @media screen and (min-width: 750px) {
+    --gift-card-page-top: 4.8rem;
+    --gift-card-page-bottom: 6.4rem;
+    --gift-card-page-gap: 3.2rem;
+  }
+}
+
+.gift-card-page__brand {
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+.gift-card-page__home {
+  display: block;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.gift-card-page__home .wordmark {
+  display: block;
+}
+
+/* The card
+   ========================================================================== */
+.gift-card {
+  --gift-card-space: 1.6rem;
+  --gift-card-ground: var(--color-on-primary);
+  --gift-card-ink: var(--color-primary);
+  /* What the amount has to fit in: the card inside its frame and its space. */
+  --gift-card-inner: calc(
+    min(var(--gift-card-width), 100vw - 2 * var(--gift-card-page-gutter)) - 2 * var(--rule-frame) - 2 *
+      var(--gift-card-space)
+  );
+
+  inline-size: 100%;
+  max-inline-size: var(--gift-card-width);
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--gift-card-ground);
+  color: var(--gift-card-ink);
+
+  @media screen and (min-width: 750px) {
+    --gift-card-space: 3.2rem;
+  }
+}
+
+.gift-card__head {
+  --gift-card-head-top: 1.6rem;
+  --gift-card-head-bottom: 1.4rem;
+  --gift-card-head-rule: var(--rule-thin);
+
+  padding-block: var(--gift-card-head-top) var(--gift-card-head-bottom);
+  padding-inline: var(--gift-card-space);
+  border-block-end: var(--gift-card-head-rule) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    --gift-card-head-top: 2.4rem;
+    --gift-card-head-bottom: 2rem;
+  }
+}
+
+/* The heading is its two parts, each set its own way: the small label, then the amount. */
+.gift-card__title {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+
+.gift-card__label {
+  /* 1.6rem as drawn, in the label face. */
+  --gift-card-label-size: 1.6rem;
+
+  display: block;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--gift-card-label-size);
+  line-height: normal;
+}
+
+/**
+ * The amount: 7.2rem on a phone and 12rem from 750px, as drawn for six
+ * characters. A longer amount ("LE 1,000.00") gets smaller so it stays on
+ * one line: the template counts its characters, and 0.58 of the size is
+ * the room one character of the heading face takes at this tracking
+ * (measured at 0.53 for "LE 100.00").
+ */
+.gift-card__amount {
+  --gift-card-amount-size: 7.2rem;
+  --gift-card-amount-character: 0.58;
+  --gift-card-amount-gap: 0.4rem;
+
+  display: block;
+  margin-block-start: var(--gift-card-amount-gap);
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: min(
+    var(--gift-card-amount-size),
+    var(--gift-card-inner) / (var(--gift-card-amount-length, 6) * var(--gift-card-amount-character))
+  );
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+
+  @media screen and (min-width: 750px) {
+    --gift-card-amount-size: 12rem;
+  }
+}
+
+/* An expired or disabled card says so in a bar of its own under the amount. */
+.gift-card__notice {
+  --gift-card-notice-block: 1.2rem;
+
+  margin: 0;
+  padding-block: var(--gift-card-notice-block);
+  padding-inline: var(--gift-card-space);
+  font-weight: var(--type-body-weight-bold);
+  background: var(--gift-card-ink);
+  color: var(--gift-card-ground);
+}
+
+.gift-card__body {
+  --gift-card-body-top: 1.6rem;
+  --gift-card-body-gap: 2rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gift-card-body-gap);
+  padding-block: var(--gift-card-body-top) var(--gift-card-space);
+  padding-inline: var(--gift-card-space);
+
+  @media screen and (min-width: 750px) {
+    --gift-card-body-top: 2.4rem;
+    --gift-card-body-gap: 4rem;
+
+    flex-direction: row;
+  }
+}
+
+/* <gift-card-actions> is a custom element: inline by default. */
+.gift-card__main {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Every row keeps its rule, the last one too: the code follows under it. */
+.gift-card__rows {
+  --spec-row-space: 1.2rem;
+  /* The face's own line height, as drawn. */
+  --spec-row-leading: normal;
+}
+
+.gift-card__rows .spec-row:last-child {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.gift-card__code-label {
+  --gift-card-code-label-top: 1.6rem;
+  --gift-card-code-label-bottom: 0.6rem;
+  --gift-card-code-label-size: 1.6rem;
+
+  margin: 0;
+  margin-block: var(--gift-card-code-label-top) var(--gift-card-code-label-bottom);
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--gift-card-code-label-size);
+  line-height: 1;
+}
+
+.gift-card__code-row,
+.gift-card__buttons {
+  --gift-card-row-gap: 1rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gift-card-row-gap);
+}
+
+/* The code, in a control's frame: it can be selected, and it wraps before it could leave the card. */
+.gift-card__code {
+  --gift-card-code-basis: 24rem;
+  --gift-card-code-padding: 1.4rem;
+  --gift-card-code-block: 0.8rem;
+  /* 1.9rem and 2.2rem as drawn: between the body and the subtitle steps. */
+  --gift-card-code-size: 1.9rem;
+
+  display: flex;
+  flex: 1 1 var(--gift-card-code-basis);
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--control-height);
+  margin: 0;
+  padding-block: var(--gift-card-code-block);
+  padding-inline: var(--gift-card-code-padding);
+  border: var(--rule-control) solid var(--gift-card-ink);
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--gift-card-code-size);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+
+  @media screen and (min-width: 750px) {
+    --gift-card-code-size: 2.2rem;
+  }
+}
+
+/* As wide as the card on a phone, as wide as its words beside the code from 750px. */
+.gift-card__copy {
+  --button-padding: 2rem;
+  /* 1.6rem as drawn, the size of the label over the code. */
+  --gift-card-copy-size: 1.6rem;
+
+  flex: 1 1 100%;
+  font-size: var(--gift-card-copy-size);
+
+  @media screen and (min-width: 750px) {
+    flex: 0 0 auto;
+  }
+}
+
+/* The shared button sets its own display, which would beat the `hidden` attribute both buttons carry until their script runs. */
+.gift-card__copy[hidden],
+.gift-card__print[hidden] {
+  display: none;
+}
+
+.gift-card__help {
+  --gift-card-help-top: 0.8rem;
+  /* 1.4rem as drawn: between the note and the small steps. */
+  --gift-card-help-size: 1.4rem;
+
+  margin: 0;
+  margin-block-start: var(--gift-card-help-top);
+  font-size: var(--gift-card-help-size);
+  line-height: 1.4;
+}
+
+.gift-card__buttons {
+  --gift-card-buttons-top: 2rem;
+
+  margin-block-start: var(--gift-card-buttons-top);
+}
+
+.gift-card__shop {
+  --gift-card-shop-basis: 20rem;
+
+  flex: 1 1 var(--gift-card-shop-basis);
+}
+
+.gift-card__print {
+  --button-padding: 2.4rem;
+
+  flex: 1 1 100%;
+
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+/* The QR code and the wallet badge
+   ========================================================================== */
+.gift-card__aside {
+  --gift-card-aside-gap: 1.2rem;
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gift-card-aside-gap);
+
+  @media screen and (min-width: 750px) {
+    align-items: flex-start;
+  }
+}
+
+/**
+ * <gift-card-qr> is a custom element, so it says its display. The code is
+ * drawn at 138px inside a control's frame with a quiet edge around it:
+ * 168px in all, as drawn. Until its script has run there is nothing to
+ * frame.
+ */
+.gift-card__qr {
+  --gift-card-qr-size: 16.8rem;
+  --gift-card-qr-edge: 1.2rem;
+
+  display: block;
+  inline-size: var(--gift-card-qr-size);
+  block-size: var(--gift-card-qr-size);
+  padding: var(--gift-card-qr-edge);
+  border: var(--rule-control) solid var(--gift-card-ink);
+  background: var(--gift-card-ground);
+}
+
+.gift-card__qr:not(:defined),
+.gift-card__qr:empty {
+  display: none;
+}
+
+.gift-card__qr img,
+.gift-card__qr canvas {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Apple's own artwork, as Shopify serves it: sized, never restyled. */
+.gift-card__wallet {
+  display: block;
+}
+
+.gift-card__wallet-badge {
+  --gift-card-wallet-width: 16.8rem;
+
+  display: block;
+  inline-size: var(--gift-card-wallet-width);
+  block-size: auto;
+}
+
+/* Printed: the store's mark and the card, ink on white, nothing to press.
+   ========================================================================== */
+@media print {
+  .gift-card-page {
+    background: var(--gift-card-print-ground, var(--color-on-primary));
+  }
+
+  .gift-card__copy,
+  .gift-card__help,
+  .gift-card__buttons,
+  .gift-card__wallet {
+    display: none;
+  }
+
+  .gift-card {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,81 @@
+/* =============================================================================
+   Pill toggle
+   ============================================================================= */
+
+/**
+ * One choice in a set: a goal, a topic, a filter value, a variant. A button,
+ * a link, or the label of a visually hidden radio. Pressed takes the
+ * primary button colours of its palette. The state comes from the attribute (aria-pressed, aria-current, :checked),
+ * never from a class alone.
+ */
+.pill {
+  --pill-padding: 1.8rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-height-small);
+  padding-inline: var(--pill-padding);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+  text-decoration: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+
+  @media screen and (min-width: 750px) {
+    --pill-padding: 2.2rem;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-text);
+    }
+  }
+}
+
+.pill[aria-pressed='true'],
+.pill[aria-current],
+.pill__input:checked + .pill {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* A radio or checkbox that the pill is the label of. It stays focusable; the ring is drawn on the pill. */
+.pill__input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.pill__input:focus-visible + .pill {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* Not available: struck through on the tint, and not only by its colour. */
+.pill:disabled,
+.pill[aria-disabled='true'],
+.pill__input:disabled + .pill {
+  text-decoration: line-through;
+  background: var(--color-tint);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* A set of pills wraps; the gap is the set's. */
+.pill-set {
+  --pill-set-gap: 1rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pill-set-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,151 +1,155 @@
-{% style %}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- comment -%}
+  No `presets`: main section for the `list-collections` template. A merchant places it by choosing the
+  template, not by adding it in the theme editor.
+{%- endcomment -%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{% endstyle %}
+{{ 'component-intro-band.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+{{ 'component-collection-card.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-fit-text.js' | asset_url }}" type="module"></script>
+{{ 'section-collections.css' | asset_url | stylesheet_tag }}
 
-<div class="color-{{ section.settings.color_scheme }} collections-section section-{{ section.id }}-padding">
-  <div class="page-width">
-    <h1 class="collections__heading">{{ 'collections.title' | t }}</h1>
+{%- liquid
+  assign list_title = 'collection.list_title' | t
 
-    <div
-      class="collections"
-      style="--grid-gap: {{ section.settings.grid_gap }}px"
-    >
-      {% for collection in collections %}
-        <a class="collection-card" href="{{ collection.url }}">
-          {% if collection.featured_image %}
-            <div class="collection-card__image">
-              {{ collection.featured_image | image_url: width: 600, height: 600, crop: 'center' | image_tag }}
-            </div>
-          {% endif %}
+  case section.settings.picture_shape
+    when 'square'
+      assign picture_ratio = '1 / 1'
+    when 'portrait'
+      assign picture_ratio = '4 / 5'
+    else
+      assign picture_ratio = '4 / 3'
+  endcase
 
-          <div class="collection-card__content">
-            <span>{{ collection.title }} </span>
-            <span class="collection-card__arrow">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+  assign columns = section.settings.columns_desktop | plus: 0
+-%}
 
-            {% if collection.description %}
-              <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-            {% endif %}
-          </div>
-        </a>
-      {% endfor %}
-    </div>
+{% render 'component-intro-band',
+  title: list_title,
+  scheme: section.settings.intro_color_scheme,
+  text: section.settings.description
+%}
+
+<div
+  class="collection-list palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    --collection-list-columns: {{ columns }};
+    --collection-card-picture-ratio: {{ picture_ratio }};
+  "
+>
+  <div class="container">
+    {%- comment -%}
+      Shopify paginates a setting or `collections` itself, never a variable assigned from one, so each
+      source has its own `paginate`. The merchant's own list comes first, in his order; with none picked,
+      every collection of the store.
+    {%- endcomment -%}
+    {%- if section.settings.collections.count > 0 -%}
+      {%- paginate section.settings.collections by 24 -%}
+        <ul class="collection-list__grid" role="list">
+          {%- for collection in section.settings.collections -%}
+            {% render 'component-collection-card',
+              collection: collection,
+              mono: section.settings.black_and_white,
+              index: forloop.index,
+              columns: columns
+            %}
+          {%- endfor -%}
+        </ul>
+
+        {% render 'component-pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- else -%}
+      {%- paginate collections by 24 -%}
+        {%- if paginate.items == 0 -%}
+          <p class="collection-list__empty">{{ 'collection.list_empty' | t }}</p>
+        {%- else -%}
+          <ul class="collection-list__grid" role="list">
+            {%- for collection in collections -%}
+              {% render 'component-collection-card',
+                collection: collection,
+                mono: section.settings.black_and_white,
+                index: forloop.index,
+                columns: columns
+              %}
+            {%- endfor -%}
+          </ul>
+
+          {% render 'component-pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
   </div>
 </div>
 
-{% stylesheet %}
-  .collections-section {
-    display: block;
-    width: 100%;
-    background-color: rgb(var(--color-background));
-    color: rgb(var(--color-foreground));
-  }
-
-  .collections__heading {
-    font-size: 4rem;
-    padding: 4rem 0;
-    color: rgb(var(--color-foreground));
-  }
-
-  .collections {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--grid-gap);
-  }
-
-  .collection-card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    text-decoration: none;
-  }
-
-  .collection-card__image {
-    display: block;
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    height: auto;
-  }
-
-  .collection-card__image::before {
-    content: '';
-    display: block;
-    padding-bottom: 100%;
-  }
-
-  .collection-card__image > img {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .collection-card__content {
-    padding: 1.7rem 0;
-    display: flex;
-  }
-
-  .collection-card__content span {
-    font-size: 1.6rem;
-    color: rgb(var(--color-foreground));
-  }
-
-  .collection-card__arrow {
-    display: flex;
-    align-items: start;
-    justify-content: center;
-    margin-left: 1rem;
-    width: 2rem;
-    height: 2rem;
-  }
-
-  @media screen and (max-width: 768px) {
-    .collections__heading {
-      font-size: 3rem;
-    }
-    .collections {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 4px;
-    }
-  }
-{% endstylesheet %}
-
 {% schema %}
 {
-  "name": "t:general.collections_grid",
+  "name": "t:names.collection_list_page",
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:settings.collections",
+      "info": "t:sections.collections.collections_info",
+      "limit": 50
     },
     {
-      "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
+      "type": "select",
+      "id": "columns_desktop",
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "3",
+      "label": "t:settings.columns_on_desktop"
+    },
+    {
+      "type": "select",
+      "id": "picture_shape",
+      "options": [
+        { "value": "landscape", "label": "t:options.landscape" },
+        { "value": "square", "label": "t:options.square" },
+        { "value": "portrait", "label": "t:options.portrait" }
+      ],
+      "default": "portrait",
+      "label": "t:settings.image_shape",
+      "info": "t:settings.image_shape_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "default": false,
+      "label": "t:settings.show_images_in_black_and_white"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.intro"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:settings.description"
+    },
+    {
+      "type": "color_scheme",
+      "id": "intro_color_scheme",
+      "label": "t:settings.intro_color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
@@ -154,8 +158,8 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "label": "t:settings.top_padding",
+      "default": 48
     },
     {
       "type": "range",
@@ -164,10 +168,29 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
     }
-  ],
-  "presets": [{ "name": "t:general.collections_grid" }]
+  ]
 }
 {% endschema %}

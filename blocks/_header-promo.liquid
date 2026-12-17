@@ -1,0 +1,94 @@
+{% doc %}
+  A promo card for the header's menu panel: one product with its picture,
+  name and price, under a short label, and a "Shop now" link. Private to
+  `sections/header.liquid`. Renders nothing until a product is chosen; in
+  the theme editor an empty one says what to pick.
+
+  A block cannot be told which panel it is in, and a section cannot read a
+  block's settings. So the card is written between two marker comments, with
+  the "Menu item" setting in front of it. The header captures its blocks'
+  output and `snippets/component-nav-megamenu.liquid` puts each card in the
+  panel it belongs to: every panel when "Menu item" is empty, otherwise the
+  panel of the menu item with that name. The styles are in
+  assets/component-nav-megamenu.css.
+
+  @example
+  {% capture block_output %}{% content_for 'blocks' %}{% endcapture %}
+{% enddoc %}
+
+{%- assign promo_product = block.settings.product -%}
+
+{%- if promo_product != blank or request.design_mode -%}
+  <!--header-promo-->
+  {{- block.settings.menu_link | strip | downcase | escape -}}
+  <!--header-promo-name-->
+  {%- if promo_product != blank -%}
+    <div class="nav-promo" {{ block.shopify_attributes }}>
+      <div class="nav-promo__picture palette-{{ settings.picture_color_scheme }}">
+        {%- if promo_product.featured_image != blank -%}
+          {{
+            promo_product.featured_image
+            | image_url: width: 800
+            | image_tag:
+              class: 'nav-promo__image',
+              alt: '',
+              loading: 'lazy',
+              widths: '200, 400, 600, 800',
+              sizes: '(min-width: 990px) 25vw, 100vw',
+              data-verify-mask: ''
+          }}
+        {%- endif -%}
+      </div>
+      <div class="nav-promo__body">
+        {%- if block.settings.label != blank -%}
+          <p class="nav-promo__label">{{ block.settings.label | escape }}</p>
+        {%- endif -%}
+        <p class="nav-promo__title" data-verify-mask>{{ promo_product.title | escape }}</p>
+        <p class="nav-promo__price" data-verify-mask>
+          {%- if settings.show_currency_code -%}
+            {{- promo_product.price | money_with_currency -}}
+          {%- else -%}
+            {{- promo_product.price | money -}}
+          {%- endif -%}
+        </p>
+        <a href="{{ promo_product.url }}" class="nav-promo__link">
+          {{- 'menu.shop_now' | t -}}
+          <span class="visually-hidden">: {{ promo_product.title | escape }}</span>
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </a>
+      </div>
+    </div>
+  {%- else -%}
+    <div class="nav-promo nav-promo--empty" {{ block.shopify_attributes }}>
+      <p class="nav-promo__hint">{{ 'editor.promo_empty' | t }}</p>
+    </div>
+  {%- endif -%}
+  <!--/header-promo-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.promo",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:names.product"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "info": "t:blocks.header_promo.a_short_line_above_the_product_name_info"
+    },
+    {
+      "type": "text",
+      "id": "menu_link",
+      "label": "t:blocks.header_promo.menu_item",
+      "info": "t:blocks.header_promo.the_name_of_a_top_level_menu_item_info"
+    }
+  ],
+  "presets": [{ "name": "t:names.promo" }]
+}
+{% endschema %}

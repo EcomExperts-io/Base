@@ -1,254 +1,91 @@
-{% comment %}
-  Announcement Bar Section
-  - Displays a customizable announcement message with an optional link and emoji.
-{% endcomment %}
+{%- comment -%}
+  A bar of short announcements at the top of the page. Each one is a private
+  block (blocks/_announcement.liquid). With more than one they take turns;
+  <announcement-bar> (section-announcement-bar.js) adds previous, next and
+  pause.
 
-{% style %}
-  #shopify-section-{{ section.id }} {
-    background-color: {{ section.settings.background_color }};
-    color: {{ section.settings.text_color }};
-  }
+  The bar is 44px tall as drawn, so its padding defaults to 0, not the 40px
+  of a content section.
+{%- endcomment -%}
 
-  .announcement-bar-section {
-    width: 100%;
-    position: relative;
-  }
+{{ 'section-announcement-bar.css' | asset_url | stylesheet_tag }}
 
-  .announcement-bar {
-    padding: 0.5rem 0;
-    text-align: center;
-  }
+{%- comment -%}
+  A section cannot read a theme block's settings, so it cannot tell an empty
+  announcement from a written one. It counts blocks; the stylesheet hides a
+  bar that ends up with no message, and the element hides the controls when
+  fewer than two messages rendered.
+{%- endcomment -%}
+{%- assign announcement_count = section.blocks.size -%}
 
-  .announcement-bar__content {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 2rem;
-    position: relative;
-    height: 3.5rem;
-  }
-
-  .announcement-bar__arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.2rem;
-    height: 3.2rem;
-    background: none;
-    border: none;
-    color: inherit;
-    cursor: pointer;
-    padding: 0;
-    border-radius: 50%;
-    transition: opacity 0.2s ease, background-color 0.2s ease;
-    flex-shrink: 0;
-  }
-
-  .announcement-bar__arrow svg {
-    width: 1.6rem;
-    height: 1.6rem;
-    display: block;
-  }
-
-  .announcement-bar__arrow:hover {
-    opacity: 0.7;
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .announcement-bar__arrow:active {
-    transform: scale(0.95);
-  }
-
-  .announcement-bar__message {
-    flex: 1;
-    margin: 0;
-    font-size: 1.4rem;
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: 0.04em;
-    white-space: normal;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-  }
-
-  .announcement-bar__message > div {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-  }
-
-  .announcement-bar__link {
-    text-decoration: underline;
-    text-underline-offset: 0.3rem;
-    text-decoration-thickness: 0.1rem;
-    transition: text-decoration-thickness 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .announcement-bar__link:hover {
-    text-decoration-thickness: 0.2rem;
-  }
-
-  .announcement-bar__emoji {
-    font-size: 1.6rem;
-    line-height: 1;
-    margin-left: 0.4rem;
-  }
-
-  .fade-in {
-    animation: fadeInAnim 0.3s ease-in-out;
-  }
-
-  @keyframes fadeInAnim {
-    from {
-      opacity: 0;
-      transform: translateY(-0.4rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .announcement-bar {
-      padding: 1.2rem 1.5rem;
-    }
-
-    .announcement-bar__content {
-      gap: 0;
-    }
-
-    .announcement-bar__arrow {
-      display: none;
-    }
-
-    .announcement-bar__message {
-      font-size: 1.3rem;
-      gap: 0.6rem;
-    }
-
-    .announcement-bar__emoji {
-      font-size: 1.4rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .announcement-bar {
-      padding: 1rem 1.2rem;
-    }
-
-    .announcement-bar__message {
-      font-size: 1.2rem;
-    }
-
-    .announcement-bar__link {
-      text-underline-offset: 0.2rem;
-    }
-  }
-{% endstyle %}
-
-{%- liquid
-  assign text_color = section.settings.text_color
--%}
-
-{% if section.settings.show_announcement and section.blocks.size > 0 %}
-  <section class="announcement-bar-section">
-    <div
-      class="announcement-bar"
-      x-data="
-        {
-          idx: 0,
-          total: {{ section.blocks.size }},
-          interval: null,
-          startAutoScroll() {
-            if (this.total > 1) {
-              this.interval = setInterval(() => {
-                this.idx = (this.idx + 1) % this.total;
-              }, ({{ section.settings.auto_rotate_interval | default: 4 }} * 1000));
-            }
-          },
-          stopAutoScroll() {
-            if (this.interval) {
-              clearInterval(this.interval);
-              this.interval = null;
-            }
-          }
-        }
-      "
-      x-init="startAutoScroll()"
-      @mouseenter="stopAutoScroll()"
-      @mouseleave="startAutoScroll()"
-      @focusin="stopAutoScroll()"
-      @focusout="startAutoScroll()"
-    >
-      <div class="page-width announcement-bar__content">
-        {% if section.blocks.size > 1 %}
+{% if announcement_count > 0 %}
+  <announcement-bar
+    role="region"
+    aria-label="{{ 'announcement.label' | t }}"
+    class="announcement-bar-section palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+    data-interval="{{ section.settings.auto_rotate_interval | default: 4 }}"
+  >
+    <div class="announcement-bar">
+      {% if announcement_count > 1 %}
+        <div class="announcement-bar__side" data-announcement-side>
           <button
-            @click="idx = idx === 0 ? total - 1 : idx - 1"
-            aria-label="Previous announcement"
-            class="announcement-bar__arrow announcement-bar__arrow--prev"
-            x-show="total > 1"
             type="button"
+            class="announcement-bar__control"
+            aria-label="{{ 'announcement.previous' | t }}"
+            data-announcement-control="previous"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M16 5l-8 8 8 8"/>
             </svg>
           </button>
-        {% endif %}
-
-        <div class="announcement-bar__message">
-          {% for block in section.blocks %}
-            <div
-              {{ block.shopify_attributes }}
-              x-show="idx === {{ forloop.index0 }}"
-              x-transition:fade.300ms
-              {% unless forloop.first %}
-                style="display: none;"
-              {% endunless %}
-              :class="idx === {{ forloop.index0 }} ? 'fade-in' : ''"
-            >
-              {{ block.settings.text }}
-              {% if block.settings.link_text and block.settings.link_url %}
-                <a href="{{ block.settings.link_url }}" class="announcement-bar__link" style="color: {{ text_color }};">
-                  {{ block.settings.link_text }}
-                </a>
-              {% endif %}
-              {% if block.settings.emoji != blank %}
-                <span class="announcement-bar__emoji">{{ block.settings.emoji }}</span>
-              {% endif %}
-            </div>
-          {% endfor %}
         </div>
+      {% endif %}
 
-        {% if section.blocks.size > 1 %}
+      <div class="announcement-bar__message" aria-live="off" data-announcement-list>
+        {% content_for 'blocks' %}
+      </div>
+
+      {% if announcement_count > 1 %}
+        <div class="announcement-bar__side announcement-bar__side--end" data-announcement-side>
           <button
-            @click="idx = idx === total - 1 ? 0 : idx + 1"
-            aria-label="Next announcement"
-            class="announcement-bar__arrow announcement-bar__arrow--next"
-            x-show="total > 1"
             type="button"
+            class="announcement-bar__control announcement-bar__pause"
+            aria-label="{{ 'announcement.pause' | t }}"
+            aria-pressed="false"
+            data-announcement-control="pause"
+            data-pause-label="{{ 'announcement.pause' | t }}"
+            data-play-label="{{ 'announcement.play' | t }}"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg class="announcement-bar__pause-icon" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M9 6v14M17 6v14"/>
+            </svg>
+            <svg class="announcement-bar__play-icon" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 5l12 8-12 8z"/>
             </svg>
           </button>
-        {% endif %}
-      </div>
+          <button
+            type="button"
+            class="announcement-bar__control"
+            aria-label="{{ 'announcement.next' | t }}"
+            data-announcement-control="next"
+          >
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M10 5l8 8-8 8"/>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
     </div>
-  </section>
-{% endif %}
+  </announcement-bar>
 
-<script>
-  const announcementBar = document.querySelector('.announcement-bar__content');
-  const announcementBarHeight = announcementBar.offsetHeight;
-  document.documentElement.style.setProperty('--announcement-bar-height', `${announcementBarHeight}px`);
-</script>
+  <script src="{{ 'section-announcement-bar.js' | asset_url }}" type="module"></script>
+{% endif %}
 
 {% schema %}
 {
@@ -256,73 +93,73 @@
   "enabled_on": {
     "groups": ["header"]
   },
+  "blocks": [{ "type": "_announcement" }],
   "settings": [
-    {
-      "type": "checkbox",
-      "id": "show_announcement",
-      "label": "t:labels.show_announcement",
-      "default": true
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:labels.background_color_2",
-      "default": "#000000"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "t:labels.text_color",
-      "default": "#FFFFFF"
-    },
     {
       "type": "range",
       "id": "auto_rotate_interval",
-      "label": "t:labels.auto_rotate_interval_seconds",
+      "label": "t:sections.announcement_bar.change_announcement_every",
       "min": 2,
       "max": 15,
       "step": 1,
+      "unit": "s",
       "default": 4
-    }
-  ],
-  "blocks": [
+    },
     {
-      "type": "announcement",
-      "name": "t:names.announcement",
-      "settings": [
-        {
-          "type": "text",
-          "id": "text",
-          "label": "t:labels.text",
-          "default": "Welcome to our store"
-        },
-        {
-          "type": "text",
-          "id": "link_text",
-          "label": "t:labels.link_text"
-        },
-        {
-          "type": "url",
-          "id": "link_url",
-          "label": "t:labels.link_url"
-        },
-        {
-          "type": "text",
-          "id": "emoji",
-          "label": "t:labels.emoji",
-          "default": "🎉"
-        }
-      ]
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-3"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
     }
   ],
   "presets": [
     {
       "name": "t:names.announcement_bar",
-      "blocks": [
-        {
-          "type": "announcement"
-        }
-      ]
+      "blocks": [{ "type": "_announcement" }]
     }
   ]
 }

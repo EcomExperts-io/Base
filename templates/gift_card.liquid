@@ -1,72 +1,182 @@
 {% layout none %}
 
+{%- comment -%}
+  The page a gift card's link opens: the card as a label, with its first
+  value, what is left, the day it was sent if the buyer chose one, the
+  expiry date, the code with a button that copies
+  it, a way into the shop, a print button, the QR code and the Apple Wallet
+  badge. Shopify asks for this page as a Liquid template with its own
+  document, so it has no section and no setting.
+
+  The ground is the theme's Signal scheme by its id. A Liquid template has
+  no colour scheme setting to read, and one more theme setting for a page
+  most shoppers never see is not worth its place; if a merchant has deleted
+  that scheme, the page takes the store's first scheme and the card keeps
+  its frame.
+
+  States: a card partly spent (the balance row differs from the large
+  amount), no send date or no expiry date (no row), expired or disabled (a line says so; no
+  copy button, no QR code, no wallet badge), no wallet pass (no badge).
+  Test it with Shopify's sample card at /gift_cards/<shop id>/preview.
+{%- endcomment -%}
+
+{%- liquid
+  assign page_palette = ''
+  for scheme in settings.color_schemes
+    if scheme.id == 'scheme-3'
+      assign page_palette = 'palette-scheme-3'
+    endif
+  endfor
+
+  assign usable = true
+  assign notice = ''
+  if gift_card.expired
+    assign usable = false
+    assign notice = 'gift_card.expired' | t
+  elsif gift_card.enabled == false
+    assign usable = false
+    assign notice = 'gift_card.disabled' | t
+  endif
+
+  assign pass_url = ''
+  if usable
+    assign pass_url = gift_card.pass_url
+  endif
+
+  assign amount = gift_card.initial_value | money
+  assign amount_length = amount | strip_html | size
+  assign balance = gift_card.balance | money | strip_html
+  assign balance_label = 'gift_card.balance' | t
+
+  assign send_on = ''
+  if gift_card.send_on
+    assign send_on = gift_card.send_on | date: format: 'date'
+  endif
+  assign send_on_label = 'gift_card.send_on' | t
+
+  assign expires = ''
+  assign expires_label = 'gift_card.expires' | t
+  if gift_card.expires_on
+    assign expires = gift_card.expires_on | date: format: 'date'
+    if gift_card.expired
+      assign expires_label = 'gift_card.expired_on' | t
+    endif
+  endif
+-%}
+
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+    {% # Character set, viewport, title, description, canonical link and share tags %}
+    {% render 'meta-tags' %}
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- unless settings.font_body.system? and settings.font_heading.system? and settings.font_label.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
 
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'component-wordmark.css' | asset_url | stylesheet_tag }}
+    {{ 'component-gift-card.css' | asset_url | stylesheet_tag }}
 
-    {% # Social, title, etc. %}
-    {% render 'meta-tags' %}
-
-    {% style %}
-      main {
-        text-align: center;
-      }
-      main img {
-        display: unset;
-      }
-    {% endstyle %}
+    {% # Shopify's QR code library, then the element that draws the code with it. %}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    <script src="{{ 'component-gift-card-qr.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'component-gift-card.js' | asset_url }}" type="module"></script>
 
     {{ content_for_header }}
   </head>
 
-  <body>
-    <main>
-      <div class="shopify-section">
-        <h1>{{ gift_card.balance | money }}</h1>
+  <body class="gift-card-page {{ page_palette }}">
+    <header class="gift-card-page__brand">
+      <a class="gift-card-page__home" href="{{ routes.root_url }}">{% render 'component-wordmark' %}</a>
+    </header>
 
-        {% if gift_card.enabled == false or gift_card.expired %}
-          <p>{{ 'gift_card.expired' | t }}</p>
-        {% endif %}
+    <main class="gift-card">
+      <div class="gift-card__head">
+        {%- comment -%} One heading, "Gift card" and the amount: the amount alone names nothing. {%- endcomment -%}
+        <h1 class="gift-card__title">
+          <span class="gift-card__label">{{ 'gift_card.label' | t }}</span>
+          <span class="gift-card__amount" style="--gift-card-amount-length: {{ amount_length }};">{{ amount }}</span>
+        </h1>
+      </div>
 
-        {% if gift_card.expires_on %}
-          {% assign expires_on = gift_card.expires_on | date: '%B %e, %Y' %}
-          <p>
-            {{ 'gift_card.expires_on' | t: expires_on: expires_on }}
-          </p>
-        {% endif %}
+      {%- if notice != blank -%}
+        <p class="gift-card__notice">{{ notice }}</p>
+      {%- endif -%}
 
-        <p>
-          {% if settings.logo %}
-            {{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name }}
-          {% else %}
-            <img
-              src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
-              alt="{{ 'gift_card.card' | t }}"
-              width="300"
-              height="200"
-            >
-          {% endif %}
-        </p>
+      <div class="gift-card__body">
+        <gift-card-actions class="gift-card__main">
+          <div class="gift-card__rows">
+            {% render 'component-spec-row', label: balance_label, value: balance %}
+            {% render 'component-spec-row', label: send_on_label, value: send_on %}
+            {% render 'component-spec-row', label: expires_label, value: expires %}
+          </div>
 
-        <h2>{{ shop.name }}</h2>
-        <p>{{ 'gift_card.use_at_checkout' | t }}</p>
-        <p>{{ gift_card.code | format_code }}</p>
+          <p class="gift-card__code-label" id="GiftCardCodeLabel">{{ 'gift_card.code' | t }}</p>
+          <div class="gift-card__code-row">
+            <p class="gift-card__code" aria-labelledby="GiftCardCodeLabel" data-gift-card-code>
+              {{- gift_card.code | format_code -}}
+            </p>
+            {%- if usable -%}
+              <button
+                type="button"
+                class="button button--secondary gift-card__copy"
+                data-gift-card-copy
+                data-copied-label="{{ 'gift_card.copied' | t }}"
+                hidden
+              >
+                {{- 'gift_card.copy' | t -}}
+              </button>
+            {%- endif -%}
+          </div>
+          <p class="visually-hidden" role="status" data-gift-card-status></p>
 
-        {% if gift_card.pass_url %}
-          <a href="{{ gift_card.pass_url }}">
-            <img
-              src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
-              alt="{{ 'gift_card.add_to_apple_wallet' | t }}"
-              width="200"
-              height="60"
-            >
-          </a>
-        {% endif %}
+          {%- if usable -%}
+            <p class="gift-card__help">{{ 'gift_card.help' | t }}</p>
+          {%- endif -%}
+
+          <div class="gift-card__buttons">
+            <a class="button gift-card__shop" href="{{ routes.all_products_collection_url }}">
+              {{- 'gift_card.shop' | t -}}
+            </a>
+            <button type="button" class="button button--secondary gift-card__print" data-gift-card-print hidden>
+              {{- 'gift_card.print' | t -}}
+            </button>
+          </div>
+        </gift-card-actions>
+
+        {%- if usable -%}
+          <div class="gift-card__aside">
+            <gift-card-qr
+              class="gift-card__qr"
+              role="img"
+              aria-label="{{ 'gift_card.qr_code' | t }}"
+              data-identifier="{{ gift_card.qr_identifier }}"
+              data-size="138"
+            ></gift-card-qr>
+
+            {%- if pass_url != blank -%}
+              <a class="gift-card__wallet" href="{{ pass_url }}">
+                <img
+                  class="gift-card__wallet-badge"
+                  src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
+                  alt="{{ 'gift_card.add_to_apple_wallet' | t }}"
+                  width="168"
+                  height="52"
+                  loading="lazy"
+                >
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
       </div>
     </main>
   </body>

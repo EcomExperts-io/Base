@@ -1,59 +1,45 @@
 {% doc %}
-  Renders a text block.
+  Running text a merchant places in a section: a paragraph or two, in one of
+  three styles. "Label" is the small line set above a heading. Renders
+  nothing without words. The look is the global `.text-block` class
+  (assets/critical.css); the block has no stylesheet.
 
   @example
   {% content_for 'block', type: 'text', id: 'text' %}
 {% enddoc %}
 
-<div
-  class="text {{ block.settings.text_style }}"
-  style="--text-align: {{ block.settings.alignment }}"
-  {{ block.shopify_attributes }}
->
-  {{ block.settings.text }}
-</div>
-
-{% stylesheet %}
-  .text {
-    text-align: var(--text-align);
-  }
-  .text--title {
-    font-size: 2rem;
-    font-weight: 700;
-  }
-  .text--subtitle {
-    font-size: 1.5rem;
-  }
-{% endstylesheet %}
+{%- if block.settings.text != blank -%}
+  <div
+    class="text-block{% if block.settings.style != 'body' %} text-block--{{ block.settings.style }}{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {{ block.settings.text }}
+  </div>
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "t:general.text",
+  "name": "t:names.text",
+  "tag": null,
   "settings": [
     {
-      "type": "text",
+      "type": "richtext",
       "id": "text",
-      "label": "t:labels.text",
-      "default": "Text"
+      "label": "t:settings.text",
+      "default": "t:blocks.text.default_text"
     },
     {
       "type": "select",
-      "id": "text_style",
-      "label": "t:labels.text_style",
+      "id": "style",
+      "label": "t:settings.style",
       "options": [
-        { "value": "text--title", "label": "t:options.text_style.title" },
-        { "value": "text--subtitle", "label": "t:options.text_style.subtitle" },
-        { "value": "text--normal", "label": "t:options.text_style.normal" }
+        { "value": "body", "label": "t:options.body" },
+        { "value": "large", "label": "t:options.large" },
+        { "value": "label", "label": "t:options.label" }
       ],
-      "default": "text--title"
-    },
-    {
-      "type": "text_alignment",
-      "id": "alignment",
-      "label": "t:labels.alignment",
-      "default": "left"
+      "default": "body"
     }
   ],
-  "presets": [{ "name": "t:general.text" }]
+  "presets": [{ "name": "t:names.text" }]
 }
 {% endschema %}

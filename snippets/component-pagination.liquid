@@ -1,77 +1,90 @@
-{% comment %}
-  Renders a set of links for paginated results. Must be used within paginate tags.
+{% doc %}
+  Page links for a list that spans several pages: "Previous", numbered
+  cells, "Next". On a phone the cells give way to "Page 1 of 3" between the
+  two steps. Render it inside the `paginate` tag that splits the list. It
+  renders nothing for a single page.
 
-  Usage:
-  {% paginate results by 2 %}
-    {% render 'component-pagination', paginate: paginate, anchor: '#yourID' %}
+  Every link also carries its address in `data-render-section-url`: a list
+  that re-renders itself (collection and search results) loads the page in
+  place, and everywhere else the link simply navigates.
+
+  @param {paginate} paginate - The `paginate` object of the surrounding tag
+  @param {string} [anchor] - A fragment added to each link, for example '#Comments-123', so the next page opens at the list
+  @param {boolean} [compact] - Keep the phone's form at every width, the two steps with "Page 1 of 3" between them and no rule over it, for a short list inside a frame: an article's comments (default: false)
+  @param {string} [label] - The name of this set of page links, already translated, when a page has two (default: "Pagination")
+
+  @example
+  {% paginate blog.articles by 12 %}
+    {% render 'component-pagination', paginate: paginate %}
   {% endpaginate %}
+{% enddoc %}
 
-  Accepts:
-  - paginate: {Object}
-  - anchor: {String} (optional) This can be added so that on page reload it takes you to wherever you've placed your anchor tag.
-{% endcomment %}
-
-<div class="pagination pagination-wrapper">
-  <ul class="pagination__list">
-    {%- if paginate.parts.size > 0 -%}
-      {%- if paginate.previous -%}
-        <li>
+{%- if paginate.pages > 1 -%}
+  {%- liquid
+    assign nav_label = label
+    if nav_label == blank
+      assign nav_label = 'pagination.label' | t
+    endif
+  -%}
+  <nav class="pagination{% if compact %} pagination--compact{% endif %}" aria-label="{{ nav_label }}">
+    <ul class="pagination__list" role="list">
+      <li>
+        {%- if paginate.previous -%}
           <a
             href="{{ paginate.previous.url }}{{ anchor }}"
-            class="pagination__item pagination__item--previous pagination__item-arrow"
+            class="pagination__link pagination__link--step"
             data-render-section-url="{{ paginate.previous.url }}"
-            aria-label="{{ 'general.pagination.previous' | t }}"
           >
-            <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+            {{- 'pagination.previous' | t -}}
           </a>
-        </li>
-      {%- endif -%}
+        {%- else -%}
+          <span class="pagination__link pagination__link--step" aria-disabled="true">
+            {{- 'pagination.previous' | t -}}
+          </span>
+        {%- endif -%}
+      </li>
+
+      <li class="pagination__status">
+        {{- 'pagination.status' | t: current: paginate.current_page, total: paginate.pages -}}
+      </li>
 
       {%- for part in paginate.parts -%}
-        {%- if part.is_link -%}
-          <li>
+        <li class="pagination__cell">
+          {%- if part.is_link -%}
             <a
               href="{{ part.url }}{{ anchor }}"
-              class="pagination__item"
+              class="pagination__link"
               data-render-section-url="{{ part.url }}"
-              aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+              aria-label="{{ 'pagination.page' | t: number: part.title }}"
             >
               {{- part.title -}}
             </a>
-          </li>
-        {%- else -%}
-          {%- if part.title == paginate.current_page -%}
-            <li>
-              <a
-                class="pagination__item pagination__item--current"
-                role="link"
-                aria-disabled="true"
-                aria-current="page"
-                aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
-              >
-                {{- part.title -}}
-              </a>
-            </li>
+          {%- elsif part.title == paginate.current_page -%}
+            <span class="pagination__link" aria-current="page">
+              <span class="visually-hidden">{{ 'pagination.page' | t: number: part.title }}</span>
+              <span aria-hidden="true">{{ part.title }}</span>
+            </span>
           {%- else -%}
-            <li>
-              <span class="pagination__item">{{ part.title }}</span>
-            </li>
+            <span class="pagination__gap" aria-hidden="true">{{ part.title }}</span>
           {%- endif -%}
-        {%- endif -%}
+        </li>
       {%- endfor -%}
 
-      {%- if paginate.next -%}
-        <li>
+      <li>
+        {%- if paginate.next -%}
           <a
             href="{{ paginate.next.url }}{{ anchor }}"
-            class="pagination__item pagination__item--next pagination__item-arrow"
+            class="pagination__link pagination__link--step"
             data-render-section-url="{{ paginate.next.url }}"
-            aria-label="{{ 'general.pagination.next' | t }}"
           >
-            <span class="svg-wrapper"> {{ 'icon-caret.svg' | inline_asset_content }}</span>
+            {{- 'pagination.next' | t -}}
           </a>
-        </li>
-      {%- endif -%}
-    {%- endif -%}
-  </ul>
-</div>
+        {%- else -%}
+          <span class="pagination__link pagination__link--step" aria-disabled="true">
+            {{- 'pagination.next' | t -}}
+          </span>
+        {%- endif -%}
+      </li>
+    </ul>
+  </nav>
+{%- endif -%}

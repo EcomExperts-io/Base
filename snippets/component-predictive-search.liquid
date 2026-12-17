@@ -1,59 +1,83 @@
 {% doc %}
-  Renders the predictive search form and an empty results container that can be
-  populated via JavaScript.
+  The inside of the header's search panel: the search form, a close cell,
+  and the place where results show while the shopper types. The
+  <predictive-search> element (component-predictive-search.js) asks Shopify
+  for the `predictive-results` section and puts it in the list box; the
+  field is that list box's combobox, so its arrow keys walk the results.
 
-  @param {string} [context] - Optional context for the predictive search
+  With suggestions off (the "Enable search suggestions" theme setting) the
+  form is all there is: it sends the shopper to the search page.
+
+  It goes inside an <overlay-dialog>, which owns opening, Escape, the click
+  away and giving focus back. The caller loads
+  assets/component-search-form.css, assets/component-picture.css and
+  assets/component-predictive-search.css.
+
+  @param {string} id - Scopes the ids here: the section's id
+  @param {boolean} [suggest] - Show results while the shopper types (default: false)
 
   @example
-  {% render 'component-predictive-search' %}
+  {% render 'component-predictive-search', id: section.id, suggest: settings.search_suggestions %}
 {% enddoc %}
-<predictive-search x-ref="predictiveSearch">
-  <form action="{{ routes.search_url }}" method="get" role="search">
-    <input
-      type="search"
-      name="q"
-      value="{{ search.terms | escape }}"
-      aria-owns="predictive-search-results"
-      aria-controls="predictive-search-results"
-      aria-haspopup="listbox"
-      aria-autocomplete="list"
-      placeholder="Search"
-      x-model="searchTerm"
-      x-ref="searchInput"
-      @focus="$event.target.select()"
-    >
-    <input name="options[prefix]" type="hidden" value="last">
 
-    <button
-      type="reset"
-      class="reset__button"
-      aria-label="Clear search term"
-      @click="searchTerm = ''; $refs.predictiveSearch.clearSearch($event)"
-      x-show="searchTerm.length > 0"
-      x-transition
-      x-cloak
-    >
-      {{- 'icon-close.svg' | inline_asset_content -}}
-    </button>
-    <button aria-label="Search">
-      {{- 'icon-search.svg' | inline_asset_content -}}
-    </button>
-  </form>
-  <div id="predictive-search-wrapper" tabindex="-1">
-    <div class="predictive-search__loading hidden">
-      {{ 'icon-loader.svg' | inline_asset_content }}
-    </div>
-    <div id="predictive-search"></div>
-  </div>
-  {% if context == 'header' %}
-    <div
-      id="predictive-search-overlay"
-      x-on:click="searchOpen = false"
-      x-transition
-      x-cloak
-      x-show="searchOpen"
-      :style="{ opacity: searchOpen ? 1 : 0 }"
-      class="predictive-search-overlay"
-    ></div>
+{%- comment -%}
+  Test cases: suggestions on and off, a term with results of every kind, a
+  term with none, a slow answer (the line says "Searching…"), Escape with
+  results showing (the panel closes, the field keeps its term).
+{%- endcomment -%}
+
+{%- liquid
+  assign field_id = 'PredictiveField-' | append: id
+  assign list_id = 'PredictiveList-' | append: id
+-%}
+
+{%- capture field_attributes -%}
+  autofocus
+  {% if suggest %}
+    role="combobox"
+    aria-controls="{{ list_id }}"
+    aria-expanded="false"
+    aria-autocomplete="list"
+    autocomplete="off"
   {% endif %}
+{%- endcapture -%}
+
+<predictive-search
+  class="predictive-search"
+  {% if suggest %}
+    data-url="{{ routes.predictive_search_url }}"
+    data-searching-text="{{ 'search.searching' | t }}"
+  {% endif %}
+>
+  <div class="predictive-search__head">
+    <div class="predictive-search__head-inner container">
+      {% render 'component-search-form', id: field_id, attributes: field_attributes %}
+
+      <button
+        type="button"
+        class="predictive-search__close"
+        aria-label="{{ 'accessibility.close' | t }}"
+        data-dialog-close
+      >
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 4l18 18M22 4L4 22"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {%- if suggest -%}
+    {%- comment -%} How many results came back is read out from here. The list is re-rendered on every answer, so it cannot be the live region. {%- endcomment -%}
+    <p class="visually-hidden" role="status" data-predictive-status></p>
+
+    <div class="predictive-search__body" data-predictive-body hidden>
+      <div
+        class="predictive-search__list container"
+        id="{{ list_id }}"
+        role="listbox"
+        aria-label="{{ 'search.suggestions_label' | t }}"
+        data-predictive-list
+      ></div>
+    </div>
+  {%- endif -%}
 </predictive-search>

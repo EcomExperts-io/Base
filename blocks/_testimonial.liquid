@@ -1,0 +1,66 @@
+{% doc %}
+  One card of the Testimonials section (sections/testimonials.liquid): the
+  customer's words, then a heavy rule with their name and a detail (what
+  they bought, or where they live). No stars: a rating typed in the editor
+  is not review data, and a reviews app brings real ones as an app block.
+  With no words the card is not drawn.
+
+  The card says what it is between `<!--testimonial-->` marks, so the
+  section can set the cards in their row and an app's output under it.
+  Its styles are the section's own, assets/section-testimonials.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.quote != blank -%}
+  <!--testimonial-->
+  <figure class="testimonial" {{ block.shopify_attributes }}>
+    <blockquote class="testimonial__quote">
+      <p>{{ block.settings.quote | escape | newline_to_br }}</p>
+    </blockquote>
+    {%- if block.settings.name != blank or block.settings.detail != blank -%}
+      <figcaption class="testimonial__caption">
+        {%- if block.settings.name != blank -%}
+          <span class="testimonial__name">{{ block.settings.name | escape }}</span>
+        {%- endif -%}
+        {%- if block.settings.detail != blank -%}
+          <span class="testimonial__detail">{{ block.settings.detail | escape }}</span>
+        {%- endif -%}
+      </figcaption>
+    {%- endif -%}
+  </figure>
+  <!--/testimonial-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.testimonial",
+  "tag": null,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "t:blocks.testimonial.quote",
+      "default": "t:blocks.testimonial.default_quote"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "t:blocks.testimonial.name",
+      "default": "t:blocks.testimonial.default_name"
+    },
+    {
+      "type": "text",
+      "id": "detail",
+      "label": "t:blocks.testimonial.detail",
+      "info": "t:blocks.testimonial.detail_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.testimonial"
+    }
+  ]
+}
+{% endschema %}

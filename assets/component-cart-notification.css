@@ -1,0 +1,217 @@
+/* =============================================================================
+   Cart notification
+   A panel shown under the header after an add to cart: a head with a tick,
+   the product, and the ways on. A native popover; behaviour is
+   assets/component-cart-notification.js.
+   ============================================================================= */
+
+/* The custom element only holds the popover and its status line. */
+.cart-notification-host {
+  display: contents;
+}
+
+.cart-notification {
+  --cart-notification-width: 40rem;
+  --cart-notification-edge: 1.2rem;
+  --cart-notification-gap: 1rem;
+  --cart-notification-padding: 1.6rem;
+
+  /* A popover is centred by the browser; place it under the header, at the end of the page's column. */
+  inset: auto;
+  inset-block-start: calc(var(--cart-notification-top, 0px) + var(--cart-notification-gap));
+  inset-inline-end: var(--cart-notification-edge);
+  inline-size: min(var(--cart-notification-width), 100% - 2 * var(--cart-notification-edge));
+  max-block-size: calc(100dvh - var(--cart-notification-top, 0px) - 2 * var(--cart-notification-gap));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0.8rem 2.4rem rgb(0 0 0 / 0.08);
+
+  @media screen and (min-width: 750px) {
+    /* A percentage, not vw: the popover's own frame leaves the scrollbar out, as the page's column does. */
+    --cart-notification-edge: max(var(--container-gutter), (100% - var(--container-max-width)) / 2);
+  }
+}
+
+.cart-notification__head {
+  --cart-notification-head-space: 0.6rem;
+  --cart-notification-head-gap: 1.2rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cart-notification-head-gap);
+  padding: var(--cart-notification-head-space);
+  padding-inline-start: var(--cart-notification-padding);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.cart-notification__heading {
+  --cart-notification-icon: 1.8rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--cart-notification-gap);
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.cart-notification__heading svg {
+  flex: none;
+  inline-size: var(--cart-notification-icon);
+  block-size: var(--cart-notification-icon);
+}
+
+.cart-notification__close {
+  --cart-notification-close-size: 4rem;
+  --cart-notification-close-icon: 2rem;
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cart-notification-close-size);
+  block-size: var(--cart-notification-close-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--rule-focus) solid currentcolor;
+    outline-offset: calc(-1 * var(--rule-focus));
+  }
+}
+
+.cart-notification__close svg {
+  inline-size: var(--cart-notification-close-icon);
+  block-size: var(--cart-notification-close-icon);
+}
+
+/* The product: its picture in the small frame, then name, price and options. */
+.cart-notification__product {
+  --cart-notification-product-gap: 1.4rem;
+
+  display: flex;
+  gap: var(--cart-notification-product-gap);
+  padding: var(--cart-notification-padding);
+}
+
+.cart-notification__product:empty {
+  display: none;
+}
+
+.cart-notification__picture {
+  --cart-notification-picture: 7.2rem;
+
+  flex: none;
+  inline-size: var(--cart-notification-picture);
+  align-self: flex-start;
+}
+
+.cart-notification__details {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.cart-notification__name {
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cart-notification__price {
+  --cart-notification-price-space: 0.4rem;
+
+  margin-block: var(--cart-notification-price-space);
+  font-size: var(--type-size-small);
+}
+
+.cart-notification__options {
+  margin: 0;
+}
+
+.cart-notification__option {
+  --cart-notification-option-size: var(--type-size-small);
+
+  font-size: var(--cart-notification-option-size);
+  line-height: 1.4;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.cart-notification__option dt,
+.cart-notification__option dd {
+  display: inline;
+  margin: 0;
+}
+
+/* View cart and Check out share the row. */
+.cart-notification__actions {
+  --cart-notification-actions-end: 0.8rem;
+  --cart-notification-action-size: var(--type-size-small);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cart-notification-gap);
+  padding-inline: var(--cart-notification-padding);
+  padding-block-end: var(--cart-notification-actions-end);
+}
+
+/* Two equal halves. */
+.cart-notification__action {
+  --button-padding: 1.2rem;
+
+  flex: 1 1 calc(50% - var(--cart-notification-gap) / 2);
+  min-inline-size: 0;
+  font-size: var(--cart-notification-action-size);
+}
+
+.cart-notification__action .button {
+  --button-padding: 1.2rem;
+
+  font-size: var(--cart-notification-action-size);
+}
+
+.cart-notification__continue {
+  --cart-notification-continue-size: 4.4rem;
+  --cart-notification-underline: 0.3rem;
+
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--cart-notification-continue-size);
+  padding: 0;
+  border: 0;
+  font-family: var(--type-body-family);
+  font-size: var(--type-size-small);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: var(--cart-notification-underline);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 0.15em;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--rule-focus) solid var(--color-text);
+    outline-offset: calc(-1 * var(--rule-focus));
+  }
+}

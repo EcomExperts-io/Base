@@ -1,103 +1,142 @@
+{%- comment -%}
+  Render target: <predictive-search> (component-predictive-search.js) requests
+  it with `?section_id=predictive-results` while the shopper types, and shows
+  the result under the search field. No schema, so no `presets`, padding or
+  colour scheme: it is never added in the theme editor and takes its colours
+  from the panel that holds the search field.
+
+  Three lists, each left out when it is empty: Shopify's suggested searches,
+  products, and articles and pages; then, in a foot of its own, a link that
+  runs the full search.
+  Every result is a link and an option of one list box, so the field's arrow
+  keys walk them all. Shopify gives up to ten of each kind and no count of
+  every match, so the closing link says no number.
+
+  Test cases: a term that finds all three kinds, one that finds products
+  only, one that finds nothing (the line and the link), a product with no
+  picture, no type and several prices, a title of twelve words (wraps).
+{%- endcomment -%}
+
 {%- if predictive_search.performed -%}
-  <div id="predictive-search-results">
-    <div id="predictive-results__wrapper">
-      {%- if predictive_search.resources.queries.size > 0 or predictive_search.resources.collections.size > 0 -%}
-        <div>
-          <h3>Suggestions</h3>
-          <ul role="listbox" aria-labelledby="predictive-search-suggestions">
-            {%- for query in predictive_search.resources.queries -%}
-              <li role="option">
-                <a
-                  href="{{ query.url }}"
-                  class="predictive-search__item"
-                  tabindex="-1"
-                >
-                  {{ query.styled_text }}
-                </a>
-              </li>
-            {%- endfor -%}
-            {%- for collection in predictive_search.resources.collections -%}
-              <li role="option">
-                <a
-                  href="{{ collection.url }}"
-                  class="predictive-search__item"
-                  tabindex="-1"
-                >
-                  {{ collection.title }}
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </div>
+  {%- liquid
+    assign queries = predictive_search.resources.queries
+    assign products = predictive_search.resources.products
+    assign articles = predictive_search.resources.articles
+    assign pages = predictive_search.resources.pages
+    assign others_count = articles.size | plus: pages.size
+    assign results_count = queries.size | plus: products.size | plus: others_count
+    assign option_number = 0
+    assign search_terms = predictive_search.terms | url_encode
+    assign search_all_url = routes.search_url | append: '?q=' | append: search_terms
+  -%}
+
+  <div
+    class="predictive-results"
+    data-predictive-count="{{ results_count }}"
+    data-predictive-status="{% if results_count > 0 %}{{ 'search.suggestions_count' | t: count: results_count }}{% else %}{{ 'search.no_suggestions' | t }}{% endif %}"
+  >
+    <div class="predictive-results__lists">
+      {%- if results_count == 0 -%}
+        <div class="predictive-results__empty">{{ 'search.no_suggestions' | t }}</div>
       {%- endif -%}
-      {%- if predictive_search.resources.articles.size > 0 or predictive_search.resources.pages.size > 0 -%}
-        <div>
-          <h3>Articles and Pages</h3>
-          <ul role="listbox" aria-labelledby="predictive-search-articles">
-            {%- for page in predictive_search.resources.pages -%}
-              <li role="option">
-                <a
-                  href="{{ page.url }}"
-                  class="predictive-search__item "
-                  tabindex="-1"
-                >
-                  {{ page.title | escape }}
-                </a>
-              </li>
-            {%- endfor -%}
-            {%- for article in predictive_search.resources.articles -%}
-              <li role="option">
-                <a
-                  href="{{ article.url }}"
-                  class="predictive-search__item"
-                  tabindex="-1"
-                >
-                  {{ article.title | escape }}
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
+
+      {%- if queries.size > 0 -%}
+        <div class="predictive-results__group predictive-results__group--queries" role="group" aria-labelledby="PredictiveQueries">
+          <div class="predictive-results__heading" id="PredictiveQueries">{{ 'search.suggestions' | t }}</div>
+          {%- for query in queries -%}
+            {%- assign option_number = option_number | plus: 1 -%}
+            <a class="predictive-results__option predictive-results__query" role="option" id="PredictiveOption-{{ option_number }}" href="{{ query.url }}">
+              <svg class="predictive-results__icon" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M16.5 16.5L23 23"/>
+              </svg>
+              {%- comment -%} Shopify wraps the part the shopper typed in a mark; the stylesheet sets it plain and the rest bold. {%- endcomment -%}
+              <span class="predictive-results__query-text">{{ query.styled_text }}</span>
+            </a>
+          {%- endfor -%}
         </div>
       {%- endif -%}
 
-      {%- if predictive_search.resources.products.size > 0 -%}
-        <div class="predictive-search__products">
-          <h3>Products</h3>
-          <ul role="listbox" aria-labelledby="predictive-search-products">
-            {%- for product in predictive_search.resources.products -%}
-              <li role="option">
-                <a href="{{ product.url }}">
-                  {%- if product.featured_media != blank -%}
-                    <img
-                      class="predictive-search__image"
-                      src="{{ product.featured_media | image_url: width: 150 }}"
-                      alt="{{ product.featured_media.alt | escape }}"
-                      width="50"
-                      height="{{ 50 | divided_by: product.featured_media.preview_image.aspect_ratio }}"
-                    >
-                  {%- endif -%}
-                  <div class="predictive-search__item-content">
-                    {%- if settings.predictive_search_show_vendor -%}
-                      <small class="predictive-search__item-vendor">
-                        {{ product.vendor }}
-                      </small>
-                    {%- endif -%}
-                    <p class="predictive-search__item-heading">{{ product.title | escape }}</p>
-                    {%- if settings.predictive_search_show_price -%}
-                      {% render 'component-product-price', product: product, use_variant: true, show_badges: false %}
-                    {%- endif -%}
-                  </div>
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
+      {%- if products.size > 0 -%}
+        <div class="predictive-results__group predictive-results__group--products" role="group" aria-labelledby="PredictiveProducts">
+          <div class="predictive-results__heading" id="PredictiveProducts">{{ 'search.products' | t }}</div>
+          {%- for product in products -%}
+            {%- liquid
+              assign option_number = option_number | plus: 1
+
+              if settings.show_currency_code
+                assign product_price = product.price_min | money_with_currency
+              else
+                assign product_price = product.price_min | money
+              endif
+              if product.price_varies
+                assign product_price = 'price.from_html' | t: price: product_price
+              endif
+
+              assign product_line = product.type
+              if settings.search_show_vendor and product.vendor != blank
+                assign product_line = product.vendor
+                if product.type != blank
+                  assign product_line = product.vendor | append: ' · ' | append: product.type
+                endif
+              endif
+            -%}
+            <a class="predictive-results__option predictive-results__product" role="option" id="PredictiveOption-{{ option_number }}" href="{{ product.url }}">
+              <span class="predictive-results__picture">
+                {% render 'component-picture',
+                  image: product.featured_image,
+                  fit: 'whole',
+                  small: true,
+                  rules: true,
+                  alt: '',
+                  sizes: '64px'
+                %}
+              </span>
+              <span class="predictive-results__product-text">
+                <span class="predictive-results__product-name">{{ product.title | escape }}</span>
+                {%- if product_line != blank -%}
+                  <span class="predictive-results__product-line">{{ product_line | escape }}</span>
+                {%- endif -%}
+              </span>
+              {%- if settings.search_show_price -%}
+                <span class="predictive-results__product-price">{{ product_price }}</span>
+              {%- endif -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if others_count > 0 -%}
+        <div class="predictive-results__group predictive-results__group--others" role="group" aria-labelledby="PredictiveOthers">
+          <div class="predictive-results__heading" id="PredictiveOthers">{{ 'search.articles_and_pages' | t }}</div>
+          {%- for article in articles -%}
+            {%- assign option_number = option_number | plus: 1 -%}
+            <a class="predictive-results__option predictive-results__other" role="option" id="PredictiveOption-{{ option_number }}" href="{{ article.url }}">
+              <span class="predictive-results__tag">{{ 'search.article_badge' | t }}</span>
+              <span class="predictive-results__other-title">{{ article.title | escape }}</span>
+            </a>
+          {%- endfor -%}
+          {%- for page in pages -%}
+            {%- assign option_number = option_number | plus: 1 -%}
+            <a class="predictive-results__option predictive-results__other" role="option" id="PredictiveOption-{{ option_number }}" href="{{ page.url }}">
+              <span class="predictive-results__tag">{{ 'search.page_badge' | t }}</span>
+              <span class="predictive-results__other-title">{{ page.title | escape }}</span>
+            </a>
+          {%- endfor -%}
         </div>
       {%- endif -%}
     </div>
 
-    <a href="{{ routes.search_url }}?q={{ predictive_search.terms }}">
-      <span>Search for “{{ predictive_search.terms }}”</span>
-      {{- 'icon-arrow.svg' | inline_asset_content -}}
-    </a>
+    <div class="predictive-results__foot">
+      {%- assign option_number = option_number | plus: 1 -%}
+      <a
+        class="predictive-results__option predictive-results__all button button--secondary button--split"
+        role="option"
+        id="PredictiveOption-{{ option_number }}"
+        href="{{ search_all_url }}&type=product%2Carticle%2Cpage&options%5Bprefix%5D=last"
+      >
+        {{- 'search.search_for' | t: terms: predictive_search.terms -}}
+      </a>
+    </div>
   </div>
 {%- endif -%}

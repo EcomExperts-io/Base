@@ -1,0 +1,54 @@
+{% doc %}
+  The quick add dialog. One per page, shared by every product card: a card's
+  button opens it with `data-dialog-open="#QuickAddDialog"` and
+  `data-product-url`, and the <quick-add-dialog> element (component-quick-add.js)
+  fetches that product's buy box into it.
+
+  Render it from any section that shows product cards with quick add turned
+  on. When more than one section renders it, the first copy is the one used
+  and the others remove themselves.
+
+  The dialog is a framed panel: the overlay dialog's head ("Choose options"
+  and a close cell) over the buy box, which scrolls under it. The status line
+  sits outside the <dialog>, so it is announced while the dialog is still
+  closed and is never replaced with the product.
+
+  @example
+  {% render 'component-quick-add' %}
+{% enddoc %}
+
+{{ 'component-quick-add.css' | asset_url | stylesheet_tag }}
+
+<quick-add-dialog
+  id="QuickAddDialog"
+  class="overlay-dialog quick-add-dialog"
+  data-loading-text="{{ 'product.quick_add_loading' | t }}"
+>
+  <p class="visually-hidden" role="status" data-quick-add-status></p>
+
+  <dialog
+    class="overlay-dialog__dialog overlay-dialog__dialog--modal quick-add-dialog__dialog"
+    aria-label="{{ 'product.choose_options' | t }}"
+    scroll-lock
+  >
+    <div class="overlay-dialog__panel quick-add-dialog__panel">
+      <div class="overlay-dialog__head">
+        <h2 class="overlay-dialog__title">{{ 'product.choose_options' | t }}</h2>
+        <button
+          type="button"
+          class="overlay-dialog__close"
+          aria-label="{{ 'accessibility.close' | t }}"
+          data-dialog-close
+        >
+          <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 4l18 18M22 4L4 22"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="quick-add-dialog__content" data-quick-add-content></div>
+    </div>
+  </dialog>
+</quick-add-dialog>
+
+<script src="{{ 'component-quick-add.js' | asset_url }}" type="module"></script>

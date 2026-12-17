@@ -1,0 +1,303 @@
+/* =============================================================================
+   Rich text
+   ============================================================================= */
+
+/**
+ * Text a merchant wrote in an editor: an article, a page, a rich text
+ * setting. It arrives as bare elements, so this is the one stylesheet that
+ * styles by element. Markup is snippets/component-rich-text.liquid, which
+ * also gives each table its own scrolling box.
+ *
+ * Reading text is set a step over the body size and its headings are sized
+ * for a narrow column, as the article is drawn: the sizes that are not steps
+ * of the type scale are named here.
+ */
+.rich-text {
+  --rich-text-flow: 1.8rem;
+  --rich-text-size: 1.8rem;
+  --rich-text-lead-size: 1.9rem;
+  --rich-text-h2-size: var(--type-size-band);
+  --rich-text-h3-size: 2.6rem;
+  --rich-text-quote-size: var(--type-size-card);
+  --rich-text-heading-space: 1.6rem;
+  --rich-text-subheading-space: 0.8rem;
+  --rich-text-item-gap: 0.8rem;
+  --rich-text-list-inset: 2.6rem;
+  --rich-text-quote-space: 2rem;
+  --rich-text-cell-space: 1.2rem;
+  --rich-text-cell-gap: 1.6rem;
+  --rich-text-code-ground: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+
+  min-inline-size: 0;
+  font-size: var(--rich-text-size);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+
+  @media screen and (min-width: 750px) {
+    --rich-text-flow: 2rem;
+    --rich-text-lead-size: 2.2rem;
+    --rich-text-h2-size: var(--type-size-panel);
+    --rich-text-h3-size: 3rem;
+    --rich-text-quote-size: 3.8rem;
+  }
+}
+
+/* One rhythm: nothing brings a margin of its own, and whatever follows something else is one step under it. */
+.rich-text :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, figure, pre, hr, table) {
+  margin-block: 0;
+}
+
+.rich-text :where(*) + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, figure, pre, hr, div, img, video, iframe) {
+  margin-block-start: var(--rich-text-flow);
+}
+
+/* An article opens with its first paragraph a step larger. */
+.rich-text--lead > p:first-child {
+  font-size: var(--rich-text-lead-size);
+}
+
+/* Headings
+   ========================================================================== */
+
+/* A heading belongs to what follows it: more room above than below. A level 1 heading typed into the text is sized as level 2; the page's title is the band's. */
+.rich-text :is(h1, h2) {
+  font-size: var(--rich-text-h2-size);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+.rich-text h3 {
+  font-size: var(--rich-text-h3-size);
+}
+
+.rich-text h4 {
+  font-size: var(--type-size-subtitle);
+}
+
+.rich-text h5 {
+  font-size: var(--type-size-body);
+}
+
+.rich-text h6 {
+  font-size: var(--type-size-small);
+}
+
+.rich-text * + :is(h1, h2) {
+  margin-block-start: calc(var(--rich-text-flow) + var(--rich-text-heading-space));
+}
+
+.rich-text * + :is(h3, h4, h5, h6) {
+  margin-block-start: calc(var(--rich-text-flow) + var(--rich-text-subheading-space));
+}
+
+/* Inline
+   ========================================================================== */
+
+.rich-text a {
+  color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+.rich-text :is(b, strong) {
+  font-weight: var(--type-body-weight-bold);
+}
+
+/* A note keeps its own, closer lines inside a paragraph set for larger text. */
+.rich-text small {
+  display: inline-block;
+  font-size: var(--type-size-small);
+  line-height: 1.55;
+}
+
+.rich-text :is(code, kbd, samp) {
+  --rich-text-code-space: 0.2em;
+
+  padding-inline: var(--rich-text-code-space);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--rich-text-code-ground);
+}
+
+/* Lists
+   ========================================================================== */
+
+.rich-text :is(ul, ol) {
+  padding-inline-start: var(--rich-text-list-inset);
+  line-height: 1.5;
+}
+
+.rich-text li {
+  --rich-text-item-inset: 0.4rem;
+
+  padding-inline-start: var(--rich-text-item-inset);
+}
+
+.rich-text li + li,
+.rich-text li > :is(ul, ol) {
+  margin-block-start: var(--rich-text-item-gap);
+}
+
+.rich-text dt {
+  font-weight: var(--type-body-weight-bold);
+}
+
+.rich-text dd {
+  margin-inline-start: 0;
+}
+
+.rich-text dd + dt {
+  margin-block-start: var(--rich-text-item-gap);
+}
+
+/* Quote
+   ========================================================================== */
+
+/* A quote is set like a heading between two heavy rules, never in italics. */
+.rich-text blockquote {
+  margin-inline: 0;
+  padding-block: var(--rich-text-quote-space);
+  border-block: var(--rule-heavy) solid var(--color-line);
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--rich-text-quote-size);
+  line-height: 1.05;
+  letter-spacing: var(--type-tracking-snug);
+}
+
+.rich-text * + blockquote,
+.rich-text blockquote + * {
+  margin-block-start: calc(var(--rich-text-flow) + var(--rich-text-subheading-space));
+}
+
+/* A heading after a quote keeps the room of both. */
+.rich-text blockquote + :is(h1, h2) {
+  margin-block-start: calc(var(--rich-text-flow) + var(--rich-text-heading-space) + var(--rich-text-subheading-space));
+}
+
+.rich-text blockquote + :is(h3, h4, h5, h6) {
+  margin-block-start: calc(var(--rich-text-flow) + 2 * var(--rich-text-subheading-space));
+}
+
+/* Table
+   ========================================================================== */
+
+/* The box the snippet puts around a table: a wide table scrolls inside it and the page keeps its width. */
+.rich-text__table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+/* A line over the table, one under it, thin lines between the rows. */
+.rich-text table {
+  inline-size: 100%;
+  border-block-start: var(--rule-heavy) solid var(--color-line);
+  border-block-end: var(--rule-frame) solid var(--color-line);
+  border-collapse: collapse;
+  font-size: var(--type-size-body);
+  /* Rows are set at the face's own line height, like a panel's. */
+  line-height: 1.12;
+}
+
+.rich-text caption {
+  padding-block-end: var(--rich-text-item-gap);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: normal;
+  text-align: start;
+}
+
+.rich-text :is(th, td) {
+  padding-block: var(--rich-text-cell-space);
+  padding-inline: 0 var(--rich-text-cell-gap);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.rich-text :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.rich-text th {
+  font-weight: var(--type-body-weight-bold);
+}
+
+/* A row of column heads closes with a frame rule. */
+.rich-text thead th {
+  border-block-end-width: var(--rule-frame);
+}
+
+/* Two columns read as a label and its value: the value is set to the end, like a spec row. */
+.rich-text tr > :first-child:nth-last-child(2) + * {
+  text-align: end;
+}
+
+/* Pictures, embeds, rules, code blocks
+   ========================================================================== */
+
+.rich-text :is(img, video) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.rich-text iframe {
+  max-inline-size: 100%;
+  border: 0;
+}
+
+/* A video embed takes the column's width at the screen's shape, whatever size its code names. */
+.rich-text iframe:is([src*='youtube'], [src*='youtu.be'], [src*='vimeo']) {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.rich-text figure {
+  margin-inline: 0;
+}
+
+.rich-text figcaption {
+  margin-block-start: var(--rich-text-item-gap);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.3;
+}
+
+.rich-text hr {
+  border: 0;
+  border-block-start: var(--rule-frame) solid var(--color-line);
+}
+
+.rich-text pre {
+  --rich-text-pre-space: 1.6rem;
+
+  padding: var(--rich-text-pre-space);
+  overflow-x: auto;
+  font-size: var(--type-size-small);
+  line-height: 1.5;
+  background: var(--rich-text-code-ground);
+}
+
+.rich-text pre code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+}
+
+/* The column reading text is set in
+   ========================================================================== */
+
+/**
+ * An article's and a page's text sit in one narrow column, as drawn. Beside
+ * `container`, which brings the gutters.
+ */
+.text-column {
+  --text-column-size: 72rem;
+
+  max-inline-size: calc(var(--text-column-size) + 2 * var(--container-gutter));
+}

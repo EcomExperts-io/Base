@@ -1,0 +1,85 @@
+{% doc %}
+  A picture in the theme's frame: a rule around it, the mute ground behind
+  it and, when there is something to say, a tag under it. The caller loads
+  assets/component-picture.css.
+
+  The frame, the ground and the tag take the "Picture color scheme" theme
+  setting, not the section's scheme, so a picture looks the same on every
+  band and a dark product still reads on the ink one.
+
+  A product picture is shown whole (`fit: 'whole'`); a photo fills the frame
+  at the merchant's focal point (`fit: 'fill'`, the default). With no image
+  the frame holds the mute ground, or, where the name is printed beside the
+  picture (a product card), a blank label's rules (`rules: true`).
+
+  @param {image} [image] - The picture. An image, or a product's or article's featured media preview
+  @param {string} [fit] - 'fill' crops to the frame at the focal point (default); 'whole' shows all of it with air around
+  @param {string} [ratio] - The frame's shape as a CSS ratio, for example '4 / 3' (default: '1 / 1'). 'auto' leaves the shape to the caller, which then sizes the picture itself
+  @param {boolean} [bare] - No rule around the picture: the caller is its frame, as a product card is (default: false)
+  @param {boolean} [rules] - With no image, draw a blank label's rules (default: false)
+  @param {boolean} [small] - The 3px frame for a small picture: a cart line, a thumbnail (default: false)
+  @param {boolean} [mono] - Print the picture in black and white (default: false)
+  @param {string} [alt] - Alt text. Defaults to the image's own
+  @param {boolean} [decorative] - The picture repeats words printed beside it (a card under its own title): an empty alt (default: false)
+  @param {string} [caption] - The tag's text
+  @param {string} [sizes] - The `sizes` attribute (default: '(min-width: 750px) 50vw, 100vw')
+  @param {string} [loading] - 'lazy' (default) or 'eager' for a picture above the fold
+
+  @example
+  {% render 'component-picture', image: product.featured_image, fit: 'whole' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no image (empty frame, or the rules with `rules: true`), a
+  tall and a wide image with fit 'whole' (neither cropped), a caption of ten
+  words (wraps inside the tag).
+{%- endcomment -%}
+
+{%- liquid
+  assign fit = fit | default: 'fill'
+  assign ratio = ratio | default: '1 / 1'
+  assign sizes = sizes | default: '(min-width: 750px) 50vw, 100vw'
+  assign loading = loading | default: 'lazy'
+  comment
+    image_tag leaves the alt out when its value is nil (a file with no alt text); an empty string prints alt="".
+  endcomment
+  assign picture_alt = alt | default: image.alt | default: ''
+  if decorative
+    assign picture_alt = ''
+  endif
+-%}
+
+<figure
+  class="picture palette-{{ settings.picture_color_scheme }} picture--{{ fit }}{% if small %} picture--small{% endif %}{% if mono %} picture--mono{% endif %}{% if bare %} picture--bare{% endif %}"
+  style="--picture-ratio: {{ ratio }};"
+>
+  <div class="picture__frame">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 3840
+        | image_tag:
+          class: 'picture__image',
+          alt: picture_alt,
+          loading: loading,
+          widths: '160, 320, 480, 750, 1100, 1600, 2200, 2880, 3840',
+          sizes: sizes,
+          data-verify-mask: ''
+      }}
+    {%- elsif rules -%}
+      <div class="picture__blank picture__blank--rules" aria-hidden="true">
+        <div class="picture__rules">
+          <span class="picture__rule"></span>
+          <span class="picture__rule"></span>
+          <span class="picture__rule"></span>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if caption != blank -%}
+    <figcaption class="picture__tag">
+      <span class="picture__caption">{{ caption | escape }}</span>
+    </figcaption>
+  {%- endif -%}
+</figure>

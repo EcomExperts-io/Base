@@ -1,0 +1,54 @@
+/* =============================================================================
+   List head
+   ============================================================================= */
+
+/**
+ * The line over a list a section shows on any page: the heading at the
+ * start, "View all" at the end, both on the line's foot. Either may be
+ * missing. A long heading breaks onto more lines beside the link, never
+ * pushing it under. The product list draws the same line for each of its
+ * lists. Markup is sections/featured-collections.liquid and
+ * sections/blog-posts.liquid.
+ */
+.list-head {
+  --list-head-space: 1.6rem;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--list-head-space);
+}
+
+.list-head__title {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+}
+
+/* With no heading the link keeps to the end of the line. */
+.list-head__all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  margin-inline-start: auto;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  color: inherit;
+  text-underline-offset: 0.3em;
+
+  @media screen and (min-width: 750px) {
+    min-block-size: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 0.15em;
+    }
+  }
+}

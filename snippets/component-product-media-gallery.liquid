@@ -1,375 +1,194 @@
 {% doc %}
-  Renders product media gallery with Swiper.js integration.
+  A product's gallery, in one of three layouts the section picks:
 
-  @param {object} product_media - Array of media items to display
-  @param {object} selected_variant - Variant used to prioritize featured media
-  @param {string} is_zoom - Zoom mode ('none' or 'hover')
-  @param {string} section_id - Section DOM id used for modal targeting
-  @param {boolean} video_looping - Whether videos should loop
-  @param {string} media_layout - Desktop layout mode ('carousel' or 'thumbnail')
-  @param {string} mobile_media_layout - Mobile layout mode ('default' or 'thumbnail')
+  - thumbnails: one picture with a row of small pictures under it
+  - carousel: one picture with arrows on its sides and a count
+  - columns: every picture in two columns from 990px wide
+
+  On a phone every layout is one row that snaps, so a finger swipes it with no
+  script; carousel and columns add dots under it, thumbnails keeps its small
+  pictures. Behaviour is the <media-gallery> element
+  (assets/component-product-media-gallery.js): the arrows, the small pictures
+  and a variant change move the same row. A video shows a Play button, and a
+  3D model, on a phone that can place it in the room, "View in your space".
+
+  The chosen variant's picture comes first. A picture opens the zoom
+  (snippets/component-product-media-modal.liquid); a video or a 3D model
+  does not, because their own controls need the clicks.
+
+  With no media the frame holds the product's name.
+
+  @param {product} product - The product
+  @param {variant} [selected_variant] - The chosen variant: its picture comes first
+  @param {string} section_id - The section's id, for ids and the zoom dialog
+  @param {string} [layout] - 'thumbnails' (default), 'carousel' or 'columns'
+  @param {string} [fit] - 'whole' (default) or 'fill'
+  @param {boolean} [video_looping] - Loop videos
 
   @example
   {% render 'component-product-media-gallery',
-    product_media: product.media,
+    product: product,
     selected_variant: product.selected_or_first_available_variant,
-    is_zoom: 'hover',
     section_id: section.id,
-    video_looping: true,
-    media_layout: 'carousel',
-    mobile_media_layout: 'default'
+    layout: section.settings.gallery_layout,
+    fit: section.settings.media_fit
   %}
 {% enddoc %}
 
-{% liquid
-  assign media_layout = media_layout | default: 'carousel'
-  assign mobile_media_layout = mobile_media_layout | default: 'default'
+{%- comment -%}
+  Test cases, in each layout: no media (the name, no controls), one picture
+  (no count, arrows, dots or small pictures), a hosted video, a YouTube video,
+  a 3D model (on a phone: "View in your space" while it shows; on a desktop:
+  no such button), two 3D models (each opens its own), and a variant whose
+  picture is not the first.
+{%- endcomment -%}
 
-  assign gallery_classes = 'media-gallery'
+{%- liquid
+  assign fit = fit | default: 'whole'
+  assign layout = layout | default: 'thumbnails'
+  assign first_media = selected_variant.featured_media | default: product.featured_media
+  assign media_count = product.media.size
+  assign zoom_target = '#ProductModal-' | append: section_id
+-%}
 
-  if media_layout == 'thumbnail'
-    assign gallery_classes = gallery_classes | append: ' media-gallery--desktop-thumbnail'
-  elsif media_layout == '2_columns'
-    assign gallery_classes = gallery_classes | append: ' media-gallery--desktop-2columns'
-  endif
-
-  if mobile_media_layout == 'thumbnail'
-    assign gallery_classes = gallery_classes | append: ' media-gallery--mobile-thumbnail'
-  endif
-
-  assign render_thumbnail = false
-  assign render_carousel = false
-  assign render_2columns = false
-
-  if media_layout == 'thumbnail'
-    assign render_thumbnail = true
-  endif
-
-  if mobile_media_layout == 'thumbnail'
-    assign render_thumbnail = true
-  endif
-
-  if media_layout == 'carousel' or media_layout == ''
-    assign render_carousel = true
-  endif
-
-  if mobile_media_layout == 'default' or mobile_media_layout == ''
-    assign render_carousel = true
-  endif
-
-  if media_layout == '2_columns'
-    assign render_2columns = true
-  endif
-%}
-
-<media-gallery
-  class="{{ gallery_classes }}"
-  data-desktop-layout="{{ media_layout }}"
-  data-mobile-layout="{{ mobile_media_layout }}"
->
-  {%- if render_thumbnail -%}
-    <div class="swiper product-media-gallery__main">
-      <div class="swiper-wrapper">
-        {% assign media_index = 0 %}
-        {% if selected_variant.featured_image != null %}
-          {% if is_zoom == 'hover' %}
-            <product-media-magnify
-              class="swiper-slide image-magnify-hover"
-              data-media-id="{{ selected_variant.featured_media.id }}"
-              data-media-index="{{ media_index }}"
-            >
-          {% else %}
-            <div
-              class="swiper-slide"
-              data-media-id="{{ selected_variant.featured_media.id }}"
-              data-media-index="{{ media_index }}"
-            >
-          {% endif %}
-
-          {%- if is_zoom == 'hover' -%}
-            <div class="loading__spinner hidden">
-              {{ 'icon-spinner.svg' | inline_asset_content }}
-            </div>
-          {%- endif -%}
-          <div class="product-media">
-            {%- if is_zoom != 'none' -%}
-              <div
-                class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                data-media-id="{{ selected_variant.featured_media.id }}"
-                data-modal="#ProductModal-{{ section_id }}"
+<media-gallery class="media-gallery media-gallery--{{ fit }} media-gallery--{{ layout }}">
+  <div class="media-gallery__frame">
+    {%- if media_count == 0 -%}
+      <div class="media-gallery__blank palette-{{ settings.picture_color_scheme }}">
+        <span class="media-gallery__blank-title" data-verify-mask>{{ product.title | escape }}</span>
+      </div>
+    {%- else -%}
+      <div class="media-gallery__track" data-gallery-track tabindex="-1">
+        {%- liquid
+          assign first_list = product.media | where: 'id', first_media.id
+          assign rest_list = product.media | reject: 'id', first_media.id
+          assign ordered_media = first_list | concat: rest_list
+        -%}
+        {%- for media in ordered_media -%}
+          {%- liquid
+            assign slide_loading = 'lazy'
+            if forloop.first
+              assign slide_loading = 'eager'
+            endif
+          -%}
+          <div
+            class="media-gallery__slide media-gallery__slide--{{ media.media_type }} palette-{{ settings.picture_color_scheme }}"
+            data-gallery-slide
+            data-media-id="{{ media.id }}"
+            data-media-type="{{ media.media_type }}"
+          >
+            {%- if media.media_type == 'image' -%}
+              <button
+                type="button"
+                class="media-gallery__zoom"
+                aria-haspopup="dialog"
+                aria-label="{{ 'product.open_media_viewer' | t }}"
+                data-dialog-open="{{ zoom_target }}"
+                data-media-id="{{ media.id }}"
               >
-                &nbsp;
-              </div>
+                {% render 'component-product-media', media: media, fit: fit, loading: slide_loading %}
+              </button>
+            {%- else -%}
+              {% render 'component-product-media', media: media, fit: fit, loop: video_looping, loading: slide_loading %}
             {%- endif -%}
-
-            {% render 'component-product-media', media: selected_variant.featured_media, loop: video_looping %}
           </div>
-          {%- if is_zoom != 'none' -%}
-            <div class="product__media-icon {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}">
-              <span class="lightbox-icon">
-                <div class="svg-wrapper">
-                  {{ 'icon-zoom.svg' | inline_asset_content }}
-                </div>
-              </span>
-            </div>
-          {%- endif -%}
-          {% if is_zoom == 'hover' %}
-            </product-media-magnify>
-          {% else %}
-            </div>
-          {% endif %}
-          {% assign media_index = media_index | plus: 1 %}
-        {% endif %}
-        {% for media in product_media %}
-          {% unless selected_variant.featured_media.id == media.id %}
-            {% if is_zoom == 'hover' %}
-              <product-media-magnify
-                class="swiper-slide image-magnify-hover"
-                data-media-id="{{ media.id }}"
-                data-media-index="{{ media_index }}"
-              >
-            {% else %}
-              <div
-                class="swiper-slide"
-                data-media-id="{{ media.id }}"
-                data-media-index="{{ media_index }}"
-              >
-            {% endif %}
-
-            {%- if is_zoom == 'hover' -%}
-              <div class="loading__spinner hidden">
-                {{ 'icon-spinner.svg' | inline_asset_content }}
-              </div>
-            {%- endif -%}
-            <div class="product-media">
-              {%- if is_zoom != 'none' -%}
-                <div
-                  class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                  data-media-id="{{ media.id }}"
-                  data-modal="#ProductModal-{{ section_id }}"
-                >
-                  &nbsp;
-                </div>
-              {%- endif -%}
-              {% render 'component-product-media', media: media, loop: video_looping %}
-            </div>
-            {%- if is_zoom != 'none' -%}
-              <div class="product__media-icon {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}">
-                <span class="lightbox-icon">
-                  <div class="svg-wrapper">
-                    {{ 'icon-zoom.svg' | inline_asset_content }}
-                  </div>
-                </span>
-              </div>
-            {%- endif -%}
-
-            {% if is_zoom == 'hover' %}
-              </product-media-magnify>
-            {% else %}
-              </div>
-            {% endif %}
-            {% assign media_index = media_index | plus: 1 %}
-          {% endunless %}
-        {% endfor %}
+        {%- endfor -%}
       </div>
-    </div>
 
-    <div class="product-media-gallery__thumbnails-wrapper">
-      <div class="swiper-button-prev product-media-gallery__nav product-media-gallery__nav--prev"></div>
-      <div class="swiper product-media-gallery__thumbnails">
-        <div class="swiper-wrapper">
-          {% assign media_index = 0 %}
-          {% if selected_variant.featured_image != null %}
-            <div class="swiper-slide" data-media-id="{{ selected_variant.featured_media.id }}">
-              {% render 'component-product-media', media: selected_variant.featured_media, loop: video_looping %}
-            </div>
-            {% assign media_index = media_index | plus: 1 %}
-          {% endif %}
-          {% for media in product_media %}
-            {% unless selected_variant.featured_media.id == media.id %}
-              <div class="swiper-slide" data-media-id="{{ media.id }}">
-                {% render 'component-product-media', media: media, loop: video_looping %}
-              </div>
-              {% assign media_index = media_index | plus: 1 %}
-            {% endunless %}
-          {% endfor %}
-        </div>
-      </div>
-      <div class="swiper-button-next product-media-gallery__nav product-media-gallery__nav--next"></div>
-    </div>
-  {%- endif -%}
-
-  {%- if render_carousel -%}
-    <div class="swiper product-media-gallery__carousel">
-      <div class="swiper-wrapper">
-        {% assign media_index = 0 %}
-        {% if selected_variant.featured_image != null %}
-          {% if is_zoom == 'hover' %}
-            <product-media-magnify
-              class="swiper-slide image-magnify-hover"
-              data-media-id="{{  selected_variant.featured_media.id }}"
-              data-media-index="{{ media_index }}"
-            >
-          {% else %}
-            <div
-              class="swiper-slide"
-              data-media-id="{{ selected_variant.featured_media.id }}"
-              data-media-index="{{ media_index }}"
-            >
-          {% endif %}
-          {%- if is_zoom == 'hover' -%}
-            <div class="loading__spinner hidden">
-              {{ 'icon-spinner.svg' | inline_asset_content }}
-            </div>
-          {%- endif -%}
-          <div class="product-media">
-            {%- if is_zoom != 'none' -%}
-              <div
-                class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                data-media-id="{{ selected_variant.featured_media.id }}"
-                data-modal="#ProductModal-{{ section_id }}"
-              >
-                &nbsp;
-              </div>
-            {%- endif -%}
-            {% render 'component-product-media', media: selected_variant.featured_media, loop: video_looping %}
-          </div>
-          {% if is_zoom == 'hover' %}
-            </product-media-magnify>
-          {% else %}
-            </div>
-          {% endif %}
-          {% assign media_index = media_index | plus: 1 %}
-        {% endif %}
-        {% for media in product_media %}
-          {% unless selected_variant.featured_media.id == media.id %}
-            {% if is_zoom == 'hover' %}
-              <product-media-magnify
-                class="swiper-slide image-magnify-hover"
-                data-media-id="{{ media.id }}"
-                data-media-index="{{ media_index }}"
-              >
-            {% else %}
-              <div
-                class="swiper-slide"
-                data-media-id="{{ media.id }}"
-                data-media-index="{{ media_index }}"
-              >
-            {% endif %}
-            {%- if is_zoom == 'hover' -%}
-              <div class="loading__spinner hidden">
-                {{ 'icon-spinner.svg' | inline_asset_content }}
-              </div>
-            {%- endif -%}
-            <div class="product-media">
-              {%- if is_zoom != 'none' -%}
-                <div
-                  class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                  data-media-id="{{ media.id }}"
-                  data-modal="#ProductModal-{{ section_id }}"
-                >
-                  &nbsp;
-                </div>
-              {%- endif -%}
-              {% render 'component-product-media', media: media, loop: video_looping %}
-            </div>
-            {% if is_zoom == 'hover' %}
-              </product-media-magnify>
-            {% else %}
-              </div>
-            {% endif %}
-            {% assign media_index = media_index | plus: 1 %}
-          {% endunless %}
-        {% endfor %}
-      </div>
-      <div class="swiper-pagination product-media-gallery__pagination"></div>
-      <div class="swiper-button-prev product-media-gallery__nav product-media-gallery__nav--prev"></div>
-      <div class="swiper-button-next product-media-gallery__nav product-media-gallery__nav--next"></div>
-      {%- if is_zoom != 'none' -%}
-        <div class="product__media-icon {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}">
-          <span class="lightbox-icon">
-            <div class="svg-wrapper">
-              {{ 'icon-zoom.svg' | inline_asset_content }}
-            </div>
+      <div class="media-gallery__actions">
+        <button type="button" class="media-gallery__action media-gallery__play" data-gallery-play hidden>
+          <span class="media-gallery__play-icon" aria-hidden="true"></span>
+          <span data-gallery-play-label data-play="{{ 'product.play_video' | t }}" data-pause="{{ 'product.pause_video' | t }}">
+            {{- 'product.play_video' | t -}}
           </span>
-        </div>
+        </button>
+        {%- comment -%}
+          One button per 3D model, as Shopify's XR library asks: it opens the model a button names, and takes
+          `data-shopify-xr-hidden` off on a device that can show it. The gallery shows the button of the model in view.
+        {%- endcomment -%}
+        {%- assign models = product.media | where: 'media_type', 'model' -%}
+        {%- for model in models -%}
+          <button
+            type="button"
+            class="media-gallery__action media-gallery__ar"
+            data-gallery-ar
+            data-shopify-xr
+            data-shopify-model3d-id="{{ model.id }}"
+            data-shopify-title="{{ product.title | escape }}"
+            data-shopify-xr-hidden
+            hidden
+          >
+            {{- 'product.view_in_your_space' | t -}}
+          </button>
+        {%- endfor -%}
+        {%- if models.size > 0 -%}
+          <script type="application/json" data-gallery-models>
+            {{ models | json }}
+          </script>
+        {%- endif -%}
+      </div>
+
+      {%- if media_count > 1 -%}
+        <span class="media-gallery__count" aria-hidden="true">
+          <span data-gallery-current>1</span> / {{ media_count }}
+        </span>
+        <button
+          type="button"
+          class="media-gallery__arrow media-gallery__arrow--previous"
+          data-gallery-previous
+          aria-label="{{ 'product.previous_media' | t }}"
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button
+          type="button"
+          class="media-gallery__arrow media-gallery__arrow--next"
+          data-gallery-next
+          aria-label="{{ 'product.next_media' | t }}"
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       {%- endif -%}
-    </div>
-  {%- endif -%}
+    {%- endif -%}
 
-  {%- if render_2columns -%}
-    <div class="media-gallery__2columns">
-      {% if selected_variant.featured_image != null %}
-        <div class="media-gallery__2columns-item" data-media-id="{{ selected_variant.featured_media.id }}">
-          <div class="product-media">
-            {%- if is_zoom != 'none' -%}
-              <div
-                class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                data-media-id="{{ selected_variant.featured_media.id }}"
-                data-modal="#ProductModal-{{ section_id }}"
-              >
-                &nbsp;
-              </div>
-            {%- endif -%}
-            {% if is_zoom == 'hover' %}
-              <product-media-magnify class="image-magnify-hover">
-                <div class="loading__spinner hidden">
-                  {{ 'icon-spinner.svg' | inline_asset_content }}
-                </div>
-            {% endif %}
-            {% render 'component-product-media', media: selected_variant.featured_media, loop: video_looping %}
-            {% if is_zoom == 'hover' %}
-              </product-media-magnify>
-            {% endif %}
-          </div>
-          {%- if is_zoom != 'none' -%}
-            <div class="product__media-icon {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}">
-              <span class="lightbox-icon">
-                <div class="svg-wrapper">
-                  {{ 'icon-zoom.svg' | inline_asset_content }}
-                </div>
+  </div>
+
+  {%- if media_count > 1 -%}
+    {%- if layout == 'thumbnails' -%}
+      <div class="media-gallery__thumbs" role="group" aria-label="{{ 'product.media_list' | t }}">
+        {%- for media in ordered_media -%}
+          {%- liquid
+            assign thumb_label = 'product.show_media' | t: position: forloop.index, count: media_count
+            if media.alt != blank
+              assign thumb_label = thumb_label | append: ': ' | append: media.alt
+            endif
+          -%}
+          <button
+            type="button"
+            class="media-gallery__thumb palette-{{ settings.picture_color_scheme }}"
+            data-gallery-thumb
+            data-media-id="{{ media.id }}"
+            aria-label="{{ thumb_label | escape }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            {% render 'component-product-media', media: media, thumbnail: true %}
+            {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+              <span class="media-gallery__mark" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M2 0l12 7-12 7z"/></svg>
               </span>
-            </div>
-          {%- endif -%}
-        </div>
-      {% endif %}
-
-      {% for media in product_media %}
-        {% unless selected_variant.featured_media.id == media.id %}
-          <div class="media-gallery__2columns-item" data-media-id="{{ media.id }}">
-            <div class="product-media">
-              {%- if is_zoom != 'none' -%}
-                <div
-                  class="light-box-zoom-trigger {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}"
-                  data-media-id="{{ media.id }}"
-                  data-modal="#ProductModal-{{ section_id }}"
-                >
-                  &nbsp;
-                </div>
-              {%- endif -%}
-              {% if is_zoom == 'hover' %}
-                <product-media-magnify class="image-magnify-hover">
-                  <div class="loading__spinner hidden">
-                    {{ 'icon-spinner.svg' | inline_asset_content }}
-                  </div>
-              {% endif %}
-              {% render 'component-product-media', media: media, loop: video_looping %}
-              {% if is_zoom == 'hover' %}
-                </product-media-magnify>
-              {% endif %}
-            </div>
-            {%- if is_zoom != 'none' -%}
-              <div class="product__media-icon {% if is_zoom == 'hover' %}hover-zoom-enabled{% endif %}">
-                <span class="lightbox-icon">
-                  <div class="svg-wrapper">
-                    {{ 'icon-zoom.svg' | inline_asset_content }}
-                  </div>
-                </span>
-              </div>
+            {%- elsif media.media_type == 'model' -%}
+              <span class="media-gallery__mark" aria-hidden="true">{{ 'product.model_mark' | t }}</span>
             {%- endif -%}
-          </div>
-        {% endunless %}
-      {% endfor %}
-    </div>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      {%- comment -%} The dots are for the eye only: the arrows and each picture's button carry the words. {%- endcomment -%}
+      <div class="media-gallery__dots" aria-hidden="true">
+        {%- for media in ordered_media -%}
+          <span class="media-gallery__dot" data-gallery-dot{% if forloop.first %} data-current{% endif %}></span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   {%- endif -%}
 </media-gallery>

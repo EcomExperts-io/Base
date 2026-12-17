@@ -1,0 +1,250 @@
+{%- comment -%}
+  Products from the collections a merchant picks. With two or more
+  collections a bar of pills sits above the list, one per collection, and
+  choosing one swaps the list in place. Each pill is a link to its
+  collection, so with scripts off it goes there. With no collection picked
+  the section lists the store's products.
+
+  Every collection's list is in the page; all but the first are hidden. The
+  cards are the `_product-card` block, placed once: its rows are set on it,
+  as on a collection page. Below 750px the cards are one row that swipes
+  sideways; from 750px they are the shared-track grid
+  (`product-card-row`, assets/component-product-card.css).
+{%- endcomment -%}
+
+{{ 'component-pill.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-product-list.css' | asset_url | stylesheet_tag }}
+
+{% render 'component-quick-add' %}
+
+{%- liquid
+  comment
+    The collections that have something to show, by handle. None picked:
+    the list every store has.
+  endcomment
+  assign handles = ''
+  for picked in section.settings.collections
+    if picked.products_count > 0
+      assign handles = handles | append: picked.handle | append: ','
+    endif
+  endfor
+  if section.settings.collections.count == 0
+    assign handles = 'all'
+  endif
+  assign handles = handles | split: ','
+-%}
+
+{%- capture panels -%}
+  {%- for handle in handles -%}
+    {%- liquid
+      assign list = collections[handle]
+      if list.products_count == 0
+        continue
+      endif
+    -%}
+    <div
+      class="product-list__panel"
+      id="ProductList-{{ section.id }}-{{ forloop.index }}"
+      data-panel
+      {% unless forloop.first %}
+        hidden
+      {% endunless %}
+    >
+      <div class="product-list__head">
+        <h2 class="product-list__title" data-verify-mask>{{ list.title | escape }}</h2>
+        <a href="{{ list.url }}" class="product-list__all">
+          {{- 'collection.view_all' | t -}}
+          <span class="visually-hidden">: {{ list.title | escape }}</span>
+        </a>
+      </div>
+
+      {%- comment -%}
+        A product can be in two of the collections, and a card's form takes
+        its id from the section and the product. Each list adds its own
+        number, so no two forms on the page share an id.
+      {%- endcomment -%}
+      {%- capture cards -%}
+        {%- for product in list.products limit: section.settings.products_to_show -%}
+          {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- liquid
+        assign form_id = 'ProductCardForm-' | append: section.id | append: '-'
+        assign list_form_id = form_id | append: forloop.index | append: '-'
+      -%}
+      <div class="product-card-row" style="--product-card-columns: {{ section.settings.columns_desktop }};">
+        {{ cards | replace: form_id, list_form_id }}
+      </div>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if panels != blank -%}
+  <product-list class="product-list">
+    {%- if handles.size > 1 -%}
+      <div class="product-list__bar palette-{{ section.settings.bar_color_scheme }}">
+        <div class="product-list__bar-inner container">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="product-list__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+
+          <nav aria-label="{{ section.settings.heading | default: list.title | escape }}">
+            <ul class="pill-set" role="list">
+              {%- for handle in handles -%}
+                {%- assign list = collections[handle] -%}
+                <li>
+                  <a
+                    href="{{ list.url }}"
+                    class="pill"
+                    data-list="ProductList-{{ section.id }}-{{ forloop.index }}"
+                    data-announce="{{ 'collection.showing' | t: title: list.title }}"
+                    {% if forloop.first %}
+                      aria-current="true"
+                    {% endif %}
+                    data-verify-mask
+                  >
+                    {{- list.title | escape -}}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div
+      class="product-list__body palette-{{ section.settings.color_scheme }} section-spacing"
+      style="
+        --section-padding-top: {{ section.settings.padding_top }}px;
+        --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+        --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+        --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      "
+    >
+      <div class="container">
+        {{ panels }}
+      </div>
+
+      {%- comment -%} Told to a screen reader when a pill swaps the list. Outside the panels, which change. {%- endcomment -%}
+      <p class="visually-hidden" role="status" data-status></p>
+    </div>
+  </product-list>
+
+  <script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'section-product-list.js' | asset_url }}" type="module"></script>
+{%- elsif request.design_mode -%}
+  <div
+    class="product-list__body palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <p class="product-list__empty container">{{ 'editor.product_list_empty' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product_list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:sections.product_list.collections",
+      "info": "t:sections.product_list.collections_info",
+      "limit": 12
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "info": "t:sections.product_list.heading_info",
+      "default": "t:sections.product_list.default_heading"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:settings.maximum_products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:settings.columns_on_desktop",
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "color_scheme",
+      "id": "bar_color_scheme",
+      "label": "t:sections.product_list.bar_color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [{ "name": "t:names.product_list" }]
+}
+{% endschema %}

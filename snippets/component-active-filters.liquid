@@ -1,0 +1,66 @@
+{% doc %}
+  The filters a shopper has chosen on a collection or on search results, as a
+  row of tags. Each tag is a link that removes its filter, and the row ends
+  with a link that removes them all. They are real links: they work from the
+  keyboard and without script, and `<collection-info>` loads them in place
+  through `data-render-section-url`.
+
+  Renders nothing when no filter is chosen. The caller supplies the element
+  that is re-rendered around it, and loads assets/component-filters.css.
+
+  @param {object} results - `collection` or `search`: anything with `filters`
+  @param {string} clear_url - Where "Clear all" leads
+
+  @example
+  {% render 'component-active-filters', results: collection, clear_url: clear_filters_url %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: none chosen (nothing), one value, eight values (the row wraps),
+  a price range with one end and with both, a value of forty characters.
+{%- endcomment -%}
+
+{%- liquid
+  assign remove_label = 'filters.remove' | t
+-%}
+
+{%- capture tags -%}
+  {%- for filter in results.filters -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+        {%- liquid
+          assign price_from = filter.min_value.value | default: 0
+          assign price_to = filter.max_value.value | default: filter.range_max
+        -%}
+        <li>
+          <a class="filter-tag" href="{{ filter.url_to_remove }}" data-render-section-url="{{ filter.url_to_remove }}">
+            <span class="visually-hidden">{{ remove_label }}</span>
+            <span data-verify-mask>{{ filter.label | escape }}: {{ price_from | money }} – {{ price_to | money }}</span>
+            <span class="filter-tag__mark" aria-hidden="true"></span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- else -%}
+      {%- for value in filter.active_values -%}
+        <li>
+          <a class="filter-tag" href="{{ value.url_to_remove }}" data-render-section-url="{{ value.url_to_remove }}">
+            <span class="visually-hidden">{{ remove_label }}</span>
+            <span data-verify-mask>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+            <span class="filter-tag__mark" aria-hidden="true"></span>
+          </a>
+        </li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if tags != blank -%}
+  <ul class="filter-tags" role="list">
+    {{ tags }}
+    <li>
+      <a class="filter-tags__clear" href="{{ clear_url }}" data-render-section-url="{{ clear_url }}">
+        {{- 'filters.clear_all' | t -}}
+      </a>
+    </li>
+  </ul>
+{%- endif -%}

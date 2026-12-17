@@ -1,0 +1,33 @@
+{% doc %}
+  One fact as a row: a bold label at the start and its value at the end,
+  with a thin rule under. Renders nothing when the value is blank, so a
+  product with no facts filled in shows no empty rows.
+
+  Rows sit next to each other in their parent; the last one of a run drops
+  its rule. The styles are global (assets/critical.css, "Spec row").
+
+  @param {string} label - What the fact is called, for example "Material"
+  @param {string} [value] - The fact itself. Blank renders nothing
+  @param {string} [hint] - Shown in place of a blank value, for the theme editor only
+  @param {string} [attributes] - Attributes for the row's element, such as a block's `shopify_attributes`
+
+  @example
+  {% render 'component-spec-row', label: 'Material', value: 'Cotton' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: value blank (nothing), value blank with a hint (the hint),
+  a value of sixty characters (wraps at the end, label stays on one line).
+{%- endcomment -%}
+
+{%- if value != blank -%}
+  <p class="spec-row" {{ attributes }}>
+    <span class="spec-row__label">{{ label | escape }}</span>
+    <span class="spec-row__value" data-verify-mask>{{ value | escape }}</span>
+  </p>
+{%- elsif hint != blank -%}
+  <p class="spec-row" {{ attributes }}>
+    <span class="spec-row__label">{{ label | escape }}</span>
+    <span class="spec-row__value spec-row__hint">{{ hint | escape }}</span>
+  </p>
+{%- endif -%}

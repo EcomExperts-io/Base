@@ -1,0 +1,68 @@
+/* =============================================================================
+   Quantity
+   The control that counts: minus, the number, plus, in one control frame.
+   Used by the product page's buy buttons (<quantity-selector>) and by a cart
+   line (snippets/component-cart-item.liquid), where minus and plus are links.
+   ============================================================================= */
+
+.quantity {
+  --quantity-button: 4.4rem;
+  --quantity-input: 3.6rem;
+  --quantity-size: 2.2rem;
+
+  display: flex; /* <quantity-selector> is a custom element; a cart line's is a <div>. */
+  flex: none;
+  min-block-size: var(--control-height);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  @media screen and (min-width: 750px) {
+    --quantity-button: 4.8rem;
+    --quantity-input: 4.4rem;
+  }
+}
+
+.quantity__button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--quantity-button);
+  padding: 0;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quantity__button:focus-visible,
+.quantity__input:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: calc(var(--rule-control) * -1);
+}
+
+@media (hover: hover) {
+  .quantity__button:hover {
+    background: var(--color-tint);
+  }
+}
+
+.quantity__input {
+  inline-size: var(--quantity-input);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--type-body-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  text-align: center;
+  background: var(--color-surface);
+  color: var(--color-text);
+  appearance: textfield;
+}
+
+.quantity__input::-webkit-inner-spin-button,
+.quantity__input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}

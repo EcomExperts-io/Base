@@ -1,77 +1,96 @@
-.blog-title {
-  font-size: 4rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  margin-bottom: 4rem;
+/* =============================================================================
+   Blog
+   ============================================================================= */
+
+/**
+ * The blog page under its band: the bar with the count and the tags, then
+ * the articles, one to a line on a phone and as many across from 750px as
+ * the "Columns on desktop" setting says. The bar is
+ * assets/component-collection-info.css, the pills assets/component-pill.css,
+ * a card assets/component-article-card.css. Markup is sections/blog.liquid.
+ */
+.blog {
+  --blog-topics-gap: 0.8rem;
+  --blog-topics-padding: 1.4rem;
+
+  background: var(--color-surface-fill);
+  color: var(--color-text);
 }
 
-.blog-articles {
+/* Bar
+   The count, then the blog's tags as pills. From 750px the pills sit at the
+   end of the bar; on a phone they wrap under the count.
+   ========================================================================== */
+
+/* Here the count leads the bar; the tags take the end. */
+.blog .results-bar__count {
+  margin-inline-start: 0;
+}
+
+.blog__topics {
+  min-inline-size: 0;
+
+  @media screen and (min-width: 750px) {
+    margin-inline-start: auto;
+  }
+}
+
+.blog__topics .pill-set {
+  --pill-set-gap: var(--blog-topics-gap);
+}
+
+/* A tag is the merchant's own word and may be a long one: it breaks before it leaves the bar. */
+.blog__topics .pill {
+  --pill-padding: var(--blog-topics-padding);
+
+  overflow-wrap: anywhere;
+}
+
+/* List
+   ========================================================================== */
+.blog__inner {
+  --blog-gap: 1.6rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--blog-gap);
+
+  @media screen and (min-width: 750px) {
+    --blog-gap: 2.4rem;
+  }
+}
+
+/* --blog-columns is the section's setting. A card is never narrower than 26rem, so a narrow screen shows fewer across. */
+.blog__grid {
+  --blog-card-min: 26rem;
+
   display: grid;
-  grid-gap: 1rem;
-}
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--blog-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-.blog-articles .card-wrapper {
-  width: 100%;
-  height: 100%;
-}
+  @media screen and (min-width: 750px) {
+    --blog-track: calc((100% - (var(--blog-columns, 3) - 1) * var(--blog-gap)) / var(--blog-columns, 3));
 
-.card__content {
-  background-color: var(--background-color);
-  flex: 1;
-}
-
-.card__information {
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-@media screen and (min-width: 769px) {
-  .blog-articles {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1),
-  .blog-articles--collage>*:nth-child(3n + 2):last-child {
-    grid-column: span 2;
-    text-align: center;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1) .card,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .card {
-    text-align: center;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--small ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--small {
-    height: 22rem;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--medium ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--medium {
-    height: 40rem;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--large ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--large {
-    height: 55rem;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--blog-card-min), var(--blog-track)), 1fr));
   }
 }
 
-@media screen and (min-width: 990px) {
+/* The page links bring their own room; the list's gap is not added to it. */
+.blog__inner .pagination {
+  margin-block-start: calc(var(--pagination-space-above) - var(--blog-gap));
+}
 
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--small ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--small {
-    height: 27.5rem;
-  }
+/* A blog with no article yet. */
+.blog__empty {
+  --blog-empty-padding: 2.4rem;
 
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--medium ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--medium {
-    height: 48.7rem;
-  }
-
-  .blog-articles--collage>*:nth-child(3n + 1) .article-card__image--large ,
-  .blog-articles--collage>*:nth-child(3n + 2):last-child .article-card__image--large {
-    height: 62.5rem;
-  }
+  margin: 0;
+  padding: var(--blog-empty-padding);
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+  font-size: var(--type-size-lead);
+  line-height: 1.45;
 }

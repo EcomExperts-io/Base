@@ -1,193 +1,249 @@
-.product-media-modal {
-  background-color: rgb(var(--color-background));
-  height: 100%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  visibility: hidden;
-  opacity: 0;
-  z-index: -1;
+/* =============================================================================
+   Product media zoom
+   ============================================================================= */
+
+/**
+ * A product's media full screen: a bar with the name and Close, the small
+ * pictures at the side (along the foot on a phone), the stage, and the tag.
+ * Markup is snippets/component-product-media-modal.liquid; the shell is
+ * assets/component-overlay-dialog.css; the small pictures are the gallery's
+ * (assets/component-product-media-gallery.css).
+ *
+ * The dialog carries the "Picture color scheme" palette, so the stage is the
+ * same ground a picture has everywhere else.
+ */
+.media-viewer {
+  --media-viewer-bar: 5.6rem;
+  --media-viewer-bar-padding: 2rem;
+  --media-viewer-bar-size: var(--type-size-body);
+  --media-viewer-cell: 4.8rem;
+  --media-viewer-cell-gap: 1rem;
+  --media-viewer-cell-padding: 1.4rem;
+  --media-viewer-tag: 5.6rem;
+  --media-viewer-tag-padding: 1.2rem;
+  --media-viewer-level: 5.2rem;
+  --media-viewer-rail: 12rem;
+  --media-viewer-rail-padding: 1.2rem;
+  --media-viewer-rail-gap: 0.8rem;
+  --media-viewer-air: 6%;
+
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --media-viewer-rail-padding: 1.6rem;
+    --media-viewer-rail-gap: 1.2rem;
+  }
 }
 
-.product-media-modal[open] {
-  visibility: visible;
-  opacity: 1;
-  z-index: 101;
+/* Bar and tag: on the page's colour, parted from the stage by a thin line
+   ========================================================================== */
+.media-viewer__bar,
+.media-viewer__tag {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  font-weight: var(--type-label-weight);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-on-primary);
+  color: var(--color-text);
 }
 
-.product-media-modal__dialog {
+.media-viewer__bar {
+  min-block-size: var(--media-viewer-bar);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--media-viewer-bar-size);
+}
+
+.media-viewer__tag {
+  min-block-size: var(--media-viewer-tag);
+  border-block-start: var(--rule-thin) solid var(--color-line);
+  font-size: var(--type-size-small);
+}
+
+.media-viewer__name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline: var(--media-viewer-bar-padding);
+  font: inherit;
+  letter-spacing: 0;
+}
+
+.media-viewer__caption,
+.media-viewer__count,
+.media-viewer__level {
   display: flex;
   align-items: center;
-  height: 100vh;
+  padding-inline: var(--media-viewer-tag-padding);
 }
 
-.product-media-modal__toggle {
-  background-color: rgb(var(--color-background));
-  border: 1px solid rgba(var(--color-foreground), .1);
-  border-radius: 50%;
-  color: rgba(var(--color-foreground), .55);
+/* The caption keeps to one line and is cut where the room ends, so a phone's tag stays one row. */
+.media-viewer__caption {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+  align-self: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.media-viewer__count,
+.media-viewer__level {
+  flex: none;
+  justify-content: center;
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+}
+
+.media-viewer__level {
+  min-inline-size: var(--media-viewer-level);
+}
+
+.media-viewer__level:empty {
+  display: none;
+}
+
+.media-viewer__cell {
   display: flex;
+  flex: none;
+  gap: var(--media-viewer-cell-gap);
   align-items: center;
   justify-content: center;
+  min-inline-size: var(--media-viewer-cell);
+  padding-block: 0;
+  padding-inline: var(--media-viewer-cell-padding);
+  border: 0;
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+  font: inherit;
+  background: var(--color-on-primary);
+  color: var(--color-text);
   cursor: pointer;
-  right: 20px;
-  padding: 12px;
-  position: fixed;
-  z-index: 2;
-  top: 20px;
-  width: 40px;
-  height: 40px;
 }
 
-.product-media-modal__content {
-  max-height: 100vh;
-  width: 100%;
+.media-viewer__close {
+  padding-inline: var(--media-viewer-bar-padding);
+}
+
+.media-viewer__cell:disabled {
+  color: var(--color-line-strong);
+  cursor: default;
+}
+
+.media-viewer__cell:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: calc(var(--rule-focus) * -2);
+}
+
+@media (hover: hover) {
+  .media-viewer__cell:not(:disabled):hover {
+    background: var(--color-tint);
+  }
+}
+
+/* Body: the small pictures and the stage
+   ========================================================================== */
+.media-viewer__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-block-size: 0;
+
+  @media screen and (min-width: 750px) {
+    flex-direction: row;
+  }
+}
+
+/* The rail is the picture scheme's lightest colour (the label on its primary button: paper, in the default scheme), so the small pictures stand on the page's colour and not on their own ground. It sits after the stage on a phone and beside it from 750px. */
+.media-viewer__thumbs {
+  display: flex;
+  flex: none;
+  gap: var(--media-viewer-rail-gap);
+  overflow-x: auto;
+  padding: var(--media-viewer-rail-padding);
+  border-block-start: var(--rule-thin) solid var(--color-line);
+  background: var(--color-on-primary);
+
+  @media screen and (min-width: 750px) {
+    flex-direction: column;
+    inline-size: var(--media-viewer-rail);
+    overflow-x: visible;
+    overflow-y: auto;
+    border-block-start: 0;
+    border-inline-end: var(--rule-thin) solid var(--color-line);
+  }
+}
+
+.media-viewer__thumbs .media-gallery__thumb {
+  --media-gallery-air: 8%;
+  --media-gallery-mark: 2.2rem;
+  --media-gallery-mark-size: 1.2rem;
+  --media-gallery-mark-padding: 0.4rem;
+
+  flex: 0 0 calc((100% - 4 * var(--media-viewer-rail-gap)) / 5);
+
+  @media screen and (min-width: 750px) {
+    flex: none;
+  }
+}
+
+.media-viewer__thumbs .product-media__image {
+  position: absolute;
+  inset: var(--media-gallery-air);
+  inline-size: calc(100% - 2 * var(--media-gallery-air));
+  block-size: calc(100% - 2 * var(--media-gallery-air));
+  object-fit: contain;
+}
+
+.media-viewer__stage {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
   overflow: auto;
 }
 
-.product-media-modal__content>* {
-  display: block;
-  height: auto;
-  margin: auto;
+.media-viewer__stage:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: calc(var(--rule-control) * -1);
 }
 
-.product__media-icon {
-  background-color: rgb(var(--color-background));
-  border-radius: 50%;
-  border: .1rem solid rgba(var(--color-foreground), .1);
-  color: rgb(var(--color-foreground));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 3rem;
-  width: 3rem;
-  position: absolute;
-  left: 1.2rem;
-  top: 1.2rem;
-  z-index: 1;
-  opacity: 1;
-  transition: color 150ms ease, opacity 150ms ease;
-  pointer-events: none;
-}
-
-.product__media-icon span.lightbox-icon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 7px;
-}
-
-.product__media-icon span.lightbox-icon svg {
-  width: 12px;
-  height: 12px;
-}
-
-.product-media-modal__content>* {
-  width: 100%;
-}
-
-.product-media {
+.media-viewer__item {
   position: relative;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-media-gallery .swiper-slide .loading__spinner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 4rem;
-  z-index: 2;
+.media-viewer__item[hidden] {
+  display: none;
 }
 
-media-gallery .image-magnify-full-size {
+.media-viewer__stage[data-zoomable] .media-viewer__item {
+  cursor: zoom-in;
+}
+
+/* Twice the size: the item outgrows the stage and the stage scrolls. */
+.media-viewer__stage[data-level='2'] .media-viewer__item {
+  inline-size: 200%;
+  block-size: 200%;
   cursor: zoom-out;
-  z-index: 1;
-  margin: 0;
-  border-radius: 8px;
-  display: block;
-  width: 100%;
-  height: 100%;
+}
+
+.media-viewer__item .product-media__image,
+.media-viewer__item .product-media__video,
+.media-viewer__item .product-media__embed,
+.media-viewer__item .product-media__model {
   position: absolute;
-}
-
-.light-box-zoom-trigger {
-  position: absolute;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-
-@media screen and (min-width: 769px) {
-  .product-media-modal__toggle {
-    right: 50px;
-    top: 22px;
-  }
-
-  .product-media-modal__dialog .global-media-settings--no-shadow {
-    overflow: visible !important;
-  }
-
-  .product__media-icon {
-    opacity: 0;
-  }
-
-  media-gallery .swiper:hover .product__media-icon {
-    opacity: 1;
-  }
-}
-
-@media screen and (min-width: 990px) {
-  .product-media-modal__toggle {
-    right: 50px;
-  }
-
-  .product-media-modal__content {
-    padding: 20px 110px;
-  }
-
-  .product-media-modal__content {
-    padding-bottom: 15px;
-  }
-
-  .image-magnify-hover {
-    cursor: zoom-in;
-    pointer-events: auto;
-  }
-
-  .product__media-icon.hover-zoom-enabled {
-    display: none;
-  }
-
-  .light-box-zoom-trigger.hover-zoom-enabled {
-    pointer-events: none;
-    cursor: zoom-in;
-  }
-
-  .image-magnify-hover .light-box-zoom-trigger {
-    pointer-events: none;
-  }
-
-  media-gallery .swiper-pagination {
-    pointer-events: none;
-  }
-}
-
-@media screen and (max-width: 768px) {
-  .product-media-modal__content>*:not(.active) {
-    display: none;
-  }
-
-  .product-media-modal__content>*.active {
-    display: block;
-  }
-
-  .product-media-modal__content>* {
-    height: 100vh;
-    object-fit: cover;
-  }
+  inset: var(--media-viewer-air);
+  inline-size: calc(100% - 2 * var(--media-viewer-air));
+  block-size: calc(100% - 2 * var(--media-viewer-air));
+  border: 0;
+  object-fit: contain;
 }

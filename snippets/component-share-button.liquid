@@ -1,0 +1,39 @@
+{% doc %}
+  A share button for the page it is on. Where the device has a share sheet it
+  opens that; anywhere else it copies the link and says so. The <share-button>
+  element (component-share-button.js) does both, and reveals the button once
+  it is ready, so nobody is shown a button that cannot work.
+
+  @param {string} share_url - The link to share
+  @param {string} [label] - The button's text
+  @param {string} [attributes] - Extra attributes for the root, for example `block.shopify_attributes`
+
+  @example
+  {% render 'component-share-button', share_url: share_url, label: block.settings.share_label, attributes: block.shopify_attributes %}
+{% enddoc %}
+
+{%- liquid
+  assign button_label = label
+  if button_label == blank
+    assign button_label = 'actions.share' | t
+  endif
+-%}
+
+{{ 'component-share-button.css' | asset_url | stylesheet_tag }}
+
+<share-button
+  class="share-button quick-add-hidden"
+  data-url="{{ share_url | escape }}"
+  data-copied-text="{{ 'actions.link_copied' | t }}"
+  {{ attributes }}
+>
+  <button type="button" class="share-button__button" data-share-trigger hidden>
+    <svg class="share-button__icon" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M13 3v14M7 8l6-5 6 5M5 14v8h16v-8"/>
+    </svg>
+    {{ button_label | escape }}
+  </button>
+  <span class="share-button__status" role="status" data-share-status></span>
+</share-button>
+
+<script src="{{ 'component-share-button.js' | asset_url }}" type="module"></script>

@@ -1,510 +1,374 @@
-{% comment %} DYNAMIC STYLES {% endcomment %}
-{%- style -%}
-  .collection-filters-wrapper {
-    display: flex;
-    {%- if section.settings.enable_filtering and section.settings.filter_type == "vertical" -%}
-      flex-direction: row;
-    {%- elsif section.settings.enable_filtering and section.settings.filter_type == "horizontal" -%}
-      flex-direction: column;
-    {% else %}
-      flex-direction: column;
-    {%- endif -%}
-  }
+{%- comment -%}
+  No `presets`: main section for the `collection` template. A merchant places it by choosing the
+  template, not by adding it in the theme editor.
+{%- endcomment -%}
 
-  .product-grid {
-    display: grid;
-    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
-  }
-
-  #product-grid-{{ section.id }} {
-    position: relative;
-  }
-
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 769px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-
-  @media screen and (max-width: 1200px) {
-    .product-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  @media screen and (max-width: 990px) {
-    .product-grid {
-      grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
-    }
-  }
-
-  /* Button styling for product grid */
-  .product-grid-{{section.id}} .product-grid .quick-add__submit {
-    color: {{ section.settings.button_text_color }};
-    background-color: {{ section.settings.button_background_color }};
-    border-color: {{ section.settings.button_border_color }};
-    transition: all 0.2s ease;
-  }
-
-  .product-grid-{{section.id}} .quick-add__submit:hover {
-    background-color: {{ section.settings.button_background_color | color_modify: 'alpha', 0.8 }};
-  }
-
-  .product-grid-{{section.id}} .quick-add__submit:after {
-    transition: box-shadow 0.2s ease;
-  }
-{%- endstyle -%}
-
-{% comment %} COMPONENT STYLES {% endcomment %}
-{{ 'component-product-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-intro-band.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
 {{ 'component-product-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-pagination.css' | asset_url | stylesheet_tag }}
-{{ 'section-collection.css' | asset_url | stylesheet_tag }}
+{{ 'component-filters.css' | asset_url | stylesheet_tag }}
+{{ 'component-collection-info.css' | asset_url | stylesheet_tag }}
 
-{%- if section.settings.quick_add == 'standard' -%}
-  {{ 'component-quick-add.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'component-quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'component-modal-opener.js' | asset_url }}" type="module"></script>
-{%- endif -%}
+{%- liquid
+  assign intro_text = ''
+  if section.settings.show_description
+    assign intro_text = collection.description
+  endif
 
-<div class="color-{{ section.settings.color_scheme }} collection-page__wrapper">
-  <div class="page-width">
-    <div class="collection-hero">
-    <div class="collection-hero__text-wrapper">
-      <h1 class="collection-hero__title">{{ collection.title }}</h1>
-    </div>
-  </div>
-  <div class="collection-info-wrapper section-{{ section.id }}-padding">
-    <collection-info
-      data-section="{{ section.id }}"
-    >
-      <div class="filter-type-{{ section.settings.filter_type | escape | downcase }}">
-        {%- paginate collection.products by section.settings.products_per_page -%}
-          <div class="main-content">
-            <div class="collection-filters-wrapper">
-              {%- if section.settings.enable_filtering and section.settings.filter_type == 'vertical' -%}
-                {% render 'component-filters-sidebar',
-                  results: collection,
-                  collapse_filters: section.settings.collapse_filters,
-                  show_filter_count: section.settings.show_filter_count
-                %}
-              {% endif %}
-              <div class="product-grid-container">
-                <div class="sorting-wrapper">
-                  {%- if section.settings.enable_filtering and section.settings.filter_type == 'vertical' -%}
-                    <div class="mobile-filters-drawer large-up-hide">
-                      {%- render 'component-filters-drawer',
-                        results: collection,
-                        enable_sorting: section.settings.enable_sorting,
-                        enable_filtering: section.settings.enable_filtering,
-                        show_filter_count: section.settings.show_filter_count,
-                        color_scheme: section.settings.color_scheme,
-                        section_id: section.id,
-                        context: 'collection'
-                      -%}
-                    </div>
-                  {%- endif -%}
-                  {%- if section.settings.enable_filtering and section.settings.filter_type == 'horizontal' -%}
-                    <div class="horizontal-filters__parent-wrapper">
-                      {% render 'component-filters-horizontal',
-                        results: collection,
-                        show_filter_count: section.settings.show_filter_count
-                      %}
-                      <div class="mobile-horizontal-filter large-up-hide">
-                        {%- render 'component-filters-drawer',
-                          results: collection,
-                          enable_sorting: section.settings.enable_sorting,
-                          enable_filtering: section.settings.enable_filtering,
-                          show_filter_count: section.settings.show_filter_count,
-                          color_scheme: section.settings.color_scheme,
-                          section_id: section.id,
-                          context: 'collection'
-                        -%}
-                      </div>
-                    </div>
-                  {% elsif section.settings.enable_filtering and section.settings.filter_type == 'drawer' %}
-                    <div class="horizontal-filters__parent-wrapper">
-                      {% render 'component-filters-drawer',
-                        results: collection,
-                        enable_sorting: section.settings.enable_sorting,
-                        enable_filtering: section.settings.enable_filtering,
-                        show_filter_count: section.settings.show_filter_count,
-                        color_scheme: section.settings.color_scheme,
-                        section_id: section.id,
-                        context: 'collection'
-                      %}
-                    </div>
-                  {% endif %}
-                  <div class="child-sorting-wrapper">
-                    {%- if section.settings.enable_sorting -%}
-                      {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
-                      <div id="sort-by-{{ section.id }}" class="facet-filters__field small-hide">
-                        <h2 class="facet-filters__label">
-                          <label for="SortBy">Sort by:</label>
-                        </h2>
-                        <select
-                          data-render-section="filters-form"
-                          name="sort_by"
-                          {% if section.settings.filter_type == 'drawer' %}
-                            form="filters-form-drawer"
-                          {% elsif section.settings.filter_type == 'horizontal' or section.settings.filter_type == 'vertical' %}
-                            form="filters-form"
-                          {% endif %}
-                          id="SortBy"
-                          class="facet-filters__sort"
-                          data-track-content-type="sort"
-                        >
-                          {%- for option in collection.sort_options -%}
-                            <option
-                              value="{{ option.value | escape }}"
-                              data-track-item-id="{{ option.value | handleize }}"
-                              data-track-item-name="{{ option.name | escape }}"
-                              {% if option.value == sort_by %}
-                                selected="selected"
-                              {% endif %}
-                            >
-                              {{ option.name | escape }}
-                            </option>
-                          {%- endfor -%}
-                        </select>
-                      </div>
-                    {%- endif -%}
-                    <div class="item-counts-wrapper">
-                      <div id="results-count-{{ section.id }}" class="results-count">
-                        {%- if collection.products_count == collection.all_products_count -%}
-                          {{ collection.products_count }} products
-                        {% else %}
-                          {{ collection.products_count }} of {{ collection.all_products_count }}
-                        {% endif %}
-                      </div>
-                      <div id="loading-spinner-{{ section.id }}" class="loading-overlay__spinner"></div>
-                    </div>
-                  </div>
-                </div>
+  assign intro_image = ''
+  if section.settings.show_image
+    assign intro_image = collection.image
+  endif
 
-                <div id="active-filter-group-{{ section.id }}" class="active-filter-group__item-wrapper">
-                  {% liquid
-                    assign has_active_filters = false
-                    for f in collection.filters
-                      unless f.param_name == 'sort_by'
-                        if f.type == 'price_range'
-                          if f.min_value.value > 0 or f.max_value.value < f.range_max
-                            assign has_active_filters = true
-                          endif
-                        else
-                          if f.active_values.size > 0
-                            assign has_active_filters = true
-                          endif
-                        endif
-                      endunless
-                    endfor
-                  %}
+  assign has_filters = false
+  if section.settings.enable_filtering and collection.filters.size > 0
+    assign has_filters = true
+  endif
 
-                  {%- for f in collection.filters -%}
-                    {% if f.type == 'price_range' and f.min_value.value > 0 or f.max_value.value < f.range_max %}
-                      {% assign min = f.min_value.value %}
-                      {% assign max = f.max_value.value %}
-                      <div class="filter active-filter-item">
-                        <span>
-                          {{- f.label | escape }}: {{ min | money -}}
-                          - {{ max | money -}}
-                        </span>
-                        <div
-                          class="filter-close"
-                          data-render-section-url="{{ f.url_to_remove }}"
-                        >
-                          {{- 'icon-close.svg' | inline_asset_content -}}
-                        </div>
-                      </div>
-                    {% else %}
-                      {% for v in f.active_values %}
-                        <div class="filter active-filter-item">
-                          <span>{{ f.label | escape }}: {{ v.label | escape -}}</span>
-                          <div
-                            class="filter-close"
-                            data-render-section-url="{{ v.url_to_remove }}"
-                          >
-                            {{- 'icon-close.svg' | inline_asset_content -}}
-                          </div>
-                        </div>
-                      {% endfor %}
-                    {% endif %}
-                  {%- endfor -%}
+  assign layout = 'none'
+  if has_filters
+    assign layout = section.settings.filter_layout
+  endif
+  # Dropdowns in a row start closed; a list beside or in a drawer opens its first groups.
+  assign filters_closed = false
+  if layout == 'horizontal'
+    assign filters_closed = true
+  endif
 
-                  {% if has_active_filters %}
-                    {% assign clear_filters_url = collection.url | append: '?sort_by=' | append: sort_by %}
-                    <div class="filter active-filter-item active-filter-clear-all" data-render-section-url="{{ clear_filters_url }}">
-                      <span>Clear all filters</span>
-                    </div>
-                  {% endif %}
-                </div>
+  assign active_count = 0
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != null or filter.max_value.value != null
+        assign active_count = active_count | plus: 1
+      endif
+    else
+      assign active_count = active_count | plus: filter.active_values.size
+    endif
+  endfor
 
-                <div class="product-grid-wrapper product-grid-{{ section.id }}" id="product-grid-{{ section.id }}">
-                  <div id="loading-overlay-{{ section.id }}" class="loading-overlay"></div>
-                  <div
-                    class="product-grid"
-                    {% if section.settings.enable_infinite_scroll %}
-                      data-product-grid
-                    {% endif %}
-                  >
-                    {%- if collection.products.size == 0 -%}
-                      <p>Nothing Here</p>
-                    {%- else -%}
-                      {%- for product in collection.products -%}
-                        {% render 'component-product-card',
-                          card_product: product,
-                          show_vendor: section.settings.show_vendor,
-                          enable_swatches: section.settings.enable_swatches,
-                          swatch_trigger: section.settings.swatch_trigger,
-                          swatch_type: section.settings.swatch_type,
-                          quick_add: section.settings.quick_add,
-                          section_id: section.id,
-                          button_text_color: section.settings.button_text_color,
-                          button_border_color: section.settings.button_border_color
-                        %}
-                      {%- endfor -%}
-                    {%- endif -%}
-                  </div>
-                  {% if section.settings.enable_infinite_scroll %}
-                    <infinite-scroll style="display: flex; justify-content: center;">
-                      {%- if paginate.next -%}
-                        <a
-                          style="color: currentColor; text-decoration: none; pointer-events: none; margin-top: 30px;"
-                          href="{{ paginate.next.url }}&section_id={{ section.id }}"
-                        ></a>
-                      {%- endif -%}
-                    </infinite-scroll>
-                  {% else %}
-                    {%- if paginate.pages > 1 -%}
-                      {% render 'component-pagination', paginate: paginate, anchor: '#product-grid-', append: section.id %}
-                    {%- endif -%}
-                  {% endif %}
-                </div>
-              </div>
-            </div>
+  assign clear_url = collection.url
+  if collection.sort_by != blank
+    assign clear_url = collection.url | append: '?sort_by=' | append: collection.sort_by
+  endif
+
+  assign drawer_title = 'filters.filter' | t
+  if section.settings.enable_sorting
+    assign drawer_title = 'filters.filter_and_sort' | t
+  endif
+-%}
+
+{% render 'component-intro-band',
+  title: collection.title,
+  scheme: section.settings.intro_color_scheme,
+  text: intro_text,
+  image: intro_image,
+  caption: intro_image.alt,
+  mono: section.settings.black_and_white
+%}
+
+<collection-info
+  class="collection-info collection-info--{{ layout }} palette-{{ section.settings.color_scheme }}"
+  data-section="{{ section.id }}"
+  data-layout="{{ layout }}"
+>
+  {%- comment -%} The new count is read out from here after a filter, a sort or a page change. The visible count is re-rendered, so it cannot be the live region. {%- endcomment -%}
+  <p class="visually-hidden" role="status" data-results-status></p>
+
+  {%- paginate collection.products by section.settings.products_per_page -%}
+    {%- capture sort_field -%}
+      {%- if section.settings.enable_sorting -%}
+        {% render 'component-filters-sort', results: collection, section_id: section.id %}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- capture filters_form -%}
+      {%- if has_filters -%}
+        {% render 'component-filters',
+          results: collection,
+          section_id: section.id,
+          action: collection.url,
+          closed: filters_closed
+        %}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <div class="results-bar container" id="Results-{{ section.id }}">
+      <div class="results-bar__inner">
+        {%- if has_filters -%}
+          <button
+            type="button"
+            class="results-bar__open"
+            data-dialog-open="#FiltersDrawer-{{ section.id }}"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+          >
+            <span>{{ drawer_title }}</span>
+            <span id="FiltersCount-{{ section.id }}" data-results-region>
+              {%- if active_count > 0 -%}
+                <span class="results-bar__badge" aria-hidden="true" data-verify-mask>{{ active_count }}</span>
+                <span class="visually-hidden">{{ 'filters.active_count' | t: count: active_count }}</span>
+              {%- endif -%}
+            </span>
+          </button>
+        {%- endif -%}
+
+        {%- if layout == 'horizontal' -%}
+          <div class="results-bar__filters">
+            <span class="results-bar__filters-label" aria-hidden="true">{{ 'filters.label' | t }}</span>
+            <disclosure-group class="results-bar__groups" data-filters-slot="bar-form" data-exclusive data-dismiss data-keep-in-view>
+              {{- filters_form -}}
+            </disclosure-group>
           </div>
-        {%- endpaginate -%}
-      </div>
-    </collection-info>
-    </div>
-  </div>
-</div>
-<script src="{{ 'section-collection.js' | asset_url }}" type="module"></script>
-<script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
-<script src="{{ 'component-filters-price-range.js' | asset_url }}" type="module"></script>
+        {%- endif -%}
+        <p class="results-bar__count" id="ResultsCount-{{ section.id }}" tabindex="-1" data-results-region data-results-count data-verify-mask>
+          {%- if paginate.pages > 1 and section.settings.enable_infinite_scroll == false -%}
+            {%- if paginate.current_page == 1 -%}
+              {{- 'filters.showing_count' | t: count: collection.products.size, total: paginate.items -}}
+            {%- else -%}
+              {%- liquid
+                assign showing_from = paginate.current_offset | plus: 1
+                assign showing_to = paginate.current_offset | plus: collection.products.size
+              -%}
+              {%- if showing_from == showing_to -%}
+                {{- 'filters.showing_one' | t: number: showing_to, total: paginate.items -}}
+              {%- else -%}
+                {{- 'filters.showing_range' | t: from: showing_from, to: showing_to, total: paginate.items -}}
+              {%- endif -%}
+            {%- endif -%}
+          {%- else -%}
+            {{- 'filters.results_count' | t: count: collection.products_count -}}
+          {%- endif -%}
+        </p>
 
-{% if section.settings.enable_infinite_scroll %}
+        {%- if section.settings.enable_sorting -%}
+          <div class="results-bar__sort" data-filters-slot="bar-sort">
+            {%- unless layout == 'drawer' -%}
+              {{ sort_field }}
+            {%- endunless -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div
+      class="collection-info__body container section-spacing"
+      style="
+        --section-padding-top: {{ section.settings.padding_top }}px;
+        --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+        --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+        --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      "
+    >
+      {%- if layout == 'sidebar' -%}
+        <aside class="collection-info__filters" aria-labelledby="FiltersHeading-{{ section.id }}">
+          <h2 class="collection-info__filters-heading" id="FiltersHeading-{{ section.id }}">{{ 'filters.label' | t }}</h2>
+          <div data-filters-slot="side-form">{{ filters_form }}</div>
+        </aside>
+      {%- endif -%}
+
+      <div class="collection-info__main">
+        <div id="ActiveFilters-{{ section.id }}" class="collection-info__tags" data-results-region>
+          {%- render 'component-active-filters', results: collection, clear_url: clear_url -%}
+        </div>
+
+        <div id="ResultsGrid-{{ section.id }}" class="collection-info__results" data-results-region data-results-grid>
+          {%- if collection.products.size == 0 -%}
+            <div class="results-empty">
+              {%- if active_count > 0 -%}
+                <h2 class="results-empty__heading">{{ 'collection.no_matches_heading' | t }}</h2>
+                <p class="results-empty__text">{{ 'collection.no_matches_text' | t }}</p>
+                <a class="button" href="{{ clear_url }}" data-render-section-url="{{ clear_url }}">
+                  {{- 'filters.clear_all_filters' | t -}}
+                </a>
+              {%- else -%}
+                <h2 class="results-empty__heading">{{ 'collection.empty' | t }}</h2>
+              {%- endif -%}
+            </div>
+          {%- else -%}
+            {%- comment -%} The cards' names are level 3; this names the list they belong to. {%- endcomment -%}
+            <h2 class="visually-hidden">{{ 'collection.products' | t }}</h2>
+            <div
+              class="product-card-grid"
+              style="--product-card-columns: {{ section.settings.columns_desktop }};"
+              {% if section.settings.enable_infinite_scroll %}
+                data-product-grid
+              {% endif %}
+            >
+              {%- for product in collection.products -%}
+                {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+              {%- endfor -%}
+            </div>
+
+            {%- if section.settings.enable_infinite_scroll -%}
+              {%- comment -%}
+                The link is a real link to the next page, so the page works with
+                scripts off and from the keyboard; <infinite-scroll> follows it on
+                its own when it scrolls into view.
+              {%- endcomment -%}
+              <infinite-scroll
+                class="infinite-scroll"
+                data-section-id="{{ section.id }}"
+                data-loading-text="{{ 'actions.loading' | t }}"
+              >
+                {%- if paginate.next -%}
+                  <a class="button button--outline" href="{{ paginate.next.url }}">
+                    {{- 'pagination.next_page' | t -}}
+                  </a>
+                {%- endif -%}
+              </infinite-scroll>
+            {%- else -%}
+              {%- assign list_anchor = '#Results-' | append: section.id -%}
+              {% render 'component-pagination', paginate: paginate, anchor: list_anchor %}
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- if has_filters -%}
+      {%- capture show_label -%}{{ 'filters.show_results' | t: count: collection.products_count }}{%- endcapture -%}
+      {%- if layout == 'drawer' -%}
+        {% render 'component-filters-drawer',
+          section_id: section.id,
+          title: drawer_title,
+          scheme: section.settings.color_scheme,
+          clear_url: clear_url,
+          show_label: show_label,
+          show_clear: true,
+          sort: sort_field,
+          form: filters_form
+        %}
+      {%- else -%}
+        {% render 'component-filters-drawer',
+          section_id: section.id,
+          title: drawer_title,
+          scheme: section.settings.color_scheme,
+          clear_url: clear_url,
+          show_label: show_label,
+          show_clear: true
+        %}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endpaginate -%}
+</collection-info>
+
+{% render 'component-quick-add' %}
+
+<script src="{{ 'component-overlay-dialog.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-show-more.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-collection-info.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
+{%- if section.settings.enable_infinite_scroll -%}
   <script src="{{ 'component-infinite-scroll.js' | asset_url }}" type="module"></script>
-{% endif %}
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "t:sections.main-collection-product-grid.name",
+  "name": "t:names.collection",
   "class": "section",
   "settings": [
     {
       "type": "range",
       "id": "products_per_page",
-      "min": 8,
-      "max": 36,
-      "step": 4,
-      "default": 16,
-      "label": "t:sections.main-collection-product-grid.settings.products_per_page.label"
+      "min": 12,
+      "max": 48,
+      "step": 12,
+      "default": 24,
+      "label": "t:settings.products_per_page"
     },
     {
-      "type": "range",
+      "type": "select",
       "id": "columns_desktop",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "default": 4,
-      "label": "t:sections.main-collection-product-grid.settings.columns_desktop.label"
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "4",
+      "label": "t:settings.columns_on_desktop",
+      "info": "t:sections.collection.columns_info"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.intro"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "default": true,
+      "label": "t:sections.collection.show_description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "default": true,
+      "label": "t:sections.collection.show_image"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "default": false,
+      "label": "t:sections.collection.black_and_white",
+      "visible_if": "{{ section.settings.show_image }}"
     },
     {
       "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "info": "t:sections.all.colors.has_cards_info",
+      "id": "intro_color_scheme",
+      "label": "t:settings.intro_color_scheme",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:sections.main-collection-product-grid.settings.header__3.content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_vendor",
-      "default": false,
-      "label": "t:sections.main-collection-product-grid.settings.show_vendor.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_rating",
-      "default": false,
-      "label": "t:sections.main-collection-product-grid.settings.show_rating.label",
-      "info": "t:sections.main-collection-product-grid.settings.show_rating.info"
-    },
-    {
-      "type": "select",
-      "id": "quick_add",
-      "default": "none",
-      "label": "t:sections.main-collection-product-grid.settings.quick_add.label",
-      "info": "t:sections.main-collection-product-grid.settings.quick_add.info",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:sections.main-collection-product-grid.settings.quick_add.options.option_1"
-        },
-        {
-          "value": "standard",
-          "label": "t:sections.main-collection-product-grid.settings.quick_add.options.option_2"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_swatches",
-      "default": true,
-      "label": "t:sections.main-collection-product-grid.settings.enable_swatches.label",
-      "info": "t:sections.main-collection-product-grid.settings.enable_swatches.info"
-    },
-    {
-      "type": "select",
-      "id": "swatch_type",
-      "label": "t:sections.main-collection-product-grid.settings.swatch_type.label",
-      "options": [
-        {
-          "value": "color",
-          "label": "t:sections.main-collection-product-grid.settings.swatch_type.options__1.label"
-        },
-        {
-          "value": "image",
-          "label": "t:sections.main-collection-product-grid.settings.swatch_type.options__2.label"
-        }
-      ],
-      "default": "image",
-      "info": "t:sections.main-collection-product-grid.settings.swatch_type.info"
-    },
-    {
-      "type": "text",
-      "id": "swatch_trigger",
-      "label": "t:labels.swatch_trigger",
-      "default": "Color",
-      "info": "t:info.enter_the_product_option_name_to_use_for"
-    },
-    {
-      "type": "header",
-      "content": "t:headers.pagination"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_infinite_scroll",
-      "default": true,
-      "label": "t:labels.enable_infinite_scroll",
-      "info": "t:info.enable_infinite_scroll_for_the_collection_page"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.main-collection-product-grid.settings.button_styling.content"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "t:sections.main-collection-product-grid.settings.button_text_color.label",
-      "default": "#838383"
-    },
-    {
-      "type": "color",
-      "id": "button_border_color",
-      "label": "t:sections.main-collection-product-grid.settings.button_border_color.label",
-      "default": "#838383"
-    },
-    {
-      "type": "color",
-      "id": "button_background_color",
-      "label": "t:sections.main-collection-product-grid.settings.button_background_color.label",
-      "default": "#ffffff"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.main-collection-product-grid.settings.header__1.content"
+      "content": "t:settings.filtering_and_sorting"
     },
     {
       "type": "checkbox",
       "id": "enable_filtering",
       "default": true,
-      "label": "t:sections.main-collection-product-grid.settings.enable_filtering.label",
-      "info": "t:sections.main-collection-product-grid.settings.enable_filtering.info"
+      "label": "t:settings.enable_filtering",
+      "info": "t:settings.enable_filtering_info"
     },
     {
       "type": "select",
-      "id": "filter_type",
+      "id": "filter_layout",
       "options": [
-        {
-          "value": "horizontal",
-          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__1.label"
-        },
-        {
-          "value": "vertical",
-          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__2.label"
-        },
-        {
-          "value": "drawer",
-          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__3.label"
-        }
+        { "value": "sidebar", "label": "t:options.sidebar" },
+        { "value": "horizontal", "label": "t:options.horizontal" },
+        { "value": "drawer", "label": "t:options.drawer" }
       ],
-      "default": "horizontal",
-      "label": "t:sections.main-collection-product-grid.settings.filter_type.label",
-      "info": "t:sections.main-collection-product-grid.settings.filter_type.info"
-    },
-    {
-      "type": "checkbox",
-      "id": "collapse_filters",
-      "default": true,
-      "label": "t:sections.main-collection-product-grid.settings.collapse_filters.label",
-      "info": "t:sections.main-collection-product-grid.settings.collapse_filters.info"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_filter_count",
-      "default": true,
-      "label": "t:sections.main-collection-product-grid.settings.show_filter_count.label",
-      "info": "t:sections.main-collection-product-grid.settings.show_filter_count.info"
+      "default": "drawer",
+      "label": "t:settings.filter_layout",
+      "info": "t:settings.filter_layout_info",
+      "visible_if": "{{ section.settings.enable_filtering }}"
     },
     {
       "type": "checkbox",
       "id": "enable_sorting",
       "default": true,
-      "label": "t:sections.main-collection-product-grid.settings.enable_sorting.label"
+      "label": "t:settings.enable_sorting"
     },
     {
       "type": "header",
-      "content": "t:sections.main-collection-product-grid.settings.header_mobile.content"
+      "content": "t:settings.pagination"
     },
     {
-      "type": "select",
-      "id": "columns_mobile",
-      "default": "2",
-      "label": "t:sections.main-collection-product-grid.settings.columns_mobile.label",
-      "options": [
-        {
-          "value": "1",
-          "label": "t:sections.main-collection-product-grid.settings.columns_mobile.options__1.label"
-        },
-        {
-          "value": "2",
-          "label": "t:sections.main-collection-product-grid.settings.columns_mobile.options__2.label"
-        }
-      ]
+      "type": "checkbox",
+      "id": "enable_infinite_scroll",
+      "default": false,
+      "label": "t:settings.enable_infinite_scroll",
+      "info": "t:settings.loads_the_next_page_when_the_customer_reaches_info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "info": "t:settings.used_by_the_cards_in_this_section_info",
+      "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
@@ -513,8 +377,8 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "label": "t:settings.top_padding",
+      "default": 40
     },
     {
       "type": "range",
@@ -523,21 +387,29 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
     }
   ]
 }
 {% endschema %}
-{% comment %}
-
-This file has been rewritten to preserve the original behavior.
-
----
-Changes:
-- from: "{% render 'component-pagination', paginate: paginate, anchor: '#product-grid-'
-    | append: section.id %}"
-  to: "{% render 'component-pagination', paginate: paginate, anchor: '#product-grid-',
-    append: section.id %}"
-  position: 13624..13725
-{% endcomment %}

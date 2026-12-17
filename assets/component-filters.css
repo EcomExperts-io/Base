@@ -1,0 +1,543 @@
+/* =============================================================================
+   Filters
+   The filter form of a collection or of search results, its sort field, the
+   drawer it opens in on a phone, and the tags of the chosen filters. Markup is
+   snippets/component-filters.liquid, component-filters-sort.liquid,
+   component-filters-drawer.liquid and component-active-filters.liquid;
+   behaviour is assets/component-collection-info.js.
+   ============================================================================= */
+
+/**
+ * The form: one group per filter. Each group is a <details> with a thin line
+ * under it; its name has a caret that turns when it opens. In the
+ * horizontal layout the same groups are dropdowns in the bar (the end of
+ * this file).
+ */
+.filters {
+  --filters-row: 3.6rem;
+  --filters-summary: 4.8rem;
+  --filters-summary-size: var(--type-size-body);
+  --filters-box: 1.8rem;
+  --filters-gap: 1rem;
+  --filters-caret: 0.7rem;
+  --filters-space: 1.2rem;
+  --filters-price-gap: 1rem;
+  --filters-price-space: 1.6rem;
+  --filters-input-padding: 1.2rem;
+  --filters-label-gap: 0.4rem;
+  --filters-note-gap: 0.8rem;
+  --filters-name-size: var(--type-size-small);
+
+  display: block;
+  min-inline-size: 0;
+}
+
+/* What a <details> holds is content-box in Chrome: say border-box again. */
+.filters__group,
+.filters__summary,
+.filters__values,
+.filters__price {
+  box-sizing: border-box;
+}
+
+.filters__group {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.filters__summary {
+  display: flex;
+  gap: var(--filters-gap);
+  align-items: center;
+  min-block-size: var(--filters-summary);
+  font-weight: var(--type-label-weight);
+  font-size: var(--filters-summary-size);
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+
+.filters__summary::-webkit-details-marker {
+  display: none;
+}
+
+.filters__summary:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.filters__label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* How many values are ticked: shown on a dropdown only, where the list is out of sight. */
+.filters__chosen {
+  display: none;
+}
+
+/* A caret drawn from two sides of a square: down when closed, up when open. */
+.filters__sign {
+  flex: none;
+  inline-size: var(--filters-caret);
+  block-size: var(--filters-caret);
+  margin-block-start: calc(var(--filters-caret) / -2);
+  border-block-end: var(--rule-thin) solid currentColor;
+  border-inline-end: var(--rule-thin) solid currentColor;
+  rotate: 45deg;
+}
+
+.filters__group[open] > .filters__summary .filters__sign {
+  margin-block-start: calc(var(--filters-caret) / 2);
+  rotate: -135deg;
+}
+
+/* Values: a tick box, the name, and how many products it matches. */
+.filters__values {
+  display: flex; /* <show-more> is a custom element. */
+  flex-direction: column;
+  padding-block-end: var(--filters-space);
+}
+
+.filters__values:not([expanded]) [data-show-more-item] {
+  display: none;
+}
+
+/* Scripts off: nothing can press "Show more", so every value shows and the button goes. */
+@media (scripting: none) {
+  .filters__values:not([expanded]) [data-show-more-item] {
+    display: flex;
+  }
+
+  .filters__values .filters__more {
+    display: none;
+  }
+}
+
+.filters__value {
+  display: flex;
+  gap: var(--filters-gap);
+  align-items: center;
+  min-block-size: var(--filters-row);
+  font-size: var(--filters-name-size);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.filters__box {
+  flex: none;
+  inline-size: var(--filters-box);
+  block-size: var(--filters-box);
+  margin: 0;
+  accent-color: var(--color-text);
+  cursor: inherit;
+}
+
+.filters__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.filters__count {
+  flex: none;
+  font-size: var(--type-size-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* A value that matches nothing: muted and struck, and its box cannot be ticked. */
+.filters__value:has(.filters__box:disabled) {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.filters__value:has(.filters__box:disabled) .filters__name {
+  text-decoration: line-through;
+}
+
+/* A colour or a picture Shopify holds for the value. */
+.filters__swatch {
+  flex: none;
+  inline-size: var(--filters-box);
+  block-size: var(--filters-box);
+  border: var(--rule-thin) solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--filters-swatch-image, none) center / cover, var(--filters-swatch, var(--color-surface));
+}
+
+.filters__more {
+  align-self: flex-start;
+  min-block-size: var(--filters-row);
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: var(--filters-name-size);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Price: two fields and the highest price under them. */
+.filters__price {
+  padding-block-end: var(--filters-price-space);
+}
+
+.filters__price-fields {
+  display: flex;
+  gap: var(--filters-price-gap);
+  align-items: flex-end;
+}
+
+.filters__price-field {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.filters__price-label {
+  display: block;
+  margin-block-end: var(--filters-label-gap);
+  font-size: var(--type-size-note);
+  color: var(--color-muted);
+}
+
+.filters__input {
+  inline-size: 100%;
+  min-block-size: var(--control-height-small);
+  padding-inline: var(--filters-input-padding);
+  border: var(--rule-thin) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-body-weight);
+  font-size: var(--type-size-body);
+  background: var(--color-surface);
+  color: var(--color-text);
+  appearance: textfield;
+}
+
+.filters__input::-webkit-inner-spin-button,
+.filters__input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.filters__input::placeholder {
+  color: var(--color-muted);
+}
+
+.filters__input:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.filters__note {
+  margin-block-start: var(--filters-note-gap);
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.filters__apply {
+  margin-block-start: var(--filters-space);
+}
+
+/* Sort field
+   A label and a native list, in the bar over the list or in the drawer.
+   ========================================================================== */
+.filters-sort {
+  --filters-sort-gap: 1rem;
+  --filters-sort-padding: 1.2rem;
+  --filters-sort-size: var(--type-size-small);
+
+  display: flex;
+  gap: var(--filters-sort-gap);
+  align-items: center;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+.filters-sort__label {
+  flex: none;
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
+
+/* Drawn as the theme's square box in every browser: Safari's own list
+   ignores the height, the padding and the corners. The arrow is two
+   strokes in the text colour. */
+.filters-sort__select {
+  --filters-sort-arrow-size: 0.5rem;
+  --filters-sort-arrow-line: 0.15rem;
+  --filters-sort-arrow-from: calc(50% - var(--filters-sort-arrow-line) / 2);
+  --filters-sort-arrow-to: calc(50% + var(--filters-sort-arrow-line) / 2);
+
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--control-height-small);
+  padding-inline: var(--filters-sort-padding) calc(var(--filters-sort-padding) * 2 + var(--filters-sort-arrow-size) * 2);
+  border: var(--rule-thin) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--filters-sort-size);
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent var(--filters-sort-arrow-from),
+      currentcolor var(--filters-sort-arrow-from) var(--filters-sort-arrow-to),
+      transparent var(--filters-sort-arrow-to)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent var(--filters-sort-arrow-from),
+      currentcolor var(--filters-sort-arrow-from) var(--filters-sort-arrow-to),
+      transparent var(--filters-sort-arrow-to)
+    );
+  background-position:
+    right calc(var(--filters-sort-padding) + var(--filters-sort-arrow-size)) center,
+    right var(--filters-sort-padding) center;
+  background-size: var(--filters-sort-arrow-size) var(--filters-sort-arrow-size);
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  appearance: none;
+}
+
+/* Drawer
+   The form on a phone, and at every width in the drawer layout: the overlay
+   dialog's head, a body that scrolls, a foot. It leaves a strip of the page
+   showing as a way out.
+   ========================================================================== */
+.filters-drawer {
+  --overlay-dialog-width: 44rem;
+  --filters-drawer-strip: 4rem;
+  --filters-drawer-padding: 2rem;
+  --filters-drawer-space: 1.6rem;
+  --filters-drawer-foot-gap: 1rem;
+  --filters-drawer-foot-top: 1.2rem;
+  --filters-drawer-foot-bottom: 1.6rem;
+  --filters-drawer-button: 1.6rem;
+  --filters-drawer-label: var(--type-size-body);
+
+  inline-size: min(100% - var(--filters-drawer-strip), var(--overlay-dialog-width));
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+}
+
+.filters-drawer .overlay-dialog__head {
+  --overlay-dialog-head-size: 6.4rem;
+}
+
+/* A finger needs taller rows than a pointer: the drawer's are larger than the sidebar's. */
+.filters-drawer .filters {
+  --filters-row: 4.4rem;
+  --filters-summary: 5.6rem;
+  --filters-box: 2rem;
+  --filters-name-size: var(--type-size-body);
+  --filters-space: 1rem;
+}
+
+.filters-drawer__panel {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+/* The body scrolls; the head and the foot stay. */
+.filters-drawer__body {
+  flex: 1;
+  min-block-size: 0;
+  padding-block: var(--filters-drawer-space);
+  padding-inline: var(--filters-drawer-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The sort field closes with a frame rule; with no sort field the place draws nothing. */
+.filters-drawer__sort:has(.filters-sort) {
+  padding-block-end: var(--filters-drawer-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.filters-drawer__sort .filters-sort__label {
+  font-weight: var(--type-label-weight);
+  font-size: var(--filters-drawer-label);
+  color: var(--color-text);
+}
+
+.filters-drawer__foot {
+  display: flex;
+  flex: none;
+  gap: var(--filters-drawer-foot-gap);
+  padding-block: var(--filters-drawer-foot-top) var(--filters-drawer-foot-bottom);
+  padding-inline: var(--filters-drawer-padding);
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+.filters-drawer__clear {
+  --button-padding: var(--filters-drawer-button);
+
+  flex: none;
+}
+
+.filters-drawer__show {
+  --button-padding: var(--filters-drawer-button);
+
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Chosen filters
+   A row of tags, each a link that removes its filter, then "Clear all".
+   ========================================================================== */
+.filter-tags {
+  --filter-tags-gap: 0.8rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--filter-tags-gap);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-tag {
+  --filter-tag-height: 3.2rem;
+  --filter-tag-padding: 1.2rem;
+  --filter-tag-gap: 0.8rem;
+  --filter-tag-mark: 0.9rem;
+
+  display: inline-flex;
+  gap: var(--filter-tag-gap);
+  align-items: center;
+  min-block-size: var(--filter-tag-height);
+  padding-inline: var(--filter-tag-padding);
+  border: var(--rule-thin) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-text);
+    }
+  }
+}
+
+.filter-tag:focus-visible,
+.filter-tags__clear:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* The mark that says "remove": a cross drawn from two thin lines. */
+.filter-tag__mark {
+  position: relative;
+  flex: none;
+  inline-size: var(--filter-tag-mark);
+  block-size: var(--filter-tag-mark);
+}
+
+.filter-tag__mark::before,
+.filter-tag__mark::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - var(--rule-thin) / 2);
+  inset-inline: -10%;
+  block-size: var(--rule-thin);
+  background: currentColor;
+  rotate: 45deg;
+}
+
+.filter-tag__mark::after {
+  rotate: -45deg;
+}
+
+.filter-tags__clear {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3.2rem;
+  padding-inline: 0.4rem;
+  font-size: var(--type-size-small);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  color: var(--color-text);
+}
+
+/* Horizontal layout
+   From 990px each group is a dropdown in the bar over the list: the name in
+   an outlined button, the values in a panel under it. <disclosure-group>
+   keeps one open and closes it on a click away or Escape. Below 990px the
+   form is in the drawer and none of this applies.
+   ========================================================================== */
+.results-bar__groups .filters__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.results-bar__groups .filters__group {
+  position: relative;
+  border: 0;
+}
+
+.results-bar__groups .filters__summary {
+  min-block-size: var(--control-height-small);
+  padding-inline: 1.4rem;
+  border: var(--rule-thin) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-size: var(--type-size-small);
+}
+
+.results-bar__groups .filters__group[open] > .filters__summary {
+  border-color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .results-bar__groups .filters__summary:hover {
+    border-color: var(--color-text);
+  }
+}
+
+.results-bar__groups .filters__chosen {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.8rem;
+  block-size: 1.8rem;
+  padding-inline: 0.4rem;
+  border-radius: 0.9rem;
+  font-size: var(--type-size-note);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.results-bar__groups .filters__values,
+.results-bar__groups .filters__price {
+  position: absolute;
+  inset-block-start: calc(100% + 0.6rem);
+  inset-inline-start: 0;
+  z-index: 3;
+  inline-size: max-content;
+  min-inline-size: 24rem;
+  max-inline-size: 32rem;
+  max-block-size: 40rem;
+  padding: 1.2rem 1.6rem;
+  overflow-y: auto;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0.8rem 2.4rem rgb(0 0 0 / 0.08);
+  translate: var(--disclosure-shift, 0);
+}
+
+.results-bar__groups .filters__price {
+  inline-size: 32rem;
+}

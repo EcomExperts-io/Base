@@ -1,0 +1,70 @@
+{% doc %}
+  A collection as a card of a list: its picture, then its name with an
+  arrow and how many products it holds. The caller renders it as an item of
+  a `<ul>`, loads assets/component-collection-card.css and
+  assets/component-picture.css, and may set `--collection-card-picture-ratio`
+  (4 / 5 by default) on a parent for the picture's shape.
+
+  The name is the card's one link. The stylesheet stretches it over the
+  whole card, so the picture takes a click too and a keyboard stops here
+  once. The picture is `collection.featured_image`: the collection's own,
+  or the first product's when it has none. With neither, the name is
+  printed on the empty ground.
+
+  @param {collection} collection - The collection
+  @param {boolean} [mono] - Print the picture in black and white (default: false)
+  @param {number} [index] - The cell's place in its list, from 1: the first row's pictures load at once
+  @param {number} [columns] - How many cells the first row holds on desktop (default: 3)
+  @param {number} [heading_level] - The name's heading level (default: 2)
+
+  @example
+  {% render 'component-collection-card', collection: collection, index: forloop.index, columns: 3 %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no picture of its own (the first product's picture), no
+  picture and no product with one (the name on the empty ground), an empty
+  collection ("0 products"), one product ("1 product"), a name of sixty
+  characters (wraps beside the arrow), a tall and a wide picture (both
+  cropped to the shape by the stylesheet, never by the image URL).
+{%- endcomment -%}
+
+{%- liquid
+  assign columns = columns | default: 3
+  assign index = index | default: 99
+  assign heading_level = heading_level | default: 2
+  assign picture_loading = 'lazy'
+  if index <= columns
+    assign picture_loading = 'eager'
+  endif
+  assign picture_share = 100 | divided_by: columns
+  assign picture_sizes = '(min-width: 990px) ' | append: picture_share | append: 'vw, 50vw'
+-%}
+
+{%- if collection != blank -%}
+<li class="collection-card">
+  <div class="collection-card__picture">
+    {% render 'component-picture',
+      image: collection.featured_image,
+      ratio: 'auto',
+      bare: true,
+      mono: mono,
+      loading: picture_loading,
+      sizes: picture_sizes
+    %}
+    {%- if collection.featured_image == blank -%}
+      <p class="collection-card__blank" aria-hidden="true" data-verify-mask>{{ collection.title | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="collection-card__body">
+    <h{{ heading_level }} class="collection-card__title">
+      <a class="collection-card__link" href="{{ collection.url }}" data-verify-mask>
+        {{- collection.title | escape -}}
+      </a>
+    </h{{ heading_level }}>
+    {{- 'icon-arrow.svg' | inline_asset_content -}}
+    <p class="collection-card__count" data-verify-mask>{{ 'filters.results_count' | t: count: collection.all_products_count }}</p>
+  </div>
+</li>
+{%- endif -%}

@@ -1,3 +1,15 @@
+/**
+ * <selling-plans-widget> — the purchase options of a product sold by subscription.
+ *
+ * Each variant has its own group of radio buttons (one-time purchase and its
+ * selling plans); only the group of the selected variant is shown. The chosen
+ * plan's id is written to a hidden `selling_plan` field in every add to cart
+ * form, and the price in the buy box follows the chosen option.
+ *
+ * Markup is the `subscription` block in sections/product.liquid.
+ *
+ * @extends HTMLElement
+ */
 export class SellingPlansWidget extends HTMLElement {
   constructor() {
     super();
@@ -8,10 +20,15 @@ export class SellingPlansWidget extends HTMLElement {
     this.appendSellingPlanInputs();
     this.updateSellingPlanInputsValues();
     this.listenToVariantChange();
-    this.listenToSellingPlanFormRadioButtonChange();
+    this.addEventListener('change', this.onPurchaseOptionChange);
     this.updatePrice();
   }
 
+  disconnectedCallback() {
+    this.removeEventListener('change', this.onPurchaseOptionChange);
+  }
+
+  /** @returns {HTMLElement | null} The <product-info> this widget belongs to. */
   get rootElement() {
     return this.closest('product-info');
   }
@@ -29,26 +46,22 @@ export class SellingPlansWidget extends HTMLElement {
     );
   }
 
+  /** @returns {HTMLElement | null} The price in the buy box. */
   get priceElement() {
-    return this.rootElement.querySelector('.price');
+    return this.rootElement.querySelector('[data-price]');
   }
 
-  get comparedAtPrice() {
-    return this.rootElement.querySelector('.price__sale');
-  }
-
+  /** @returns {HTMLElement | null} The group of purchase options for the selected variant. */
   get visibleSellingPlanForm() {
     return this.querySelector(`div[data-variant-id^="${this.variantIdInput?.value}"]`);
   }
 
-  get isVariantAvailable() {
-    return this.selectedPurchaseOption?.getAttributeNames().includes('disabled');
-  }
-
+  /** @returns {HTMLInputElement | null} The hidden field that carries the chosen plan's id. */
   get sellingPlanInput() {
     return this.rootElement.querySelector('.selected-selling-plan-id');
   }
 
+  /** @returns {NodeListOf<HTMLFormElement>} */
   get addToCartForms() {
     return this.rootElement.querySelectorAll('[action*="/cart/add"]');
   }
@@ -62,10 +75,16 @@ export class SellingPlansWidget extends HTMLElement {
     });
   }
 
+  /**
+   * @param {HTMLElement | null} sellingPlanFormForSelectedVariant
+   */
   showSellingPlanForm(sellingPlanFormForSelectedVariant) {
     sellingPlanFormForSelectedVariant?.classList?.remove('selling_plan_theme_integration--hidden');
   }
 
+  /**
+   * @param {NodeListOf<HTMLElement>} sellingPlanFormsForUnselectedVariants
+   */
   hideSellingPlanForms(sellingPlanFormsForUnselectedVariants) {
     sellingPlanFormsForUnselectedVariants.forEach((element) => {
       element.classList.add('selling_plan_theme_integration--hidden');
@@ -86,10 +105,21 @@ export class SellingPlansWidget extends HTMLElement {
     this.hideSellingPlanForms(sellingPlanFormsForUnselectedVariants);
   }
 
+  /**
+   * Called by <product-info> once a new variant is in the form and its price
+   * is swapped in, before the add to cart bar is totalled. The observer below
+   * watches the id field's attributes, and the form sets its value, which is
+   * not one: without this call the bar read the old variant's option price.
+   */
+  update() {
+    this.handleVariantChange();
+    this.updatePrice();
+  }
+
+  /** Shows the new variant's purchase options and carries its chosen plan into the forms. */
   handleVariantChange() {
     this.handleSellingPlanFormVisibility();
     this.updateSellingPlanInputsValues();
-    this.listenToSellingPlanFormRadioButtonChange();
   }
 
   /*
@@ -100,8 +130,8 @@ export class SellingPlansWidget extends HTMLElement {
     this.listenToAddToCartForms();
     if (this.variantIdInput?.tagName === 'INPUT') {
       const variantIdObserver = new MutationObserver((mutationList) => {
-        mutationList.forEach((mutationRecord) => {
-          this.handleVariantChange(mutationRecord.target.value);
+        mutationList.forEach(() => {
+          this.handleVariantChange();
         });
       });
 
@@ -111,6 +141,7 @@ export class SellingPlansWidget extends HTMLElement {
     }
   }
 
+  /** A change inside an add to cart form may be a new variant. */
   listenToAddToCartForms() {
     this.addToCartForms.forEach((addToCartForm) => {
       addToCartForm.addEventListener('change', () => {
@@ -119,109 +150,101 @@ export class SellingPlansWidget extends HTMLElement {
     });
   }
 
-  get regularPriceElement() {
-    return this.rootElement.querySelector('.price__regular');
-  }
-
-  get salePriceElement() {
-    return this.rootElement.querySelector('.price__sale');
-  }
-
-  get salePriceValue() {
-    return this.salePriceElement?.querySelector('.price-item--sale');
-  }
-
-  get regularPriceValue() {
-    return this.salePriceElement?.querySelector('.price-item--regular');
-  }
-
-  get sellingPlanAllocationPrice() {
-    return document.getElementById(`${this.selectedPurchaseOption.dataset.sellingPlanGroupId}_allocation_price`);
-  }
-
+  /** @returns {string | undefined} The chosen option's price, already formatted. */
   get selectedPurchaseOptionPrice() {
     return this.selectedPurchaseOption?.dataset.variantPrice;
   }
 
+  /** @returns {string | undefined} The chosen option's compare-at price, already formatted. */
   get selectedPurchaseOptionComparedAtPrice() {
     return this.selectedPurchaseOption?.dataset.variantCompareAtPrice;
   }
 
-  get price() {
-    return this.sellingPlanAllocationPrices?.price ?? null;
-  }
-
   /*
-    We aim to ascertain whether a compared price exists, which would indicate that the currently selected input has a discount applied to it.
-    If a discount is detected, the discounted price is displayed; otherwise, the regular price is shown.
+    A purchase option with a compare-at price different from its price is discounted: the price shows the option's
+    price with the compare-at price struck through beside it. Any other option shows the price the server rendered.
+    The handles are the price snippet's (snippets/component-product-price.liquid).
   */
   updatePrice() {
-    if (!this.selectedPurchaseOptionComparedAtPrice || this.selectedPurchaseOptionComparedAtPrice === this.selectedPurchaseOptionPrice) {
-      this.showRegularPrice();
-      this.hideSalePrice();
-      this.priceElement.classList.remove('price--on-sale');
-    } else {
-      this.showSalePrice();
-      this.hideRegularPrice();
-      this.priceElement.classList.add('price--on-sale');
+    const price = this.priceElement;
+    if (!price) return;
+
+    const current = price.querySelector('[data-price-current]');
+    const was = price.querySelector('[data-price-was]');
+    const compare = price.querySelector('[data-price-compare]');
+    const label = price.querySelector('[data-price-label]');
+    if (!current || !was || !compare) return;
+
+    // Remember what the server rendered, once, so it can be put back when a discounted option is deselected.
+    if (current.dataset.rendered === undefined) {
+      current.dataset.rendered = current.innerHTML;
+      compare.dataset.rendered = compare.innerHTML;
+      was.dataset.rendered = was.hidden ? 'hidden' : 'shown';
     }
+
+    const optionPrice = this.selectedPurchaseOptionPrice;
+    const optionCompareAtPrice = this.selectedPurchaseOptionComparedAtPrice;
+    const discounted = Boolean(optionCompareAtPrice) && optionCompareAtPrice !== optionPrice;
+
+    if (discounted) {
+      current.innerHTML = optionPrice;
+      compare.innerHTML = optionCompareAtPrice;
+      was.hidden = false;
+    } else {
+      current.innerHTML = current.dataset.rendered;
+      compare.innerHTML = compare.dataset.rendered;
+      was.hidden = was.dataset.rendered === 'hidden';
+    }
+
+    const onSale = !was.hidden;
+    price.classList.toggle('price--on-sale', onSale);
+
+    const saleBadge = price.querySelector('[data-price-sale-badge]');
+    if (saleBadge) saleBadge.hidden = !onSale;
+    if (label) label.textContent = onSale ? label.dataset.saleLabel : label.dataset.regularLabel;
   }
 
-  hideSalePrice() {
-    this.salePriceElement.style.display = 'none';
-  }
-
-  hideRegularPrice() {
-    this.regularPriceElement.style.display = 'none';
-  }
-
-  showRegularPrice() {
-    this.regularPriceElement.style.display = 'block';
-    this.rootElement.querySelector('.price__sale').style.display = 'none';
-  }
-
-  showSalePrice() {
-    this.salePriceElement.style.display = 'block';
-    this.regularPriceValue.innerHTML = this.selectedPurchaseOptionComparedAtPrice;
-    this.salePriceValue.innerHTML = this.selectedPurchaseOptionPrice;
-  }
-
+  /** @returns {NodeListOf<HTMLInputElement>} Every hidden plan field, one per add to cart form. */
   get sellingPlanInputs() {
     return this.rootElement.querySelectorAll('.selected-selling-plan-id');
   }
 
+  /** Writes the chosen plan's id to every hidden plan field. */
   updateSellingPlanInputsValues() {
     this.sellingPlanInputs.forEach((sellingPlanInput) => {
       sellingPlanInput.value = this.sellingPlanInputValue;
     });
   }
 
+  /** @returns {string | null} The chosen plan's id; null for a one-time purchase. */
   get sellingPlanInputValue() {
     return this.selectedPurchaseOption?.dataset.sellingPlanId ?? null;
   }
 
+  /** @returns {HTMLInputElement | null | undefined} The checked radio button in the visible group. */
   get selectedPurchaseOption() {
     return this.visibleSellingPlanForm?.querySelector('input[type="radio"]:checked');
   }
 
-  set selectedPurchaseOption(selectedPurchaseOption) {
-    this._selectedPurchaseOption = selectedPurchaseOption;
-  }
-
-  handleRadioButtonChange(selectedPurchaseOption) {
-    this.selectedPurchaseOption = selectedPurchaseOption;
+  /** A purchase option was chosen: carry its plan into the forms and show its price. */
+  handleRadioButtonChange() {
     this.updateSellingPlanInputsValues();
     this.updatePrice();
   }
 
-  listenToSellingPlanFormRadioButtonChange() {
-    this.visibleSellingPlanForm?.querySelectorAll('input[type="radio"]').forEach((radio) => {
-      radio.addEventListener('change', (event) => {
-        this.handleRadioButtonChange(event.target);
-      });
-    });
-  }
+  /**
+   * One listener for the whole widget. A listener on each radio button, added
+   * again at every variant change, piled up: the tenth variant chosen ran ten
+   * of them for one click.
+   * @param {Event} event
+   */
+  onPurchaseOptionChange = (event) => {
+    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'radio') return;
 
+    this.handleRadioButtonChange();
+  };
+
+  /** Watches for the variant request finishing, which re-renders the price, and applies the chosen option to it again. */
   enablePerformanceObserver() {
     const performanceObserver = new PerformanceObserver((list) => {
       list.getEntries().forEach((entry) => {

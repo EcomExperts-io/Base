@@ -1,0 +1,368 @@
+/* =============================================================================
+   Slideshow
+   ============================================================================= */
+
+/**
+ * Slides in one row that snaps, one on the screen at a time, and the strip
+ * under them. Markup is sections/slideshow.liquid and blocks/_slide.liquid;
+ * behaviour is <slide-show> (section-slideshow.js).
+ *
+ * Each slide is built as the Image banner is (section-image-banner.css):
+ * below 750px the picture is a 4:3 frame and the box overlaps its foot; from
+ * 750px the picture fills the slide, which is at least --slideshow-height
+ * tall and grows with its box. The row stretches every slide to the tallest.
+ */
+.slideshow {
+  --slideshow-height: 56rem;
+  --slideshow-ratio: 4 / 3;
+  --slideshow-overlap: 4.8rem;
+  --slideshow-space: 4.8rem;
+  --slideshow-foot: 2.4rem;
+  --slideshow-box: 62rem;
+  --slideshow-box-padding: 2rem;
+  --slideshow-box-gap: 1.4rem;
+  --slideshow-row-height: 4.4rem;
+  --slideshow-cell: 4.8rem;
+  --slideshow-cell-padding: 1.4rem;
+  --slideshow-cell-gap: 0.8rem;
+  --slideshow-number: 4.4rem;
+  --slideshow-number-least: 2.4rem; /* the smallest target WCAG 2.5.8 allows */
+  --slideshow-caption-padding: 1.2rem;
+
+  display: block; /* <slide-show> is a custom element */
+
+  @media screen and (min-width: 750px) {
+    --slideshow-box-padding: 2.4rem;
+    --slideshow-box-gap: 1.6rem;
+  }
+}
+
+/* Row
+   ========================================================================== */
+.slideshow__row {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.slideshow__row::-webkit-scrollbar {
+  display: none;
+}
+
+.slideshow__slide {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding-block-end: var(--slideshow-foot);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+    min-block-size: calc(var(--slideshow-height) + var(--rule-frame)); /* the photo's height, under the frame rule */
+    padding-block-end: 0;
+  }
+}
+
+/* The slide opens with a frame rule, in the picture's own colours. */
+.slideshow__picture {
+  display: grid;
+  border-block-start: var(--rule-frame) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.slideshow__picture .picture {
+  aspect-ratio: var(--slideshow-ratio);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: auto;
+  }
+}
+
+/* With no picture, Shopify's lifestyle drawing fills the frame on the picture's own ground. */
+.slideshow__placeholder {
+  display: flex;
+  min-block-size: 0;
+  overflow: hidden;
+  aspect-ratio: var(--slideshow-ratio);
+  background: var(--color-surface);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: auto;
+  }
+}
+
+.slideshow__placeholder-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+}
+
+.slideshow__inner {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  margin-block-start: calc(-1 * var(--slideshow-overlap));
+
+  @media screen and (min-width: 750px) {
+    margin-block-start: 0;
+    padding-block: var(--slideshow-space);
+  }
+}
+
+.slideshow__slide--box-right .slideshow__inner {
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+  }
+}
+
+.slideshow__box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--slideshow-box-gap);
+  inline-size: 100%;
+  padding: var(--slideshow-box-padding);
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    align-items: flex-start;
+    max-inline-size: var(--slideshow-box);
+  }
+}
+
+/* Strip: pause, caption, the numbers, back and next
+   ========================================================================== */
+
+/* Below 750px the strip takes two lines: the caption across the screen, then the pause cell, the numbers and the arrows.
+   The grid lifts the caption above the pause cell; it takes no focus, so the keyboard still meets the cells in the order seen. */
+.slideshow__strip {
+  border-block-start: var(--rule-frame) solid var(--color-line);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.slideshow__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+
+  @media screen and (min-width: 750px) {
+    display: flex;
+    align-items: stretch;
+    max-inline-size: calc(var(--container-max-width) + 2 * var(--container-gutter));
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+}
+
+.slideshow__caption {
+  display: flex;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--slideshow-row-height);
+  padding-inline: var(--slideshow-caption-padding);
+
+  @media screen and (min-width: 750px) {
+    flex: 1 1 auto;
+  }
+}
+
+/* With no caption on any slide a phone keeps only the cells' line; from 750px the empty caption still spaces the cells apart. */
+.slideshow__bar--no-caption .slideshow__caption {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: flex;
+  }
+}
+
+.slideshow__bar--no-caption .slideshow__toggle,
+.slideshow__bar--no-caption .slideshow__controls {
+  border-block-start: 0;
+}
+
+.slideshow__toggle + .slideshow__caption {
+  @media screen and (min-width: 750px) {
+    border-inline-start: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+/* The numbers keep to the second column, so with no pause cell the first one is empty and takes no room. */
+.slideshow__controls {
+  display: flex;
+  grid-column: 2;
+  border-block-start: var(--rule-thin) solid var(--color-surface);
+
+  @media screen and (min-width: 750px) {
+    flex: none;
+    border-block-start: 0;
+  }
+}
+
+/* From 750px the strip's cells sit inside the page's width, ruled at both ends. */
+.slideshow__bar > :first-child {
+  @media screen and (min-width: 750px) {
+    border-inline-start: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+.slideshow__bar > :last-child {
+  @media screen and (min-width: 750px) {
+    border-inline-end: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+.slideshow__cell {
+  display: flex;
+  flex: none;
+  gap: var(--slideshow-cell-gap);
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--slideshow-cell);
+  min-block-size: var(--slideshow-row-height);
+  padding-block: 0;
+  padding-inline: var(--slideshow-cell-padding);
+  border: 0;
+  border-inline-start: var(--rule-thin) solid var(--color-surface);
+  font: inherit;
+  background: var(--color-text);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.slideshow__cell:focus-visible {
+  outline: var(--rule-control) solid var(--color-surface);
+  outline-offset: calc(var(--rule-control) * -2);
+}
+
+@media (hover: hover) {
+  .slideshow__cell:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+/* A line's first cell has no rule before it: on a phone that is the screen's edge. */
+.slideshow__toggle,
+.slideshow__controls > :first-child {
+  border-inline-start: 0;
+}
+
+.slideshow__controls > :first-child {
+  @media screen and (min-width: 750px) {
+    border-inline-start: var(--rule-thin) solid var(--color-surface);
+  }
+}
+
+.slideshow__toggle ~ .slideshow__controls > :first-child {
+  border-inline-start: var(--rule-thin) solid var(--color-surface);
+}
+
+.slideshow__toggle {
+  border-block-start: var(--rule-thin) solid var(--color-surface);
+
+  @media screen and (min-width: 750px) {
+    border-block-start: 0;
+  }
+}
+
+/* Six numbers, the pause cell and the arrows share a phone's line: they narrow to fit, down to a 24px target. */
+.slideshow__number {
+  flex: 0 1 var(--slideshow-number);
+  min-inline-size: var(--slideshow-number-least);
+  padding-inline: 0;
+
+  @media screen and (min-width: 750px) {
+    flex: none;
+    min-inline-size: var(--slideshow-number);
+  }
+}
+
+.slideshow__step {
+  flex: 0 1 var(--slideshow-cell);
+  min-inline-size: var(--slideshow-number-least);
+  padding-inline: 0;
+
+  @media screen and (min-width: 750px) {
+    flex: none;
+    min-inline-size: var(--slideshow-cell);
+  }
+}
+
+/* The showing slide's number, and the play cell of a paused slideshow, turn light on the dark strip. */
+.slideshow__number[aria-pressed='true'],
+.slideshow__toggle[data-paused] {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.slideshow__number[aria-pressed='true']:focus-visible,
+.slideshow__toggle[data-paused]:focus-visible {
+  outline-color: var(--color-text);
+}
+
+.slideshow__icon {
+  flex: none;
+}
+
+.slideshow__toggle .slideshow__icon--play,
+.slideshow__toggle[data-paused] .slideshow__icon--pause {
+  display: none;
+}
+
+.slideshow__toggle[data-paused] .slideshow__icon--play {
+  display: block;
+}
+
+/* On a phone the space between the numbers and the arrows. */
+.slideshow__gap {
+  flex: 1;
+  border-inline-start: var(--rule-thin) solid var(--color-surface);
+
+  @media screen and (min-width: 750px) {
+    display: none;
+  }
+}
+
+/* In the theme editor, a slideshow with no slide says how to add one. */
+.slideshow__empty {
+  margin: 0;
+  padding-block: var(--slideshow-space);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slideshow__row {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Without scripts the row still swipes, but nothing could press the cells or change the caption:
+   the strip keeps a lone slide's caption and drops the others, which would name the wrong slide. */
+@media (scripting: none) {
+  .slideshow__cell,
+  .slideshow__controls,
+  .slideshow__caption-text:not(:only-child) {
+    display: none;
+  }
+}

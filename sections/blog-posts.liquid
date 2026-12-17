@@ -1,0 +1,220 @@
+{%- comment -%}
+  The latest posts of a blog the merchant picks, as the cards of the blog
+  page, under a heading and "View all". For any page; the blog's own page is
+  sections/blog.liquid. With no blog picked, the "News" blog every store
+  starts with. With nothing to show the storefront gets nothing and the
+  theme editor a line saying what to add.
+{%- endcomment -%}
+
+{{ 'component-list-head.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-blog-posts.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  # A blog picker cannot have a default: with none picked, the blog every store starts with, if the merchant kept it.
+  assign source = section.settings.blog
+  if source == blank
+    assign source = blogs.news
+  endif
+
+  assign posts_count = section.settings.posts_to_show | plus: 0
+
+  # A card's picture loads at once only in the page's first section; lower down it waits until it is near.
+  assign index_offset = 99
+  if section.index == 1
+    assign index_offset = 0
+  endif
+
+  # The cards' titles sit under the section's heading, or stand in its place when there is none.
+  assign card_heading_level = 2
+  if section.settings.heading != blank
+    assign card_heading_level = 3
+  endif
+-%}
+
+{%- capture cards -%}
+  {%- if source.articles_count > 0 -%}
+    {%- for post in source.articles limit: posts_count -%}
+      {%- assign card_index = forloop.index | plus: index_offset -%}
+      {% render 'component-article-card',
+        article: post,
+        show_image: section.settings.show_image,
+        show_date: section.settings.show_date,
+        show_author: section.settings.show_author,
+        show_comment_count: section.settings.show_comment_count,
+        mono: section.settings.black_and_white,
+        heading_level: card_heading_level,
+        index: card_index,
+        columns: posts_count
+      %}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign cards = cards | strip -%}
+
+{%- if cards != blank or request.design_mode -%}
+  <div
+    class="blog-posts palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      --blog-posts-columns: {{ posts_count }};
+    "
+  >
+    <div class="blog-posts__inner container">
+      {%- assign show_view_all = false -%}
+      {%- if section.settings.show_view_all and cards != blank -%}
+        {%- assign show_view_all = true -%}
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank or show_view_all -%}
+        <div class="list-head">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="list-head__title">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if show_view_all -%}
+            <a class="list-head__all" href="{{ source.url }}">
+              {{- 'collection.view_all' | t -}}
+              <span class="visually-hidden">: {{ source.title | escape }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if cards != blank -%}
+        <ul class="blog-posts__row" role="list">
+          {{ cards }}
+        </ul>
+      {%- else -%}
+        <p class="blog-posts__empty">{{ 'editor.blog_posts_empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.blog_posts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.blog_posts.blog",
+      "info": "t:sections.blog_posts.blog_info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:sections.blog_posts.default_heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:settings.show_view_all",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "posts_to_show",
+      "options": [
+        { "value": "2", "label": "t:options.2_posts" },
+        { "value": "3", "label": "t:options.3_posts" },
+        { "value": "4", "label": "t:options.4_posts" }
+      ],
+      "default": "3",
+      "label": "t:sections.blog_posts.posts_to_show",
+      "info": "t:sections.blog_posts.posts_to_show_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:settings.show_image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:settings.show_date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:settings.show_author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comment_count",
+      "label": "t:settings.show_comment_count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:settings.show_images_in_black_and_white",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.blog_posts"
+    }
+  ]
+}
+{% endschema %}

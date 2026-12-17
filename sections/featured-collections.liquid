@@ -1,201 +1,221 @@
-{% comment %} /sections/featured-collections.liquid {% endcomment %}
+{%- comment -%}
+  "Collection list" in the theme editor: the collections a merchant picks,
+  as the cells of the collection list page, under a heading and "View all".
+  For any page; the page of all collections is sections/collections.liquid.
+  With none picked, the store's collections, one row's worth. With nothing
+  to show the storefront gets nothing and the theme editor a line saying
+  what to add.
+{%- endcomment -%}
 
+{{ 'component-list-head.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-collection-card.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-fit-text.js' | asset_url }}" type="module"></script>
 {{ 'section-featured-collections.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign heading = section.settings.heading
-  assign subheading = section.settings.subheading
-  assign collections_to_show = section.blocks.size
-  assign heading_alignment = section.settings.heading_alignment
-  assign style = section.settings.style
-  assign grid_gap = section.settings.grid_gap
-  assign hide_shop_now = section.settings.hide_shop_now
+  case section.settings.picture_shape
+    when 'square'
+      assign picture_ratio = '1 / 1'
+    when 'portrait'
+      assign picture_ratio = '4 / 5'
+    else
+      assign picture_ratio = '4 / 3'
+  endcase
+
+  assign columns = section.settings.columns_desktop | plus: 0
+
+  # A card's pictures load at once only in the first row of the page's first section; lower down they wait until they are near.
+  assign index_offset = 99
+  if section.index == 1
+    assign index_offset = 0
+  endif
+
+  # The cells' names sit under the section's heading, or stand in its place when there is none.
+  assign card_heading_level = 2
+  if section.settings.heading != blank
+    assign card_heading_level = 3
+  endif
 -%}
 
-{%- if collections_to_show > 0 -%}
-  <div class="color-{{ section.settings.color_scheme }} featured-collections-section">
-    <div class="page-width">
-      <div
-        class="featured-collections__header"
-        style="text-align: {{ heading_alignment }};"
-      >
-      {%- if heading != blank -%}
-        <h2 class="featured-collections__heading">{{ heading | escape }}</h2>
-      {%- endif -%}
-      {%- if subheading != blank -%}
-        <p class="featured-collections__subheading">{{ subheading | escape }}</p>
-      {%- endif -%}
-    </div>
+{%- capture cards -%}
+  {%- if section.settings.collections.count > 0 -%}
+    {%- for listed in section.settings.collections -%}
+      {%- assign card_index = forloop.index | plus: index_offset -%}
+      {% render 'component-collection-card',
+        collection: listed,
+        mono: section.settings.black_and_white,
+        index: card_index,
+        columns: columns,
+        heading_level: card_heading_level
+      %}
+    {%- endfor -%}
+  {%- else -%}
+    {%- for listed in collections limit: columns -%}
+      {%- assign card_index = forloop.index | plus: index_offset -%}
+      {% render 'component-collection-card',
+        collection: listed,
+        mono: section.settings.black_and_white,
+        index: card_index,
+        columns: columns,
+        heading_level: card_heading_level
+      %}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign cards = cards | strip -%}
 
-    <div class="featured-collections__grid" style="gap: {{ grid_gap }}px;">
-      {%- for block in section.blocks -%}
-        {%- assign collection = block.settings.collection -%}
-        {%- assign custom_image = block.settings.custom_image -%}
-        {%- assign custom_title = block.settings.custom_title -%}
-        {%- assign collection_image = custom_image | default: collection.featured_image | default: collection.image -%}
-        {%- assign display_title = custom_title | default: collection.title -%}
-
-        <div class="featured-collections__card grid__item" {{ block.shopify_attributes }}>
-          <a
-            href="{{ collection.url | default: '#' }}"
-            class="collection-card__link {% if style == 'style2' %} collection-card__link--below{% endif %}"
-          >
-            <div class="collection-card__image-wrapper media--portrait {% if collection_image == blank %} placeholder {% endif %}">
-              {%- if collection_image != blank -%}
-                <img
-                  srcset="
-                    {%- if collection_image.width >= 165 -%}{{ collection_image | image_url: width: 165 }} 165w,{%- endif -%}
-                    {%- if collection_image.width >= 360 -%}{{ collection_image | image_url: width: 360 }} 360w,{%- endif -%}
-                    {%- if collection_image.width >= 533 -%}{{ collection_image | image_url: width: 533 }} 533w,{%- endif -%}
-                    {%- if collection_image.width >= 720 -%}{{ collection_image | image_url: width: 720 }} 720w,{%- endif -%}
-                    {{ collection_image | image_url }} {{ collection_image.width }}w
-                  "
-                  src="{{ collection_image | image_url: width: 533 }}"
-                  sizes="(min-width: 990px) calc(var(--page-width) / 5 - 20px), (min-width: 769px) calc(100vw / 2 - 2rem), calc(100vw - 2rem)"
-                  alt="{{ collection_image.alt | escape }}"
-                  loading="lazy"
-                  width="{{ collection_image.width }}"
-                  height="{{ collection_image.height }}"
-                  class="collection-card__image"
-                >
-              {%- else -%}
-                {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg collection-card__image' }}
-              {%- endif -%}
-            </div>
-            {%- if style == 'style2' -%}
-              <div class="collection-card__info collection-card__info--below">
-                <h3 class="collection-card__title">
-                  {{ display_title | default: 'Collection Title' }}
-                </h3>
-                {%- unless hide_shop_now -%}
-                  <span class="collection-card__shop-now">Shop Now</span>
-                {%- endunless -%}
-              </div>
-            {%- else -%}
-              <div class="collection-card__info">
-                <h3 class="collection-card__title">
-                  {{ display_title | default: 'Collection Title' }}
-                </h3>
-                {%- unless hide_shop_now -%}
-                  <span class="collection-card__shop-now">Shop Now</span>
-                {%- endunless -%}
-              </div>
-            {%- endif -%}
-          </a>
+{%- if cards != blank or request.design_mode -%}
+  <div
+    class="featured-collections palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      --featured-collections-columns: {{ columns }};
+      --collection-card-picture-ratio: {{ picture_ratio }};
+    "
+  >
+    <div class="featured-collections__inner container">
+      {%- if section.settings.heading != blank or section.settings.show_view_all -%}
+        <div class="list-head">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="list-head__title">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.show_view_all -%}
+            <a class="list-head__all" href="{{ routes.collections_url }}">
+              {{- 'collection.view_all' | t -}}
+              <span class="visually-hidden">
+                {%- if section.settings.heading != blank -%}
+                  : {{ section.settings.heading | escape }}
+                {%- else -%}
+                  : {{ 'collection.list_title' | t }}
+                {%- endif -%}
+              </span>
+            </a>
+          {%- endif -%}
         </div>
-      {%- endfor -%}
-    </div>
+      {%- endif -%}
+
+      {%- if cards != blank -%}
+        <ul class="featured-collections__grid" role="list">
+          {{ cards }}
+        </ul>
+      {%- else -%}
+        <p class="featured-collections__empty">{{ 'editor.collection_list_empty' | t }}</p>
+      {%- endif -%}
     </div>
   </div>
 {%- endif -%}
 
 {% schema %}
 {
-  "name": "t:names.featured_collections",
+  "name": "t:names.collection_list",
   "tag": "section",
-  "class": "featured-collections",
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:settings.collections",
+      "info": "t:sections.featured_collections.collections_info",
+      "limit": 12
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "t:general.heading",
-      "default": "Find the perfect fit for your game"
-    },
-    {
-      "type": "text",
-      "id": "subheading",
-      "label": "t:labels.subheading",
-      "default": "Browse through our collections"
-    },
-    {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "t:labels.heading_alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:options.alignment.left"
-        },
-        {
-          "value": "center",
-          "label": "t:options.alignment.center"
-        },
-        {
-          "value": "right",
-          "label": "t:options.alignment.right"
-        }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "select",
-      "id": "style",
-      "label": "t:labels.card_style",
-      "options": [
-        { "value": "style1", "label": "t:options.style_1_text_button_above_or_overlay" },
-        { "value": "style2", "label": "t:options.style_2_text_button_below_image" }
-      ],
-      "default": "style2"
-    },
-    {
-      "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap_2",
-      "default": 25,
-      "unit": "px",
-      "min": 0,
-      "max": 40,
-      "step": 1
+      "label": "t:settings.heading",
+      "default": "t:sections.featured_collections.default_heading"
     },
     {
       "type": "checkbox",
-      "id": "hide_shop_now",
-      "label": "t:labels.hide_shop_now_button",
+      "id": "show_view_all",
+      "label": "t:settings.show_view_all",
       "default": true
-    }
-  ],
-  "blocks": [
+    },
     {
-      "type": "collection_card",
-      "name": "t:names.collection_card",
-      "limit": 5,
-      "settings": [
-        {
-          "type": "collection",
-          "id": "collection",
-          "label": "t:general.collection"
-        },
-        {
-          "type": "image_picker",
-          "id": "custom_image",
-          "label": "t:labels.custom_image_optional",
-          "info": "t:info.overrides_the_collection_image_if_set"
-        },
-        {
-          "type": "text",
-          "id": "custom_title",
-          "label": "t:labels.custom_title_optional",
-          "info": "t:info.overrides_the_collection_title_if_set"
-        }
-      ]
+      "type": "select",
+      "id": "columns_desktop",
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "3",
+      "label": "t:settings.columns_on_desktop"
+    },
+    {
+      "type": "select",
+      "id": "picture_shape",
+      "options": [
+        { "value": "landscape", "label": "t:options.landscape" },
+        { "value": "square", "label": "t:options.square" },
+        { "value": "portrait", "label": "t:options.portrait" }
+      ],
+      "default": "portrait",
+      "label": "t:settings.image_shape",
+      "info": "t:settings.image_shape_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "default": false,
+      "label": "t:settings.show_images_in_black_and_white"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
     }
   ],
   "presets": [
     {
-      "name": "t:names.featured_collections",
-      "blocks": [
-        { "type": "collection_card" },
-        { "type": "collection_card" },
-        { "type": "collection_card" },
-        { "type": "collection_card" },
-        { "type": "collection_card" }
-      ]
+      "name": "t:names.collection_list"
     }
   ]
 }

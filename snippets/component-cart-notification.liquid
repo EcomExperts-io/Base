@@ -1,188 +1,107 @@
 {% doc %}
-  Renders an add-to-cart notification panel with product summary, actions, and
-  links to cart/checkout. Uses a color scheme and adapts layout to header type.
+  The "added to cart" notice, shown under the header when the cart type is
+  "notification": a panel with a head, the product that was added, and the
+  ways on. It is a native popover: the browser puts it above
+  the page, closes it on Escape or a click elsewhere, and leaves the
+  shopper's focus where it was. The <cart-notification> element
+  (component-cart-notification.js) fills it from the cart engine's
+  `cart:change` event and shows it.
 
-  @param {string} [color_scheme] - Optional color scheme handle for the wrapper
-  @param {string} [desktop_menu_type] - If not 'drawer', uses page-width wrapper
+  The status line is outside the popover, so the message is announced while
+  the popover is still hidden.
+
+  @param {string} [color_scheme] - Colour scheme handle for the panel
 
   @example
-  {% render 'component-cart-notification', color_scheme: 'primary' %}
+  {% render 'component-cart-notification', color_scheme: 'scheme-1' %}
 {% enddoc %}
-{% stylesheet %}
-  .cart-notification-wrapper {
-    position: relative;
-    display: block;
-  }
-  .cart-notification:not(.cart-notification-open) {
-    display: none;
-  }
-  .cart-notification {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    border: 1px solid rgba(var(--color-foreground), 0.2);
-    box-shadow: 0 4px 10px rgba(var(--color-shadow), 0.1);
-    padding: 1.5rem 2rem;
-    max-width: 350px;
-    box-sizing: border-box;
-    transform: translateY(-100%);
-    visibility: hidden;
-  }
-  .cart-notification.cart-notification-open {
-    transform: translateY(0);
-    transition: transform 200ms ease, visibility 0s;
-    visibility: visible;
-  }
-  .cart-notification__header {
-    display: flex;
-    justify-content: space-between;
-  }
-  .cart-notification__heading {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 14px;
-    font-weight: normal;
-    margin: 0;
-  }
-  .cart-notification__heading svg {
-    width: 15px;
-    height: auto;
-  }
-  button.cart-notification__close {
-    background: transparent;
-    border: 0;
-    margin-top: -1rem;
-    margin-right: -1.5rem;
-    cursor: pointer;
-  }
-  .cart-notification-product {
-    align-items: flex-start;
-    display: flex;
-    padding-block: 2rem;
-  }
 
-  .cart-notification-product dl {
-    margin-block: 0;
-  }
+{%- comment -%}
+  Test cases: a product with no picture (the frame goes), one with no
+  options (no option lines), a long name (wraps), a cart of 120 (the count
+  in "View cart" grows the button, never cuts).
+{%- endcomment -%}
 
-  .cart-notification-product__image {
-    display: inline-flex;
-    margin-right: 1rem;
-  }
-  .caption-with-letter-spacing {
-    font-size: 10px;
-    letter-spacing: 0.05rem;
-    text-transform: uppercase;
-    opacity: 0.7;
-    margin-top: 0;
-  }
-  .cart-notification-product__name {
-    font-size: 15px;
-    font-weight: normal;
-    margin-block: 0 10px;
-    line-height: 1.35;
-  }
-  .cart-notification .product-option {
-    font-size: 14px;
-    word-break: break-word;
-    line-height: 1.2;
-    margin-top: 4px;
-  }
-  .cart-notification .product-option * {
-    display: inline;
-    margin: 0;
-  }
-  .cart-notification-button,
-  #cart-notification-form button {
-    display: block;
-    width: 100%;
-    padding: 12px 18px;
-    text-decoration: none;
-    text-align: center;
-    font-weight: 400;
-    margin: 0 auto 10px;
-    border: 1px solid rgb(var(--color-button));
-    background: transparent;
-    color: rgb(var(--color-button));
-    font-size: 14px;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-    box-sizing: border-box;
-  }
-  #cart-notification-form button {
-    border: 1px solid rgb(var(--color-button));
-    background: rgb(var(--color-button));
-    color: rgb(var(--color-button-text));
-  }
-  .cart-notification-continue_shopping {
-    background: transparent;
-    border: 0;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 0.1em;
-    text-align: center;
-    width: 100%;
-    font-size: 15px;
-    cursor: pointer;
-  }
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-cart-notification.css' | asset_url | stylesheet_tag }}
 
-  @media screen and (min-width: 769px) {
-    .cart-notification {
-      right: 20px;
-    }
-  }
-  @media screen and (max-width: 768px) {
-    .cart-notification {
-      width: 100%;
-      max-width: 100%;
-    }
-  }
-{% endstylesheet %}
+{%- liquid
+  comment
+    The shop's own money format, for the price the script prints: with the currency code when the theme setting asks for it.
+  endcomment
+  assign money_format = shop.money_format
+  if settings.show_currency_code
+    assign money_format = shop.money_with_currency_format
+  endif
+-%}
 
-<cart-notification class="cart-notification-wrapper{% if desktop_menu_type != 'drawer' %} page-width{% endif %}">
+<cart-notification
+  class="cart-notification-host"
+  data-added-text="{{ 'cart.item_added' | t }}"
+  data-money-format="{{ money_format | strip_html | escape }}"
+>
+  <p class="visually-hidden" role="status" data-cart-notification-status></p>
+
   <div
-    id="cart-notification"
-    class="cart-notification {% if color_scheme %} color-{{ color_scheme }} gradient{% endif %}"
-    aria-modal="true"
-    aria-label="{{ 'general.cart.item_added' | t }}"
+    id="CartNotification"
+    class="cart-notification{% if color_scheme != blank %} palette-{{ color_scheme }}{% endif %}"
     role="dialog"
-    tabindex="-1"
+    aria-labelledby="CartNotificationHeading"
+    popover
   >
-    <div class="cart-notification__header">
-      <h2 class="cart-notification__heading">
-        {{- 'icon-checkmark.svg' | inline_asset_content -}}
-        {{ 'general.cart.item_added' | t }}
+    <div class="cart-notification__head">
+      <h2 id="CartNotificationHeading" class="cart-notification__heading">
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 13l6 6L22 6"/>
+        </svg>
+        {{ 'cart.item_added' | t }}
       </h2>
       <button
         type="button"
         class="cart-notification__close"
         aria-label="{{ 'accessibility.close' | t }}"
+        popovertarget="CartNotification"
+        popovertargetaction="hide"
       >
-        {{- 'icon-close.svg' | inline_asset_content -}}
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 4l18 18M22 4L4 22"/>
+        </svg>
       </button>
     </div>
-    <div id="cart-notification-product" class="cart-notification-product"></div>
-    <div class="cart-notification__links">
-      <a
-        href="{{ routes.cart_url }}"
-        class="cart-notification-button"
-      >
-        {{ 'general.cart.view_empty_cart' | t }} (<span
-          data-cart-count
-          id="cart-notification-count"
-        ></span
-        >)
+
+    <div class="cart-notification__product" data-cart-notification-product></div>
+
+    <div class="cart-notification__actions">
+      <a href="{{ routes.cart_url }}" class="cart-notification__action button button--outline">
+        <span>{{ 'cart.view' | t }} (<span data-cart-notification-count>{{ cart.item_count }}</span>)</span>
       </a>
-      <form action="{{ routes.cart_url }}" method="post" id="cart-notification-form">
-        <button name="checkout">
-          {{ 'sections.cart.checkout' | t }}
+      <form class="cart-notification__action" action="{{ routes.cart_url }}" method="post">
+        <button type="submit" name="checkout" class="button button--full">
+          {{ 'cart.checkout' | t }}
         </button>
       </form>
-      <button class="cart-notification-continue_shopping" type="button">
-        {{ 'general.continue_shopping' | t }}
-      </button>
     </div>
+
+    <button
+      type="button"
+      class="cart-notification__continue"
+      popovertarget="CartNotification"
+      popovertargetaction="hide"
+    >
+      {{ 'actions.continue_shopping' | t }}
+    </button>
   </div>
+
+  <template data-cart-notification-template>
+    <figure class="cart-notification__picture picture picture--whole picture--small palette-{{ settings.picture_color_scheme }}" data-image>
+      <div class="picture__frame"></div>
+    </figure>
+    <div class="cart-notification__details">
+      <h3 class="cart-notification__name" data-title></h3>
+      <p class="cart-notification__price" data-price></p>
+      <dl class="cart-notification__options" data-options></dl>
+    </div>
+  </template>
 </cart-notification>
+
 <script src="{{ 'component-cart-notification.js' | asset_url }}" type="module"></script>

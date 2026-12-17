@@ -1,119 +1,83 @@
+/* =============================================================================
+   Price
+   ============================================================================= */
+
+/**
+ * What a product costs now and, on sale, what it cost before, with a unit
+ * price when Shopify has one. Markup is
+ * snippets/component-product-price.liquid. The plain size is for a list
+ * (search suggestions); --large is the product page's.
+ */
 .price {
-  font-size: 1.8rem;
-  letter-spacing: 0.8px;
-  line-height: 1.5;
-  color: rgb(var(--color-foreground));
+  --price-gap: 1.2rem;
+  --price-row-gap: 0.6rem;
+  --price-size: var(--type-size-body);
+  --price-was-size: var(--type-size-small);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--price-row-gap) var(--price-gap);
+  font-weight: var(--type-label-weight);
+  font-size: var(--price-size);
+  line-height: 1.2;
+  color: var(--color-text);
 }
 
-.price > * {
-  display: inline-block;
-  vertical-align: top;
-}
-
-.price.price--unavailable {
-  visibility: hidden;
-}
-
-.price--end {
-  text-align: right;
-}
-
-.price .price-item {
-  display: inline-block;
-  margin: 0 10px 0 0;
-}
-
-.price__regular .price-item--regular {
-  margin-right: 0;
-}
-
-.price:not(.price--show-badge) .price-item--last:last-of-type {
-  margin: 0;
-}
-
-@media screen and (min-width: 769px) {
-  .price {
-    margin-bottom: 0;
-  }
-}
-
+/* The product page's price: the heading step under the title. */
 .price--large {
-  font-size: 16px;
-  line-height: 1.5;
-}
+  --price-size: var(--type-size-subtitle);
+  --price-was-size: var(--type-size-body);
 
-@media screen and (min-width: 769px) {
-  .price--large {
-    font-size: 18px;
+  font-weight: var(--type-body-weight);
+  line-height: 1.3;
+
+  @media screen and (min-width: 750px) {
+    --price-gap: 1.2rem;
+    --price-size: 2rem;
   }
 }
 
-.price--sold-out .price__availability,
-.price__regular {
-  display: block;
-}
-
-.price__sale,
-.price__availability,
-.price .price__badge-sale,
-.price .price__badge-sold-out,
-.price--on-sale .price__regular,
-.price--on-sale .price__availability {
+/* The "was" price is always in the markup, so a script can reveal it; `hidden` must win over the flex item. */
+.price__was[hidden] {
   display: none;
 }
 
-.price--sold-out .price__badge-sold-out,
-.price--on-sale .price__badge-sale,
-.volume-pricing--sale-badge .price__badge-sale {
-  display: inline-block;
-}
-
-.volume-pricing--sale-badge .price__badge-sale {
-  margin-left: 0.5rem;
-}
-
-.price--on-sale .price__sale {
-  display: flex;
-  flex-direction: row-reverse;
-  /* flex-wrap: wrap; */
-}
-
-.price--center {
-  display: initial;
-  justify-content: center;
-}
-
-.price--on-sale .price-item--regular {
+.price__compare {
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-body-weight);
+  font-size: var(--price-was-size);
+  letter-spacing: 0;
   text-decoration: line-through;
-  color: rgba(var(--color-foreground), 0.75);
+  color: var(--color-muted);
 }
 
-.price.price--on-sale.price--show-badge {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+.price__unit {
+  font-weight: var(--type-body-weight);
+  font-size: var(--type-size-note);
+  letter-spacing: 0;
+  color: var(--color-muted);
 }
 
-.price-item--sale {
-  order: -1;
+/* "Sale" is filled with the ink; "Sold out" is only drawn, so the two never read alike. */
+.price__badge {
+  align-self: center;
+  padding: 0.2rem 0.8rem;
+  border: var(--rule-thin) solid var(--color-text);
+  border-radius: var(--radius-small);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+  line-height: 1.5;
+  background: var(--color-text);
+  color: var(--color-surface);
 }
 
-.unit-price {
-  display: block;
-  font-size: 11px;
-  line-height: 1.2;
-  margin-top: 2px;
-  text-transform: uppercase;
-  color: rgba(var(--color-foreground), 0.7);
+.price__badge--sold-out {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
-.visually-hidden {
-  position: absolute !important;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  clip: rect(0 0 0 0);
-  word-wrap: normal !important;
+
+.price__badge[hidden] {
+  display: none;
 }

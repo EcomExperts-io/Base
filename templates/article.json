@@ -7,53 +7,21 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
     "main": {
       "type": "article",
       "blocks": {
-        "featured_image": {
-          "type": "featured_image",
-          "settings": {
-            "image_height": "large"
-          }
-        },
-        "title": {
-          "type": "title",
-          "settings": {
-            "title_color": "#121212",
-            "title_alignment": "left",
-            "title_font_size": 40,
-            "title_font_weight": "300",
-            "blog_show_date": true,
-            "blog_show_author": false
-          }
-        },
         "share": {
           "type": "share",
-          "settings": {
-            "share_label": "Share"
-          }
-        },
-        "content": {
-          "type": "content",
-          "settings": {
-            "content_color": "#121212",
-            "content_alignment": "left",
-            "content_font_weight": "300"
-          }
+          "settings": {}
         }
       },
       "block_order": [
-        "featured_image",
-        "title",
-        "share",
-        "content"
+        "share"
       ],
       "settings": {
-        "back_button_alignment": "center",
-        "padding_top": 64,
-        "padding_bottom": 64
+        "show_author": false
       }
     }
   },

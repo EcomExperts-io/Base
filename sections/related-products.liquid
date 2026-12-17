@@ -1,294 +1,55 @@
-{% comment %}
-  Related Products Section
-  
-  Displays product recommendations based on Shopify's recommendation algorithm.
-  Automatically shows related products on product pages.
-{% endcomment %}
+{%- comment -%}
+  "You may also like": Shopify's recommendations for the product, as label
+  cards. The recommendations element asks Shopify for them when the section
+  comes near the screen, so the first render is empty and the section draws
+  nothing until there is something to show. The element stays in the layout
+  with no height while it waits: an element that is not displayed is never
+  seen coming, and would never ask. The colour scheme and the padding are on
+  the band inside it, which only exists once there are products.
 
+  The cards are the `_product-card` block, placed once: its rows are set on
+  it, as on a collection page. They are the collection page's grid
+  (`product-card-grid`, assets/component-product-card.css): two columns on
+  a phone, the chosen number from 750px.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
 {{ 'component-product-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-product-price.css' | asset_url | stylesheet_tag }}
+{{ 'section-related-products.css' | asset_url | stylesheet_tag }}
 
-{% style %}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-
-  .related-products {
-    display: block;
-    position: relative;
-  }
-
-  .related-products__heading {
-    margin: 0 0 3.2rem;
-    text-align: center;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    line-height: 1.2;
-  }
-
-  .related-products__heading.h0 {
-    font-size: 3.6rem;
-  }
-
-  .related-products__heading.h1 {
-    font-size: 2.8rem;
-  }
-
-  .related-products__heading.h2 {
-    font-size: 2rem;
-  }
-
-  /* Grid Layout */
-  .related-products__grid {
-    display: grid;
-    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
-    gap: 2rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Carousel Layout */
-  .related-products__carousel-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 1.6rem;
-  }
-
-  .related-products__carousel {
-    flex: 1;
-    overflow: hidden;
-  }
-
-  .related-products__carousel .swiper-wrapper {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .related-products__carousel .swiper-slide {
-    height: auto;
-  }
-
-  .related-products__nav {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    background: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    color: #000000;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    z-index: 1;
-  }
-
-  .related-products__nav.swiper-button-next, 
-  .related-products__nav.swiper-button-prev {
-    top: 40% !important;
-  }
-
-  .related-products__nav::after,
-  .related-products__nav::before {
-    display: none !important;
-    content: none !important;
-  }
-
-  .related-products__nav svg {
-    width: 20px;
-    height: 20px;
-    display: block;
-    color: #121212;
-    transition: color 0.2s ease;
-  }
-
-  .related-products__nav:hover {
-    background: #f8f8f8;
-    border-color: #d0d0d0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    transform: scale(1.05);
-  }
-
-  .related-products__nav:hover svg {
-    color: #000000;
-  }
-
-  .related-products__nav.swiper-button-disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    pointer-events: unset;
-  }
-
-  .related-products__nav.swiper-button-disabled:hover {
-    background: #ffffff;
-    border-color: #e0e0e0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    transform: none;
-  }
-
-  .no-recommendations {
-    display: flex;
-    justify-content: center;
-  }
-
-  @media screen and (max-width: 989px) {
-    .related-products__grid {
-      grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
-      gap: 1.2rem;
-    }
-
-    .related-products__nav {
-      display: none !important;
-    }
-
-    .related-products__carousel-wrapper {
-      gap: 0;
-    }
-  }
-
-  @media screen and (max-width: 749px) {
-    .related-products__heading.h0 {
-      font-size: 2.8rem;
-    }
-
-    .related-products__heading.h1 {
-      font-size: 2.2rem;
-    }
-
-    .related-products__heading.h2 {
-      font-size: 1.6rem;
-    }
-
-    .related-products__heading {
-      margin-bottom: 2.4rem;
-    }
-  }
-
-  @media screen and (min-width: 768px) and (max-width: 1023px) {
-    .related-products__nav {
-      width: 36px;
-      height: 36px;
-    }
-
-    .related-products__nav svg {
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  @media screen and (min-width: 1024px) and (max-width: 1279px) {
-    .related-products__nav {
-      width: 40px;
-      height: 40px;
-    }
-
-    .related-products__nav svg {
-      width: 19px;
-      height: 19px;
-    }
-  }
-{% endstyle %}
-
-{%- liquid
-  assign products_to_show = section.settings.products_to_show
-  assign layout_style = section.settings.layout_style | default: 'grid'
--%}
-
-<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
-  {% if layout_style == 'carousel' %}
-    <related-products-carousel data-section-id="{{ section.id }}">
-      <product-recommendations
-        class="related-products page-width isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-        data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ products_to_show }}&intent=related"
-        data-layout="{{ layout_style }}"
-      >
-        {% if recommendations.performed and recommendations.products_count > 0 %}
-          <h2 class="related-products__heading {{ section.settings.heading_size }}">
-            {{ section.settings.heading }}
-          </h2>
-          <div class="related-products__carousel-wrapper">
-            <button class="swiper-button-prev related-products__nav" type="button" aria-label="Previous">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M12 16L6 10L12 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <div id="related-products-{{ section.id }}" class="related-products__carousel swiper">
-              <ul class="swiper-wrapper" role="list">
-                {% for recommendation in recommendations.products %}
-                  <li class="swiper-slide">
-                    {% render 'component-product-card',
-                      card_product: recommendation,
-                      show_vendor: section.settings.show_vendor,
-                      enable_swatches: section.settings.enable_swatches,
-                      swatch_trigger: section.settings.swatch_trigger,
-                      swatch_type: section.settings.swatch_type,
-                      media_aspect_ratio: section.settings.image_ratio,
-                      quick_add: section.settings.enable_quick_add,
-                      section_id: section.id
-                    %}
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-            <button class="swiper-button-next related-products__nav" type="button" aria-label="Next">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M8 16L14 10L8 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
-        {% endif %}
-      </product-recommendations>
-    </related-products-carousel>
-  {% else %}
-    <product-recommendations
-      class="related-products page-width isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-      data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ products_to_show }}&intent=related"
-      data-layout="{{ layout_style }}"
+<product-recommendations
+  class="related-products"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}&intent=related"
+>
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div
+      class="related-products__band palette-{{ section.settings.color_scheme }} section-spacing"
+      style="
+        --section-padding-top: {{ section.settings.padding_top }}px;
+        --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+        --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+        --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      "
     >
-      {% if recommendations.performed and recommendations.products_count > 0 %}
-        <h2 class="related-products__heading {{ section.settings.heading_size }}">
-          {{ section.settings.heading }}
-        </h2>
-        <ul class="related-products__grid" role="list">
-          {% for recommendation in recommendations.products %}
-            <li class="related-products__grid-item">
-              {% render 'component-product-card',
-                card_product: recommendation,
-                show_vendor: section.settings.show_vendor,
-                enable_swatches: section.settings.enable_swatches,
-                swatch_trigger: section.settings.swatch_trigger,
-                swatch_type: section.settings.swatch_type,
-                media_aspect_ratio: section.settings.image_ratio,
-                quick_add: section.settings.enable_quick_add,
-                section_id: section.id
-              %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    </product-recommendations>
-  {% endif %}
-</div>
+      <div class="related-products__inner container">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="related-products__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
 
-<script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
+        <div class="product-card-grid" style="--product-card-columns: {{ section.settings.columns_desktop }};">
+          {%- for recommendation in recommendations.products limit: section.settings.products_to_show -%}
+            {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: recommendation %}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</product-recommendations>
+
+{% render 'component-quick-add' %}
+
 <script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
-{% if section.settings.layout_style == 'carousel' %}
-  <script src="{{ 'section-related-products.js' | asset_url }}" type="module"></script>
-{% endif %}
+<script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
 
 {% schema %}
 {
@@ -296,195 +57,59 @@
   "tag": "section",
   "class": "section",
   "enabled_on": {
-    "templates": ["product"]
+    "templates": [
+      "product"
+    ]
   },
   "settings": [
     {
       "type": "paragraph",
-      "content": "t:headers.dynamic_recommendations_use_order_and_product_information_to"
+      "content": "t:sections.related_products.recommendations_come_from_shopify_and_improve_as_the_info"
     },
     {
-      "type": "inline_richtext",
+      "type": "text",
       "id": "heading",
-      "default": "You may also like",
-      "label": "t:general.heading"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "options": [
-        {
-          "value": "h2",
-          "label": "t:options.size.small"
-        },
-        {
-          "value": "h1",
-          "label": "t:options.medium"
-        },
-        {
-          "value": "h0",
-          "label": "t:options.size.large"
-        }
-      ],
-      "default": "h1",
-      "label": "t:labels.heading_size"
-    },
-    {
-      "type": "header",
-      "content": "t:general.layout"
-    },
-    {
-      "type": "select",
-      "id": "layout_style",
-      "label": "t:labels.style",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:options.grid"
-        },
-        {
-          "value": "carousel",
-          "label": "t:options.carousel"
-        }
-      ],
-      "default": "grid",
-      "info": "t:info.display_products_in_a_grid_or_carousel_slider"
+      "default": "t:sections.related_products.default_heading",
+      "label": "t:settings.heading"
     },
     {
       "type": "range",
       "id": "products_to_show",
       "min": 2,
-      "max": 10,
+      "max": 8,
       "step": 1,
       "default": 4,
-      "label": "t:labels.maximum_products_to_show"
+      "label": "t:settings.maximum_products_to_show"
     },
     {
-      "type": "range",
+      "type": "select",
       "id": "columns_desktop",
-      "min": 2,
-      "max": 6,
-      "step": 1,
-      "default": 4,
-      "label": "t:labels.number_of_columns_on_desktop",
-      "info": "t:info.only_applies_to_grid_layout"
-    },
-    {
-      "type": "header",
-      "content": "t:headers.product_card"
-    },
-    {
-      "type": "select",
-      "id": "image_ratio",
+      "label": "t:settings.columns_on_desktop",
       "options": [
         {
-          "value": "adapt",
-          "label": "t:options.adapt_to_image"
+          "value": "2",
+          "label": "t:options.2_columns"
         },
         {
-          "value": "portrait",
-          "label": "t:options.portrait"
+          "value": "3",
+          "label": "t:options.3_columns"
         },
         {
-          "value": "square",
-          "label": "t:options.square"
+          "value": "4",
+          "label": "t:options.4_columns"
         }
       ],
-      "default": "adapt",
-      "label": "t:labels.image_ratio"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_vendor",
-      "default": false,
-      "label": "t:labels.show_vendor_2"
-    },
-    {
-      "type": "select",
-      "id": "enable_quick_add",
-      "default": "standard",
-      "label": "t:labels.quick_add",
-      "info": "t:info.show_quick_add_button_on_product_cards",
-      "options": [
-        {
-          "value": "standard",
-          "label": "t:options.standard"
-        },
-        {
-          "value": "none",
-          "label": "t:options.none"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "t:headers.variant_swatches"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_swatches",
-      "default": true,
-      "label": "t:labels.enable_swatches",
-      "info": "t:info.show_variant_swatches_on_product_cards"
-    },
-    {
-      "type": "text",
-      "id": "swatch_trigger",
-      "label": "t:labels.swatch_trigger",
-      "default": "Color",
-      "info": "t:info.product_option_name_to_display_as_swatches_e"
-    },
-    {
-      "type": "select",
-      "id": "swatch_type",
-      "label": "t:labels.swatch_type",
-      "options": [
-        {
-          "value": "color",
-          "label": "t:options.color_based"
-        },
-        {
-          "value": "image",
-          "label": "t:options.image_based"
-        }
-      ],
-      "default": "image",
-      "info": "t:info.display_swatches_using_color_values_or_variant_images"
-    },
-    {
-      "type": "header",
-      "content": "t:general.colors"
+      "default": "4"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:labels.color_scheme",
+      "label": "t:settings.colors",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:headers.mobile"
-    },
-    {
-      "type": "select",
-      "id": "columns_mobile",
-      "default": "2",
-      "label": "t:labels.number_of_columns_on_mobile",
-      "info": "t:info.only_applies_to_grid_layout",
-      "options": [
-        {
-          "value": "1",
-          "label": "t:options.1_column"
-        },
-        {
-          "value": "2",
-          "label": "t:options.2_columns_2"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
@@ -493,8 +118,8 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "label": "t:settings.top_padding",
+      "default": 72
     },
     {
       "type": "range",
@@ -503,8 +128,28 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
     }
   ],
   "presets": [

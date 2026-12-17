@@ -1,0 +1,46 @@
+{% doc %}
+  A framed box built like the label: an optional heading over a heavy rule,
+  then the rows and buttons it holds. It takes the colours of the section it
+  sits in. A panel with no heading and nothing inside draws nothing.
+
+  The output sits between two marker comments, so a section that lays its
+  blocks out in two columns can tell a panel from the text beside it
+  (sections/text-with-panel.liquid).
+
+  @example
+  {% content_for 'block', type: 'panel', id: 'panel' %}
+{% enddoc %}
+
+<!--block:aside-->
+{{ 'component-panel.css' | asset_url | stylesheet_tag }}
+
+<div class="panel" {{ block.shopify_attributes }}>
+  {%- if block.settings.heading != blank -%}
+    <h2 class="panel__title">{{ block.settings.heading | escape }}</h2>
+  {%- endif -%}
+
+  {% content_for 'blocks' %}
+</div>
+<!--/block:aside-->
+
+{% schema %}
+{
+  "name": "t:names.panel",
+  "tag": null,
+  "blocks": [{ "type": "spec-row" }, { "type": "button" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.panel.default_heading"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.panel",
+      "blocks": [{ "type": "spec-row" }, { "type": "spec-row" }, { "type": "spec-row" }]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,36 @@
+{% doc %}
+  The search form: one field, read out as "Search", and its button. It asks
+  for products, articles and pages together, because a search that names no
+  type may return products alone. The caller loads
+  assets/component-search-form.css.
+
+  @param {string} id - A unique id for the field: suffix it with the section's id
+  @param {string} [value] - The term to show in the field: what was searched for
+  @param {string} [attributes] - More attributes for the field, as written: the combobox wiring of the suggestions
+
+  @example
+  {% render 'component-search-form', id: field_id, value: search.terms %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: an empty field, a term of sixty characters (scrolls inside the
+  field), a term with a quote and an ampersand (escaped), 320px wide (the
+  button under the field).
+{%- endcomment -%}
+
+{%- assign search_label = 'search.title' | t -%}
+
+<form class="search-form" action="{{ routes.search_url }}" method="get" role="search">
+  {% render 'component-field',
+    id: id,
+    name: 'q',
+    label: search_label,
+    label_hidden: true,
+    type: 'search',
+    value: value,
+    attributes: attributes
+  %}
+  <input type="hidden" name="type" value="product,article,page">
+  <input type="hidden" name="options[prefix]" value="last">
+  <button type="submit" class="search-form__submit button">{{ 'actions.search' | t }}</button>
+</form>

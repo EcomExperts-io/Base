@@ -1,127 +1,152 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "current": {
-    "type_heading_font": "roboto_condensed_n4",
-    "type_body_font": "roboto_condensed_n4",
-    "max_page_width": 1600,
-    "min_page_margin": 60,
+    "font_heading": "inter_n6",
+    "font_body": "inter_n4",
+    "font_label": "inter_n5",
+    "page_width": 1320,
+    "page_margin": 48,
     "cart_type": "drawer",
-    "predictive_search_enabled": true,
-    "predictive_search_show_vendor": true,
-    "predictive_search_show_price": true,
-    "splash_screen_enabled": false,
-    "splash_screen_hide_delay": 2000,
-    "splash_screen_fade_duration": 2000,
-    "splash_screen_storage_key": "splashScreenSeen",
-    "brand_headline": "Explore the Latest in Tech Innovations.",
-    "brand_description": "<p>Explore the Latest Innovations in Tech Gear.</p>",
-    "brand_image": "{{ shop.brand.logo }}",
-    "social_facebook_link": "facebook.com",
-    "social_instagram_link": "facebook.com",
-    "social_youtube_link": "facebook.com",
-    "social_tiktok_link": "facebook.com",
-    "social_twitter_link": "facebook.com",
-    "social_snapchat_link": "facebook.com",
-    "social_pinterest_link": "facebook.com",
-    "social_tumblr_link": "",
-    "social_vimeo_link": "",
-    "gtm_container_id": "",
-    "gtm_datalayer_enabled": true,
-    "gtm_track_view_item": true,
-    "gtm_track_add_to_cart": true,
-    "gtm_track_cta_click": true,
-    "gtm_track_faq_toggle": true,
-    "gtm_track_search": true,
-    "gtm_track_select_content": true,
-    "gtm_track_carousel": true,
-    "gtm_track_error_404": true,
-    "gtm_track_out_of_stock": true,
-    "gtm_track_view_item_list": true,
-    "gtm_track_view_cart": true,
-    "gtm_track_remove_from_cart": true,
-    "gtm_track_update_cart": true,
-    "gtm_track_product_option": true,
-    "gtm_track_login": true,
-    "gtm_track_sign_up": true,
+    "search_suggestions": true,
+    "search_show_vendor": true,
+    "search_show_price": true,
+    "brand_heading": "",
+    "brand_text": "",
+    "social_facebook": "",
+    "social_instagram": "",
+    "social_youtube": "",
+    "social_tiktok": "",
+    "social_twitter": "",
+    "social_snapchat": "",
+    "social_pinterest": "",
+    "social_tumblr": "",
+    "social_vimeo": "",
     "content_for_index": [],
     "color_schemes": {
       "scheme-1": {
         "settings": {
-          "background": "#ffffff",
+          "background": "#FFFFFF",
           "background_gradient": "",
-          "text": "#000000",
-          "button": "#121212",
-          "button_label": "#ffffff",
-          "secondary_button": "#FFFFFF",
-          "secondary_button_label": "#121212",
-          "shadow": "#121212"
+          "text": "#111111",
+          "link": "#111111",
+          "primary": "#111111",
+          "on_primary": "#FFFFFF",
+          "secondary": "#FFFFFF",
+          "on_secondary": "#111111"
         }
       },
       "scheme-2": {
         "settings": {
-          "background": "#f3f3f3",
+          "background": "#F5F5F5",
           "background_gradient": "",
-          "text": "#121212",
-          "button": "#121212",
-          "button_label": "#f3f3f3",
-          "secondary_button": "#FFFFFF",
-          "secondary_button_label": "#121212",
-          "shadow": "#121212"
+          "text": "#111111",
+          "link": "#111111",
+          "primary": "#111111",
+          "on_primary": "#FFFFFF",
+          "secondary": "#F5F5F5",
+          "on_secondary": "#111111"
         }
       },
       "scheme-3": {
         "settings": {
-          "background": "#242833",
+          "background": "#111111",
           "background_gradient": "",
-          "text": "#ffffff",
-          "button": "#ffffff",
-          "button_label": "#000000",
-          "secondary_button": "#FFFFFF",
-          "secondary_button_label": "#ffffff",
-          "shadow": "#121212"
+          "text": "#FFFFFF",
+          "link": "#FFFFFF",
+          "primary": "#FFFFFF",
+          "on_primary": "#111111",
+          "secondary": "#111111",
+          "on_secondary": "#FFFFFF"
         }
       },
       "scheme-4": {
         "settings": {
-          "background": "#121212",
+          "background": "#EBEBEB",
           "background_gradient": "",
-          "text": "#ffffff",
-          "button": "#ffffff",
-          "button_label": "#121212",
-          "secondary_button": "#FFFFFF",
-          "secondary_button_label": "#ffffff",
-          "shadow": "#121212"
-        }
-      },
-      "scheme-5": {
-        "settings": {
-          "background": "#334fb4",
-          "background_gradient": "",
-          "text": "#ed1b1b",
-          "button": "#ffffff",
-          "button_label": "#334fb4",
-          "secondary_button": "#FFFFFF",
-          "secondary_button_label": "#ffffff",
-          "shadow": "#121212"
+          "text": "#111111",
+          "link": "#111111",
+          "primary": "#111111",
+          "on_primary": "#FFFFFF",
+          "secondary": "#EBEBEB",
+          "on_secondary": "#111111"
         }
       }
     },
-    "blocks": {
-      "55c1126f-5432-43e4-98ae-a6c213313d75": {
-        "type": "shopify://apps/boost-ai-search-filter/blocks/boost-sd-ssr/7fc998ae-a150-4367-bab8-505d8a4503f7",
-        "disabled": false,
-        "settings": {
-          "templateId": "ihq_Bxgldt"
+    "blocks": {}
+  },
+  "presets": {
+    "Base": {
+      "font_heading": "inter_n6",
+      "font_body": "inter_n4",
+      "font_label": "inter_n5",
+      "page_width": 1320,
+      "page_margin": 48,
+      "cart_type": "drawer",
+      "search_suggestions": true,
+      "search_show_vendor": true,
+      "search_show_price": true,
+      "brand_heading": "",
+      "brand_text": "",
+      "social_facebook": "",
+      "social_instagram": "",
+      "social_youtube": "",
+      "social_tiktok": "",
+      "social_twitter": "",
+      "social_snapchat": "",
+      "social_pinterest": "",
+      "social_tumblr": "",
+      "social_vimeo": "",
+      "content_for_index": [],
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background": "#FFFFFF",
+            "background_gradient": "",
+            "text": "#111111",
+            "link": "#111111",
+            "primary": "#111111",
+            "on_primary": "#FFFFFF",
+            "secondary": "#F5F5F5",
+            "on_secondary": "#111111"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background": "#F5F5F5",
+            "background_gradient": "",
+            "text": "#111111",
+            "link": "#111111",
+            "primary": "#111111",
+            "on_primary": "#FFFFFF",
+            "secondary": "#FFFFFF",
+            "on_secondary": "#111111"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "background": "#111111",
+            "background_gradient": "",
+            "text": "#FFFFFF",
+            "link": "#FFFFFF",
+            "primary": "#FFFFFF",
+            "on_primary": "#111111",
+            "secondary": "#2B2B2B",
+            "on_secondary": "#FFFFFF"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "background": "#EBEBEB",
+            "background_gradient": "",
+            "text": "#111111",
+            "link": "#111111",
+            "primary": "#111111",
+            "on_primary": "#FFFFFF",
+            "secondary": "#FFFFFF",
+            "on_secondary": "#111111"
+          }
         }
-      }
+      },
+      "blocks": {}
     }
   }
 }

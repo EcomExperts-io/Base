@@ -1,0 +1,163 @@
+/* =============================================================================
+   Product row
+   ============================================================================= */
+
+/**
+ * A product as one compact row: a small picture, the name over a line, and
+ * a bar that adds it. Markup is snippets/component-product-row.liquid. The
+ * rows sit in a .product-rows list, which is their frame; a thin rule
+ * parts one row from the next.
+ */
+.product-rows {
+  --product-rows-gap: 1.2rem;
+
+  display: grid;
+  gap: var(--product-rows-gap);
+  min-inline-size: 0;
+}
+
+.product-rows__heading {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+}
+
+.product-rows__list {
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.product-row {
+  --product-row-gap: 1.2rem;
+  --product-row-padding: 1rem;
+  --product-row-picture: 6.4rem;
+  --product-row-title: 1.9rem;
+  --product-row-line: 1.4rem;
+  --product-row-line-gap: 0.2rem;
+  --product-row-bar: 7.2rem;
+  --product-row-bar-padding: 1.4rem;
+  --product-row-bar-size: 1.5rem;
+
+  display: flex; /* <product-card> is a custom element. */
+  /* Only the refused-add line wraps: it asks for the whole width, so it goes under the row. */
+  flex-wrap: wrap;
+  gap: var(--product-row-gap);
+  align-items: center;
+  padding: var(--product-row-padding);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    --product-row-gap: 1.6rem;
+    --product-row-padding: 1.2rem;
+    --product-row-picture: 8.8rem;
+    --product-row-title: var(--type-size-subtitle);
+    --product-row-line: var(--type-size-small);
+    --product-row-line-gap: 0.4rem;
+    --product-row-bar: 14.8rem;
+  }
+}
+
+.product-row:last-child {
+  border-block-end: 0;
+}
+
+.product-row__picture {
+  flex: 0 0 var(--product-row-picture);
+}
+
+.product-row__text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.product-row__title {
+  margin: 0;
+  font-size: var(--product-row-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: anywhere;
+}
+
+/* Never under the 24px a pointer target needs; the padding is taken back
+   with a margin so the title's lines keep their place. */
+.product-row__link {
+  --product-row-link-reach: 0.3rem;
+
+  display: inline-block;
+  padding-block: var(--product-row-link-reach);
+  margin-block: calc(var(--product-row-link-reach) * -1);
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .product-row__link:hover {
+    text-decoration: underline;
+  }
+}
+
+.product-row__line {
+  margin-block: var(--product-row-line-gap) 0;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--product-row-line);
+}
+
+/* On a phone the line is the price and the bar is the action alone; from 750px the line is the type and the bar carries the price. */
+.product-row__line--type,
+.product-row__bar-price {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: block;
+  }
+}
+
+.product-row__line--price {
+  @media screen and (min-width: 750px) {
+    display: none;
+  }
+}
+
+.product-row__price-was {
+  font-weight: var(--type-body-weight);
+}
+
+/* The add form makes no box: its bar and its refused-add line are the row's own items, as a bar with no form is. */
+.product-row__form {
+  display: contents;
+}
+
+.product-row__bar {
+  --button-split-padding: var(--product-row-bar-padding);
+
+  flex: none;
+  /* A split bar fills its row; here it is as wide as what it says. */
+  inline-size: auto;
+  min-inline-size: var(--product-row-bar);
+  max-inline-size: 55%;
+  min-block-size: var(--control-height-small);
+  font-size: var(--product-row-bar-size);
+}
+
+/* While the cart answers, cart.js disables the bar: it keeps its colours, so it does not read as sold out. */
+.product-row__bar[aria-busy='true'] {
+  --button-fill: var(--color-primary);
+  --button-label: var(--color-on-primary);
+
+  cursor: progress;
+}
+
+/* Why Shopify refused an add (no more in stock), written by cart.js. Empty, it takes no room. */
+.product-row__error {
+  flex: 0 0 100%;
+  margin: 0;
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--type-size-small);
+}
+
+.product-row__error:empty {
+  display: none;
+}

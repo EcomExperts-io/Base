@@ -1,0 +1,125 @@
+{% doc %}
+  A product's page top: a breadcrumb, the media gallery beside the product
+  information, and under the gallery whatever panel-like block the merchant
+  added ("Pairs well with"). It is the <product-info> element
+  (assets/section-product.js), which re-renders the variant's parts when
+  another variant is chosen.
+
+  The product information is theme blocks (blocks/_product-*.liquid). A
+  snippet cannot render blocks, so the section renders them and hands the
+  result over. A block that writes itself between <!--block:aside--> marks
+  is moved under the gallery; on a phone it follows the product information,
+  which is its place in the markup at every width.
+
+  Used by the product section and the featured product section; it reads
+  the settings both define from `section.settings`.
+
+  @param {product} product - The product to show
+  @param {string} blocks - The rendered blocks: the output of `content_for 'blocks'`
+  @param {boolean} [update_url] - False keeps the address bar as it is when a variant is chosen and leaves the breadcrumb out; the featured product section passes it
+
+  @example
+  {%- capture product_blocks -%}{% content_for 'blocks' %}{%- endcapture -%}
+  {% render 'component-product-info', product: product, blocks: product_blocks %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no media, one picture, a product reached through a collection
+  (three crumbs) and directly (two), no aside block, only an aside block,
+  the section inside the quick add dialog (no breadcrumb, no aside).
+{%- endcomment -%}
+
+{%- liquid
+  assign selected_variant = product.selected_or_first_available_variant
+
+  assign info_html = ''
+  assign aside_html = ''
+  assign pieces = blocks | split: '<!--block:aside-->'
+  for piece in pieces
+    if forloop.first
+      assign info_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/block:aside-->'
+    assign aside_html = aside_html | append: halves[0]
+    assign info_html = info_html | append: halves[1]
+  endfor
+  assign info_html = info_html | remove: '<!--block:button-->'
+  assign aside_html = aside_html | strip
+-%}
+
+<product-info
+  data-url="{{ product.url }}"
+  data-section="{{ section.id }}"
+  {% if update_url == false %}
+    data-update-url="false"
+  {% endif %}
+  class="product-info palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  {{ 'component-product-price.css' | asset_url | stylesheet_tag }}
+  {{ 'component-pill.css' | asset_url | stylesheet_tag }}
+  {{ 'component-product-media-gallery.css' | asset_url | stylesheet_tag }}
+  {{ 'component-product-media-modal.css' | asset_url | stylesheet_tag }}
+  {{ 'section-product.css' | asset_url | stylesheet_tag }}
+
+  <div class="product-info__inner container">
+    {%- if update_url != false -%}
+      <nav class="product-info__crumbs" aria-label="{{ 'accessibility.breadcrumb' | t }}">
+        <ol class="product-info__crumb-list" role="list">
+          <li>
+            <a class="product-info__crumb-link" href="{{ routes.root_url }}">{{ 'actions.home' | t }}</a>
+          </li>
+          {%- if collection.url != blank -%}
+            <li aria-hidden="true">/</li>
+            <li>
+              <a class="product-info__crumb-link" href="{{ collection.url }}" data-verify-mask>
+                {{- collection.title | escape -}}
+              </a>
+            </li>
+          {%- endif -%}
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" data-verify-mask>{{ product.title | escape }}</li>
+        </ol>
+      </nav>
+    {%- endif -%}
+
+    <div class="product-info__layout">
+      <div class="product-info__media">
+        {% render 'component-product-media-gallery',
+          product: product,
+          selected_variant: selected_variant,
+          section_id: section.id,
+          layout: section.settings.media_layout,
+          fit: section.settings.media_fit,
+          video_looping: section.settings.enable_video_looping
+        %}
+      </div>
+
+      <div class="product-info__details">
+        {{ info_html }}
+      </div>
+
+      {%- if aside_html != blank -%}
+        <div class="product-info__aside">
+          {{ aside_html }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {% render 'component-product-media-modal',
+    product: product,
+    section_id: section.id,
+    video_looping: section.settings.enable_video_looping
+  %}
+
+  <script src="{{ 'component-product-media-gallery.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'component-product-media-modal.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'section-product.js' | asset_url }}" type="module"></script>
+</product-info>

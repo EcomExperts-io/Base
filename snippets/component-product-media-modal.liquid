@@ -1,55 +1,147 @@
 {% doc %}
-  Renders a product media modal. Also see 'product-media-gallery'.
+  The zoom: a product's media full screen on the picture ground. The
+  product's name and a Close cell on top, the small pictures down the side
+  (along the foot on a phone), and the black tag with the caption, zoom out,
+  the level, zoom in, the count and two arrows.
 
-  @param {string} section_id - Parent section id used for DOM ids
-  @param {string} color_scheme - Color scheme handle for modal background
-  @param {boolean} enable_video_looping - Whether to loop product videos
+  A picture in the gallery opens it (`data-dialog-open`) and says which
+  media to show (`data-media-id`). Behaviour is <product-media-modal>
+  (assets/component-product-media-modal.js), an overlay dialog: the browser
+  traps focus and closes on Escape, and focus goes back to the picture.
+  The caller loads assets/component-product-media-gallery.css (the small
+  pictures) and assets/component-product-media-modal.css.
+
+  @param {product} product - The product whose media is shown
+  @param {string} section_id - The section's id, for the dialog's id
+  @param {boolean} [video_looping] - Loop videos
 
   @example
-  {% render 'component-product-media-modal',
-    section_id: '1234567890',
-    color_scheme: 'scheme-1',
-    enable_video_looping: false
-  %}
+  {% render 'component-product-media-modal', product: product, section_id: section.id %}
 {% enddoc %}
 
-<product-media-modal id="ProductModal-{{ section_id }}" class="product-media-modal media-modal">
-  <div
-    class="product-media-modal__dialog color-{{ color_scheme }} gradient"
-    role="dialog"
-    aria-label="{{ 'products.modal.label' | t }}"
-    aria-modal="true"
-    tabindex="-1"
+{%- comment -%}
+  Test cases: one picture (no arrows, no small pictures), a picture without
+  alt text, a video and a 3D model among the pictures (no zoom cells for
+  them), a tall and a wide picture at 200%.
+{%- endcomment -%}
+
+{%- liquid
+  assign media_count = product.media.size
+  if media_count == 0
+    break
+  endif
+-%}
+
+<product-media-modal id="ProductModal-{{ section_id }}" class="overlay-dialog product-media-modal">
+  <dialog
+    class="overlay-dialog__dialog overlay-dialog__dialog--fullscreen palette-{{ settings.picture_color_scheme }}"
+    aria-labelledby="ProductModalTitle-{{ section_id }}"
+    scroll-lock
   >
-    <button
-      id="ModalClose-{{ section_id }}"
-      type="button"
-      class="product-media-modal__toggle"
-      aria-label="{{ 'accessibility.close' | t }}"
-    >
-      {{ 'icon-close.svg' | inline_asset_content }}
-    </button>
+    <div class="overlay-dialog__panel media-viewer">
+      <div class="media-viewer__bar">
+        <h2 class="media-viewer__name" id="ProductModalTitle-{{ section_id }}" data-verify-mask>
+          {{- product.title | escape -}}
+        </h2>
+        <button type="button" class="media-viewer__cell media-viewer__close" data-dialog-close>
+          <span>{{ 'accessibility.close' | t }}</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l14 14M16 2L2 16"/></svg>
+        </button>
+      </div>
 
-    <div
-      class="product-media-modal__content color-{{ color_scheme }} gradient"
-      role="document"
-      aria-label="{{ 'products.modal.label' | t }}"
-      tabindex="0"
-    >
-      {%- liquid
-        if product.selected_or_first_available_variant.featured_media != null
-          assign media = product.selected_or_first_available_variant.featured_media
-          render 'component-product-media', media: media, loop: enable_video_looping
-        endif
-      -%}
+      <div class="media-viewer__body">
+        {%- if media_count > 1 -%}
+          <div class="media-viewer__thumbs" role="group" aria-label="{{ 'product.media_list' | t }}">
+            {%- for media in product.media -%}
+              {%- liquid
+                assign thumb_label = 'product.show_media' | t: position: forloop.index, count: media_count
+                if media.alt != blank
+                  assign thumb_label = thumb_label | append: ': ' | append: media.alt
+                endif
+              -%}
+              <button
+                type="button"
+                class="media-gallery__thumb palette-{{ settings.picture_color_scheme }}"
+                data-viewer-thumb
+                data-media-id="{{ media.id }}"
+                aria-label="{{ thumb_label | escape }}"
+                aria-pressed="false"
+              >
+                {% render 'component-product-media', media: media, thumbnail: true %}
+                {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+                  <span class="media-gallery__mark" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M2 0l12 7-12 7z"/></svg>
+                  </span>
+                {%- elsif media.media_type == 'model' -%}
+                  <span class="media-gallery__mark" aria-hidden="true">{{ 'product.model_mark' | t }}</span>
+                {%- endif -%}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
 
-      {%- for media in product.media -%}
-        {%- liquid
-          unless media.id == product.selected_or_first_available_variant.featured_media.id
-            render 'component-product-media', media: media, loop: enable_video_looping
-          endunless
-        -%}
-      {%- endfor -%}
+        <div class="media-viewer__stage" data-viewer-stage tabindex="0">
+          {%- for media in product.media -%}
+            <div
+              class="media-viewer__item media-viewer__item--{{ media.media_type }}"
+              data-viewer-item
+              data-media-id="{{ media.id }}"
+              data-media-type="{{ media.media_type }}"
+              data-caption="{{ media.alt | escape }}"
+              hidden
+            >
+              {%- if media.media_type == 'video' -%}
+                {%- comment -%} The preview <img> video_tag puts inside the <video> has no alt: it is decorative there. {%- endcomment -%}
+                {%- capture video_markup -%}
+                  {{- media | video_tag: class: 'product-media__video', image_size: '1100x', loop: video_looping, controls: true, preload: 'none' -}}
+                {%- endcapture -%}
+                {{ video_markup | replace: '<img ', '<img alt="" ' }}
+              {%- elsif media.media_type == 'external_video' -%}
+                {{ media | external_video_tag: class: 'product-media__embed', loading: 'lazy' }}
+              {%- else -%}
+                {% render 'component-product-media', media: media, sizes: '100vw' %}
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <div class="media-viewer__tag">
+        <span class="media-viewer__caption" data-viewer-caption data-verify-mask></span>
+        <button
+          type="button"
+          class="media-viewer__cell"
+          data-viewer-zoom-out
+          aria-label="{{ 'product.zoom_out' | t }}"
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10"/></svg>
+        </button>
+        <span class="media-viewer__level" data-viewer-level role="status"></span>
+        <button
+          type="button"
+          class="media-viewer__cell"
+          data-viewer-zoom-in
+          aria-label="{{ 'product.zoom_in' | t }}"
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M7 2v10"/></svg>
+        </button>
+        {%- if media_count > 1 -%}
+          <span class="media-viewer__count" aria-hidden="true">
+            <span><span data-viewer-current>1</span> / {{ media_count }}</span>
+          </span>
+          <button
+            type="button"
+            class="media-viewer__cell"
+            data-viewer-previous
+            aria-label="{{ 'product.previous_media' | t }}"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l-8 8 8 8"/></svg>
+          </button>
+          <button type="button" class="media-viewer__cell" data-viewer-next aria-label="{{ 'product.next_media' | t }}">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l8 8-8 8"/></svg>
+          </button>
+        {%- endif -%}
+      </div>
     </div>
-  </div>
+  </dialog>
 </product-media-modal>

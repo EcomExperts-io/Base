@@ -1,0 +1,55 @@
+{% doc %}
+  One announcement in the announcement bar: a short line of text and an
+  optional link after it. Private to `sections/announcement-bar.liquid`,
+  which shows one at a time. Renders nothing while the text and the link are
+  both empty.
+
+  The styles are the section's (assets/section-announcement-bar.css).
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign has_link = false
+  if block.settings.link_text != blank and block.settings.link_url != blank
+    assign has_link = true
+  endif
+-%}
+
+{%- if block.settings.text != blank or has_link -%}
+  <p class="announcement-bar__item" data-announcement {{ block.shopify_attributes }}>
+    {{- block.settings.text | escape -}}
+    {%- if has_link %}
+      <a href="{{ block.settings.link_url }}" class="announcement-bar__link">
+        {{- block.settings.link_text | escape -}}
+      </a>
+    {%- endif -%}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.announcement",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.announcement.default_welcome_to_our_store"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "t:blocks.announcement.link_label"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "t:settings.link"
+    }
+  ],
+  "presets": [{ "name": "t:names.announcement" }]
+}
+{% endschema %}

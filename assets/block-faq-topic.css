@@ -1,0 +1,26 @@
+/* =============================================================================
+   FAQ topic
+   ============================================================================= */
+
+/**
+ * A topic of the FAQ section: a heading over a heavy rule, the questions
+ * under it. Markup is blocks/_faq-topic.liquid. The questions' own frame
+ * rule meets the heavy one, so the first question draws no rule of its own
+ * above it (assets/section-faq.css closes that gap).
+ */
+.faq-topic {
+  --faq-topic-space: 1.2rem;
+  --faq-topic-scroll-margin: 2.4rem;
+
+  padding-block-end: var(--faq-topic-space);
+  border-block-end: var(--rule-heavy) solid var(--color-line);
+  font-size: var(--type-size-card);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: break-word;
+  scroll-margin-block-start: var(--faq-topic-scroll-margin);
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-band);
+  }
+}

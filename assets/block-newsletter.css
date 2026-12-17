@@ -1,0 +1,93 @@
+/* =============================================================================
+   Email signup block
+   A small heading and text over a one-field form. Markup is
+   blocks/newsletter.liquid; the field itself is the theme's (.field in
+   assets/critical.css).
+   ============================================================================= */
+
+/* The words over the form, in one column. */
+.newsletter-block {
+  --newsletter-block-intro: 48rem;
+  --newsletter-block-form-max: 56rem;
+  --newsletter-block-gap: 0.8rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  min-inline-size: 0;
+}
+
+.newsletter-block__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--newsletter-block-gap);
+  min-inline-size: 0;
+}
+
+.newsletter-block__heading {
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.newsletter-block__text {
+  max-inline-size: var(--newsletter-block-intro);
+  font-size: var(--type-size-small);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.newsletter-block__text > :first-child {
+  margin-block-start: 0;
+}
+
+.newsletter-block__text > :last-child {
+  margin-block-end: 0;
+}
+
+.newsletter-block__form {
+  min-inline-size: 0;
+  max-inline-size: var(--newsletter-block-form-max);
+}
+
+/* The input takes the row; when the row is too narrow for both, the button drops under it at full width. */
+.newsletter-block__row {
+  --newsletter-block-field-gap: 1rem;
+  --newsletter-block-input: 22rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--newsletter-block-field-gap);
+}
+
+.newsletter-block__input {
+  --newsletter-block-input-padding: 1.4rem;
+
+  flex: 9999 1 var(--newsletter-block-input);
+  inline-size: auto;
+  padding-inline: var(--newsletter-block-input-padding);
+}
+
+.newsletter-block__input::placeholder {
+  color: color-mix(in srgb, currentcolor 65%, transparent);
+}
+
+.newsletter-block__button {
+  flex: 1 1 auto;
+}
+
+.newsletter-block__note {
+  margin: 0;
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.newsletter-block__message {
+  /* <form-outcome> is a custom element: inline by default, so the box would not paint. */
+  display: block;
+  font-weight: var(--type-body-weight-bold);
+}
