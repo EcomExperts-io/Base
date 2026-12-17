@@ -388,5 +388,9 @@
   },
   "testimonials": {
     "label": "Testimonials"
+  },
+  "scroll_row": {
+    "previous": "Scroll back",
+    "next": "Scroll forward"
   }
 }

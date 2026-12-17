@@ -1,0 +1,51 @@
+{% doc %}
+  One picture of the Brand story section (sections/brand-story.liquid),
+  with an optional tag under it. The section shows the pictures side by
+  side beside its words. With no picture chosen the theme editor shows the
+  frame's mute ground, so the block can be found and filled; the
+  storefront shows nothing.
+
+  The block says what it is between `<!--story-image-->` marks, so the
+  section can set the pictures in their own column. Its styles are the
+  section's own, assets/section-brand-story.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.image != blank or request.design_mode -%}
+  <!--story-image-->
+  <div class="brand-story__image" {{ block.shopify_attributes }}>
+    {% render 'component-picture',
+      image: block.settings.image,
+      ratio: '3 / 4',
+      caption: block.settings.caption,
+      sizes: '(min-width: 990px) 25vw, 50vw'
+    %}
+  </div>
+  <!--/story-image-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:settings.caption"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.image"
+    }
+  ]
+}
+{% endschema %}

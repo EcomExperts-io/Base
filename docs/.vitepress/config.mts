@@ -23,6 +23,7 @@ export default defineConfig({
             { text: 'Announcement Bar', link: '/sections/announcement-bar' },
             { text: 'Article', link: '/sections/article' },
             { text: 'Blog', link: '/sections/blog' },
+            { text: 'Brand Story', link: '/sections/brand-story' },
             { text: 'Cart', link: '/sections/cart' },
             { text: 'Collection', link: '/sections/collection' },
             { text: 'Collections', link: '/sections/collections' },

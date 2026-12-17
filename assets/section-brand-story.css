@@ -1,0 +1,76 @@
+/* =============================================================================
+   Brand story
+   ============================================================================= */
+
+/**
+ * Words beside pictures. Markup is sections/brand-story.liquid: a words
+ * column (heading, text, then one row of buttons) and a pictures column
+ * (the Image blocks, blocks/_story-image.liquid, side by side). The two sit
+ * side by side where both fit at their own width and stack where they do
+ * not, so no breakpoint decides it.
+ */
+.brand-story {
+  --brand-story-gap: 3.2rem;
+  --brand-story-words-gap: 2rem;
+  --brand-story-actions-gap: 1.2rem;
+  --brand-story-images-gap: 1.6rem;
+  --brand-story-words: 36rem;
+  --brand-story-images-width: 48rem;
+  --brand-story-measure: 46.4rem;
+
+  @media screen and (min-width: 750px) {
+    --brand-story-gap: 6.4rem;
+    --brand-story-words-gap: 2.4rem;
+    --brand-story-images-gap: 2.4rem;
+  }
+}
+
+.brand-story__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-story-gap);
+}
+
+.brand-story__words {
+  display: flex;
+  flex: 1 1 var(--brand-story-words);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-story-words-gap);
+  min-inline-size: 0;
+}
+
+/* Running text keeps a readable measure. */
+.brand-story__words > .text-block {
+  max-inline-size: var(--brand-story-measure);
+}
+
+/* The buttons, side by side; on a phone each takes the full width. */
+.brand-story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-story-actions-gap);
+  inline-size: 100%;
+}
+
+.brand-story__actions > * {
+  flex: 1 1 100%;
+}
+
+.brand-story__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+/* One picture takes the column; two or more sit two across. */
+.brand-story__images {
+  display: grid;
+  flex: 1.2 1 var(--brand-story-images-width);
+  grid-template-columns: repeat(var(--brand-story-images, 2), minmax(0, 1fr));
+  gap: var(--brand-story-images-gap);
+  align-items: start;
+  min-inline-size: 0;
+}
+

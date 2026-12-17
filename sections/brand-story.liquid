@@ -1,0 +1,165 @@
+{%- comment -%}
+  A brand's story: words (heading, text, buttons) beside one or more
+  pictures, each with an optional tag. Made for an about page or the home
+  page.
+
+  The pictures are private Image blocks (blocks/_story-image.liquid), each
+  between `<!--story-image-->` marks; the section moves them to their own
+  column, side by side, and keeps every other block in the words column in
+  the order the merchant put it. A button starts with `<!--block:button-->`,
+  so the buttons and whatever follows them make one row.
+
+  "Image position" puts the pictures first in the markup, so a phone and
+  the keyboard meet them first too. Below 750px the words and the pictures
+  stack. With nothing to show the storefront gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-brand-story.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign images_html = ''
+  assign words_html = ''
+  assign image_count = 0
+  assign pieces = blocks_html | split: '<!--story-image-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/story-image-->'
+    assign images_html = images_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+    assign image_count = image_count | plus: 1
+  endfor
+  assign images_html = images_html | strip
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+-%}
+
+{%- capture words_column -%}
+  {%- if copy_html != blank or actions_html != blank -%}
+    <div class="brand-story__words">
+      {{ copy_html }}
+      {%- if actions_html != blank -%}
+        <div class="brand-story__actions">{{ actions_html }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture images_column -%}
+  {%- if images_html != blank -%}
+    <div class="brand-story__images" style="--brand-story-images: {{ image_count | at_most: 2 }};">
+      {{ images_html }}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if words_column != blank or images_column != blank -%}
+  <div
+    class="brand-story brand-story--images-{{ section.settings.image_position }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="brand-story__inner container">
+      {%- if section.settings.image_position == 'left' -%}
+        {{ images_column }}
+        {{ words_column }}
+      {%- else -%}
+        {{ words_column }}
+        {{ images_column }}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.brand_story",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_story-image" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:settings.image_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.brand_story",
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "t:sections.brand_story.preset_heading", "size": "large" } },
+        { "type": "text", "settings": { "text": "t:sections.brand_story.preset_text" } },
+        { "type": "button" },
+        { "type": "_story-image", "settings": { "caption": "t:sections.brand_story.preset_caption_1" } },
+        { "type": "_story-image", "settings": { "caption": "t:sections.brand_story.preset_caption_2" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

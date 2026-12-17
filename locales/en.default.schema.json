@@ -71,7 +71,9 @@
     "testimonials": "Testimonials",
     "testimonial": "Testimonial",
     "press": "Press",
-    "publication": "Publication"
+    "publication": "Publication",
+    "brand_story": "Brand story",
+    "image": "Image"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -127,7 +129,8 @@
     "image_shape": "Image shape",
     "image_shape_info": "The image is cropped to this shape. On mobile, it fills the side of the cell.",
     "show_view_all": "Show \"View all\" link",
-    "columns_on_mobile": "Columns on mobile"
+    "columns_on_mobile": "Columns on mobile",
+    "image_position": "Image position"
   },
   "options": {
     "1_column": "1 column",
@@ -547,6 +550,12 @@
       "preset_quote_2": "Quote what they wrote, word for word.",
       "preset_quote_3": "Ten words or fewer read best.",
       "preset_quote_4": "Link each logo to the article."
+    },
+    "brand_story": {
+      "preset_heading": "Tell your brand's story",
+      "preset_text": "<p>Say where you started, what you make and why it matters to the people who buy it.</p>",
+      "preset_caption_1": "Image caption",
+      "preset_caption_2": "Image caption"
     }
   },
   "blocks": {
