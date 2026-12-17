@@ -77,7 +77,9 @@
     "image_with_accordion": "Image with accordion",
     "product_details": "Product details",
     "product_highlights": "Product highlights",
-    "highlight": "Highlight"
+    "highlight": "Highlight",
+    "stat_with_image": "Stat with image",
+    "check_item": "Check item"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -574,6 +576,13 @@
     "product_highlights": {
       "preset_heading": "Why it stands out",
       "preset_text": "<p>A sentence on what the customer gets, then the highlights under it.</p>"
+    },
+    "stat_with_image": {
+      "stat": "Stat",
+      "stat_info": "A number with its sign, for example 93% or 10,000+. It counts up once as the section comes into view.",
+      "footnote": "Footnote",
+      "footnote_info": "Where the number comes from.",
+      "preset_text": "<p>of customers saw a difference within four weeks.</p>"
     }
   },
   "blocks": {
@@ -707,6 +716,9 @@
       "icon": "Icon",
       "icon_info": "96 x 96px (recommended). Shown small, beside the text.",
       "default_text": "Highlight"
+    },
+    "check_item": {
+      "default_text": "A benefit in a few words"
     }
   }
 }

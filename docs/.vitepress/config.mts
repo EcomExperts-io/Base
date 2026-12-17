@@ -41,7 +41,8 @@ export default defineConfig({
             { text: 'Product Details', link: '/sections/product-details' },
             { text: 'Product Highlights', link: '/sections/product-highlights' },
             { text: 'Related Products', link: '/sections/related-products' },
-            { text: 'Search', link: '/sections/search' }
+            { text: 'Search', link: '/sections/search' },
+            { text: 'Stat With Image', link: '/sections/stat-with-image' }
           ]
         }
       ],

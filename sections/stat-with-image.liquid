@@ -1,0 +1,198 @@
+{%- comment -%}
+  One number that makes the point ("93% saw results in four weeks"), with
+  words, a list of ticked lines and a picture beside them. For a product
+  landing page or the home page.
+
+  The stat is a setting, printed large. When the page loads it counts up
+  to its value once, as it comes into view (<stat-count>,
+  assets/section-stat-with-image.js); with reduced motion, or without
+  scripts, it shows its value at once, and a screen reader always hears the
+  value, never the count.
+
+  The ticked lines are private Check item blocks (blocks/_check-item.liquid),
+  each between `<!--check-item-->` marks: the section gathers them into one
+  list under the words. The footnote is for the source of the number.
+
+  The picture comes first in the markup, so a phone meets it first; from
+  750px "Image position" sets its side. With nothing to show the storefront
+  gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-stat-with-image.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign items_html = ''
+  assign words_html = ''
+  assign pieces = blocks_html | split: '<!--check-item-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/check-item-->'
+    assign items_html = items_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+  endfor
+  assign items_html = items_html | strip
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+  assign stat = section.settings.stat | strip
+  assign has_picture = false
+  if section.settings.image != blank or request.design_mode
+    assign has_picture = true
+  endif
+-%}
+
+{%- if stat != blank or copy_html != blank or items_html != blank or section.settings.image != blank -%}
+  <div
+    class="stat-with-image stat-with-image--picture-{{ section.settings.image_position }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="stat-with-image__inner container{% if has_picture %} stat-with-image__inner--split{% endif %}">
+      {%- if has_picture -%}
+        <div class="stat-with-image__picture">
+          {% render 'component-picture',
+            image: section.settings.image,
+            ratio: 'auto',
+            caption: section.settings.caption,
+            sizes: '(min-width: 750px) 50vw, 100vw'
+          %}
+        </div>
+      {%- endif -%}
+      <div class="stat-with-image__words">
+        {%- if stat != blank -%}
+          <p class="stat-with-image__stat">
+            <stat-count class="stat-with-image__count" data-value="{{ stat | escape }}">
+              <span class="stat-with-image__value">{{ stat | escape }}</span>
+            </stat-count>
+          </p>
+          <script src="{{ 'section-stat-with-image.js' | asset_url }}" type="module"></script>
+        {%- endif -%}
+        {{ copy_html }}
+        {%- if items_html != blank -%}
+          <ul class="stat-with-image__list" role="list">{{ items_html }}</ul>
+        {%- endif -%}
+        {%- if actions_html != blank -%}
+          <div class="stat-with-image__actions">{{ actions_html }}</div>
+        {%- endif -%}
+        {%- if section.settings.footnote != blank -%}
+          <div class="stat-with-image__footnote">{{ section.settings.footnote }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.stat_with_image",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_check-item" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "stat",
+      "label": "t:sections.stat_with_image.stat",
+      "info": "t:sections.stat_with_image.stat_info",
+      "default": "93%"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:settings.caption"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:settings.image_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "t:sections.stat_with_image.footnote",
+      "info": "t:sections.stat_with_image.footnote_info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.stat_with_image",
+      "blocks": [
+        { "type": "text", "settings": { "text": "t:sections.stat_with_image.preset_text" } },
+        { "type": "_check-item" },
+        { "type": "_check-item" },
+        { "type": "_check-item" }
+      ]
+    }
+  ]
+}
+{% endschema %}
