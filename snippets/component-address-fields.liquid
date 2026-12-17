@@ -1,0 +1,70 @@
+{% doc %}
+  The fields of an address form on the classic addresses page
+  (sections/addresses.liquid), filled from the address being edited: name,
+  company, two address lines, city, country and province, postal code,
+  phone and "default". The province list follows the country
+  (<province-picker>, assets/section-addresses.js) and hides when the
+  country has none.
+
+  @param {object} form - The `customer_address` form being drawn
+  @param {string} suffix - Makes every id unique on the page: 'new', or the address's id
+  @param {boolean} [is_default] - Tick "default" (default: false)
+
+  @example
+  {% render 'component-address-fields', form: form, suffix: 'new' %}
+{% enddoc %}
+
+{%- liquid
+  assign country_id = 'AddressCountry-' | append: suffix
+  assign province_id = 'AddressProvince-' | append: suffix
+  assign default_id = 'AddressDefault-' | append: suffix
+  assign id_first = 'AddressFirstName-' | append: suffix
+  assign id_last = 'AddressLastName-' | append: suffix
+  assign id_company = 'AddressCompany-' | append: suffix
+  assign id_address1 = 'AddressLine1-' | append: suffix
+  assign id_address2 = 'AddressLine2-' | append: suffix
+  assign id_city = 'AddressCity-' | append: suffix
+  assign id_zip = 'AddressZip-' | append: suffix
+  assign id_phone = 'AddressPhone-' | append: suffix
+  assign label_first = 'customer.first_name' | t
+  assign label_last = 'customer.last_name' | t
+  assign label_company = 'customer.addresses.company' | t
+  assign label_address1 = 'customer.addresses.address1' | t
+  assign label_address2 = 'customer.addresses.address2' | t
+  assign label_city = 'customer.addresses.city' | t
+  assign label_zip = 'customer.addresses.zip' | t
+  assign label_phone = 'customer.addresses.phone' | t
+-%}
+
+<div class="account-form__row">
+  {% render 'component-field', id: id_first, name: 'address[first_name]', label: label_first, value: form.first_name, autocomplete: 'given-name' %}
+  {% render 'component-field', id: id_last, name: 'address[last_name]', label: label_last, value: form.last_name, autocomplete: 'family-name' %}
+</div>
+{% render 'component-field', id: id_company, name: 'address[company]', label: label_company, value: form.company, autocomplete: 'organization' %}
+{% render 'component-field', id: id_address1, name: 'address[address1]', label: label_address1, value: form.address1, autocomplete: 'address-line1' %}
+{% render 'component-field', id: id_address2, name: 'address[address2]', label: label_address2, value: form.address2, autocomplete: 'address-line2' %}
+<div class="account-form__row">
+  {% render 'component-field', id: id_city, name: 'address[city]', label: label_city, value: form.city, autocomplete: 'address-level2' %}
+  {% render 'component-field', id: id_zip, name: 'address[zip]', label: label_zip, value: form.zip, autocomplete: 'postal-code' %}
+</div>
+<province-picker
+  class="account-form__row"
+  data-country="{{ form.country | default: localization.country.name | escape }}"
+  data-province="{{ form.province | escape }}"
+>
+  <div class="field">
+    <label class="field__label" for="{{ country_id }}">{{ 'customer.addresses.country' | t }}</label>
+    <select class="account-select" id="{{ country_id }}" name="address[country]" autocomplete="country" data-country-select>
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+  <div class="field account-form__province" data-province-field hidden>
+    <label class="field__label" for="{{ province_id }}">{{ 'customer.addresses.province' | t }}</label>
+    <select class="account-select" id="{{ province_id }}" name="address[province]" autocomplete="address-level1" data-province-select></select>
+  </div>
+</province-picker>
+{% render 'component-field', id: id_phone, name: 'address[phone]', label: label_phone, type: 'tel', value: form.phone, autocomplete: 'tel' %}
+<label class="account-check" for="{{ default_id }}">
+  <input type="checkbox" id="{{ default_id }}" name="address[default]" value="1"{% if is_default %} checked{% endif %}>
+  {{ 'customer.addresses.set_default' | t }}
+</label>

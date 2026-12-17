@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "activate-account",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

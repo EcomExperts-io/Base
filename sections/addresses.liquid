@@ -1,0 +1,174 @@
+{%- comment -%}
+  The classic addresses page (customers/addresses): "Add an address" opens
+  the form under it, then every saved address as a card, the default one
+  tagged. On a card, "Edit" opens the address's form in place, taking the
+  whole row, and "Delete" asks once more before it deletes. All three are
+  <details>, so they work with scripts off; one Shopify sent back with an
+  error opens again. The province list follows the country
+  (assets/section-addresses.js).
+
+  No `presets`: main section for the customers/addresses template.
+{%- endcomment -%}
+
+{{ 'component-form.css' | asset_url | stylesheet_tag }}
+{{ 'component-account.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-form-outcome.js' | asset_url }}" type="module"></script>
+<script src="{{ 'section-addresses.js' | asset_url }}" type="module"></script>
+{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+
+{%- capture new_form -%}
+  {%- form 'customer_address', customer.new_address, class: 'account-form' -%}
+    {%- if form.errors -%}
+      {%- assign new_failed = true -%}
+    {%- endif -%}
+    {% render 'component-account-errors', errors: form.errors %}
+    {% render 'component-address-fields', form: form, suffix: 'new' %}
+    <div class="account-form__buttons">
+      <button type="submit" class="button">{{ 'customer.addresses.add_submit' | t }}</button>
+    </div>
+  {%- endform -%}
+{%- endcapture -%}
+
+<div
+  class="account-page palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="account-page__inner container">
+    <div class="account-page__head">
+      <h1 class="account-page__title">{{ 'customer.addresses.title' | t }}</h1>
+      <p class="account-page__links">
+        <a class="account-page__link" href="{{ routes.account_url }}">{{ 'customer.back_to_account' | t }}</a>
+      </p>
+    </div>
+
+    <details class="account-disclosure"{% if new_failed %} open{% endif %}>
+      <summary class="button button--outline">{{ 'customer.addresses.add' | t }}</summary>
+      <div class="account-page__narrow account-page__narrow--start">
+        {{ new_form }}
+      </div>
+    </details>
+
+    {%- paginate customer.addresses by 20 -%}
+      {%- if customer.addresses.size > 0 -%}
+        <ul class="account-addresses" role="list">
+          {%- for address in customer.addresses -%}
+            {%- liquid
+              assign is_default = false
+              if address.id == customer.default_address.id
+                assign is_default = true
+              endif
+              assign edit_failed = false
+              assign address_number = paginate.current_offset | plus: forloop.index
+            -%}
+            {%- capture edit_form -%}
+              {%- form 'customer_address', address, class: 'account-form' -%}
+                {%- if form.errors -%}
+                  {%- assign edit_failed = true -%}
+                {%- endif -%}
+                {% render 'component-account-errors', errors: form.errors %}
+                {% render 'component-address-fields', form: form, suffix: address.id, is_default: is_default %}
+                <div class="account-form__buttons">
+                  <button type="submit" class="button">{{ 'customer.addresses.save' | t }}</button>
+                </div>
+              {%- endform -%}
+            {%- endcapture -%}
+            <li class="account-addresses__item">
+              <div class="account-card">
+                {%- if is_default -%}
+                  <span class="account-card__tag">{{ 'customer.addresses.default' | t }}</span>
+                {%- endif -%}
+                <address class="account-card__address" data-verify-mask>{{ address | format_address }}</address>
+                <div class="account-card__actions">
+                  <details class="account-disclosure account-disclosure--edit"{% if edit_failed %} open{% endif %}>
+                    <summary class="account-page__link" aria-label="{{ 'customer.addresses.edit_label' | t: number: address_number }}">
+                      {{- 'customer.addresses.edit' | t -}}
+                    </summary>
+                    {{ edit_form }}
+                  </details>
+                  <details class="account-disclosure">
+                    <summary class="account-page__link" aria-label="{{ 'customer.addresses.delete_label' | t: number: address_number }}">
+                      {{- 'customer.addresses.delete' | t -}}
+                    </summary>
+                    <form class="account-form" method="post" action="{{ address.url }}">
+                      <input type="hidden" name="_method" value="delete">
+                      <p class="account-page__empty">{{ 'customer.addresses.delete_confirm' | t }}</p>
+                      <div class="account-form__buttons">
+                        <button type="submit" class="button button--small">{{ 'customer.addresses.delete_yes' | t }}</button>
+                      </div>
+                    </form>
+                  </details>
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {% render 'component-pagination', paginate: paginate %}
+      {%- else -%}
+        <p class="account-page__empty">{{ 'customer.addresses.none' | t }}</p>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.addresses",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 56
+    }
+  ]
+}
+{% endschema %}

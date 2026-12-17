@@ -87,7 +87,14 @@
     "promo_banner": "Promo banner",
     "banner_with_collections": "Banner with collections",
     "shop_the_look": "Shop the look",
-    "look": "Look"
+    "look": "Look",
+    "account": "Account",
+    "activate_account": "Activate account",
+    "addresses": "Addresses",
+    "login": "Login",
+    "order": "Order",
+    "register": "Register",
+    "reset_password": "Reset password"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -628,6 +635,10 @@
     },
     "shop_the_look": {
       "preset_heading": "Shop the look"
+    },
+    "login": {
+      "show_shop_login": "Show Sign in with Shop",
+      "show_shop_login_info": "Shown when Shop is turned on for classic customer accounts."
     }
   },
   "blocks": {

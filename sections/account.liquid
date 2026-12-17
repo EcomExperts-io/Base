@@ -1,0 +1,160 @@
+{%- comment -%}
+  The classic account page (customers/account): the title, who is signed
+  in and "Log out"; the order history as a table, twenty to a page, with
+  each order's name a link to it; beside it from 990px the account's
+  details, the default address and the link to all addresses. Below 750px
+  each order is a stack of label and value (assets/component-account.css).
+
+  No `presets`: main section for the customers/account template.
+{%- endcomment -%}
+
+{{ 'component-account.css' | asset_url | stylesheet_tag }}
+{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign orders_title_id = 'OrdersTitle-' | append: section.id
+  assign customer_name = customer.name | escape
+  assign label_date = 'customer.orders.date' | t
+  assign label_payment = 'customer.orders.payment' | t
+  assign label_fulfillment = 'customer.orders.fulfillment' | t
+  assign label_total = 'customer.orders.total' | t
+-%}
+
+<div
+  class="account-page palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="account-page__inner container">
+    <div class="account-page__head">
+      <div class="account-page__titles">
+        <h1 class="account-page__title">{{ 'customer.account.title' | t }}</h1>
+        {%- if customer_name != blank -%}
+          <p class="account-page__lead" data-verify-mask>{{ 'customer.account.greeting' | t: name: customer_name }}</p>
+        {%- endif -%}
+      </div>
+      <p class="account-page__links">
+        <a class="account-page__link" href="{{ routes.account_logout_url }}">{{ 'customer.log_out' | t }}</a>
+      </p>
+    </div>
+
+    <div class="account-page__columns">
+      <div class="account-page__block">
+        <h2 class="account-page__subtitle" id="{{ orders_title_id }}">{{ 'customer.orders.title' | t }}</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <table class="account-table" aria-labelledby="{{ orders_title_id }}">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customer.orders.order' | t }}</th>
+                  <th scope="col">{{ label_date }}</th>
+                  <th scope="col">{{ label_payment }}</th>
+                  <th scope="col">{{ label_fulfillment }}</th>
+                  <th scope="col" class="account-table__number">{{ label_total }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <th scope="row">
+                      <a class="account-table__link" href="{{ order.customer_url }}" data-verify-mask>{{ order.name }}</a>
+                    </th>
+                    <td data-label="{{ label_date }}" data-verify-mask>{{ order.created_at | time_tag: format: 'date' }}</td>
+                    <td data-label="{{ label_payment }}">{{ order.financial_status_label }}</td>
+                    <td data-label="{{ label_fulfillment }}">{{ order.fulfillment_status_label }}</td>
+                    <td data-label="{{ label_total }}" class="account-table__number" data-verify-mask>
+                      {{- order.total_net_amount | money_with_currency -}}
+                    </td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+            {% render 'component-pagination', paginate: paginate %}
+          {%- else -%}
+            <p class="account-page__empty">{{ 'customer.orders.none' | t }}</p>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+
+      <div class="account-page__block">
+        <h2 class="account-page__subtitle">{{ 'customer.account.details' | t }}</h2>
+        <div class="account-card">
+          {%- if customer_name != blank -%}
+            <p class="account-card__title" data-verify-mask>{{ customer_name }}</p>
+          {%- endif -%}
+          <p class="account-card__address" data-verify-mask>{{ customer.email | escape }}</p>
+          {%- if customer.default_address -%}
+            <address class="account-card__address" data-verify-mask>{{ customer.default_address | format_address }}</address>
+          {%- else -%}
+            <p class="account-page__empty">{{ 'customer.account.no_address' | t }}</p>
+          {%- endif -%}
+          <a class="account-page__link" href="{{ routes.account_addresses_url }}">
+            {{- 'customer.account.view_addresses' | t: count: customer.addresses_count -}}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.account",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 56
+    }
+  ]
+}
+{% endschema %}
