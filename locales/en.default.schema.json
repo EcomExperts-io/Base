@@ -193,7 +193,9 @@
     "yes": "Yes",
     "grid": "Grid",
     "below_image": "Below image",
-    "on_image": "On image"
+    "on_image": "On image",
+    "line_above": "Line above",
+    "box": "Box"
   },
   "settings_schema": {
     "logo": {
@@ -537,7 +539,8 @@
       "preset_heading_2": "Say how you do it",
       "preset_text_2": "<p>One short line on how they are made.</p>",
       "preset_heading_3": "Say why it matters",
-      "preset_text_3": "<p>One short line on what customers get from it.</p>"
+      "preset_text_3": "<p>One short line on what customers get from it.</p>",
+      "column_style": "Column style"
     },
     "comparison_table": {
       "default_heading": "Compare",

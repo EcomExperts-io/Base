@@ -6,8 +6,10 @@
   this section's picture shape and black and white.
 
   One column to a line on a phone, or two for short figures; two across
-  from 750px, the "Columns on desktop" count from 990px. With no column the
-  storefront gets nothing and the theme editor a line saying what to add.
+  from 750px, the "Columns on desktop" count from 990px. "Column style"
+  draws a line above each column's words, or sets the whole column in a
+  tinted box. With no column the storefront gets nothing and the theme
+  editor a line saying what to add.
 {%- endcomment -%}
 
 {{ 'component-picture.css' | asset_url | stylesheet_tag }}
@@ -32,7 +34,7 @@
 
 {%- if columns_check != blank or request.design_mode -%}
   <div
-    class="columns palette-{{ section.settings.color_scheme }} section-spacing"
+    class="columns columns--{{ section.settings.column_style }} palette-{{ section.settings.color_scheme }} section-spacing"
     style="
       --section-padding-top: {{ section.settings.padding_top }}px;
       --section-padding-bottom: {{ section.settings.padding_bottom }}px;
@@ -116,6 +118,16 @@
       ],
       "default": "landscape",
       "label": "t:settings.image_shape"
+    },
+    {
+      "type": "select",
+      "id": "column_style",
+      "options": [
+        { "value": "line", "label": "t:options.line_above" },
+        { "value": "box", "label": "t:options.box" }
+      ],
+      "default": "line",
+      "label": "t:sections.columns.column_style"
     },
     {
       "type": "checkbox",

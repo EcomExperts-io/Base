@@ -112,6 +112,35 @@
   text-underline-offset: 0.2em;
 }
 
+/* "Box": the whole column on the tint, with no line above the words. Boxes
+   sit closer than open columns: the tint already parts them. */
+.columns--box {
+  --columns-gap-block: 1.6rem;
+  --columns-gap-inline: 1.6rem;
+
+  @media screen and (min-width: 750px) {
+    --columns-gap-block: 2rem;
+    --columns-gap-inline: 2rem;
+  }
+}
+
+.columns--box .column {
+  --columns-box-padding: 2rem;
+
+  padding: var(--columns-box-padding);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+
+  @media screen and (min-width: 750px) {
+    --columns-box-padding: 2.8rem;
+  }
+}
+
+.columns--box .column__body {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
 /* Shown in the theme editor only, when the section has no column. */
 .columns__empty {
   --columns-empty-padding: 1.6rem;
