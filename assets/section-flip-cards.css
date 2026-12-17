@@ -104,7 +104,10 @@
   border: var(--rule-thin) solid var(--color-line);
   border-radius: var(--radius);
   backface-visibility: hidden;
-  transition: transform var(--flip-card-turn) ease, opacity var(--flip-card-turn) ease;
+  /* WebKit can paint a face's back through backface-visibility, so the face turned
+     away is also transparent: the swap happens halfway, when both stand edge on.
+     Opacity, not visibility, so a screen reader still reads the back. */
+  transition: transform var(--flip-card-turn) ease, opacity 0s linear calc(var(--flip-card-turn) / 2);
 }
 
 .flip-card__front {
@@ -124,6 +127,7 @@
   box-sizing: border-box;
   background: var(--color-text);
   color: var(--color-surface);
+  opacity: 0;
   transform: rotateY(180deg);
 }
 
@@ -188,10 +192,12 @@
 }
 
 .flip-card[data-flipped] .flip-card__front {
+  opacity: 0;
   transform: rotateY(-180deg);
 }
 
 .flip-card[data-flipped] .flip-card__back {
+  opacity: 1;
   transform: rotateY(0);
 }
 
@@ -201,10 +207,12 @@
 
 @media (hover: hover) {
   .flip-card:hover .flip-card__front {
+    opacity: 0;
     transform: rotateY(-180deg);
   }
 
   .flip-card:hover .flip-card__back {
+    opacity: 1;
     transform: rotateY(0);
   }
 }
@@ -216,10 +224,11 @@
   .flip-card[data-flipped] .flip-card__front,
   .flip-card[data-flipped] .flip-card__back {
     transform: none;
+    transition: opacity var(--flip-card-turn) ease;
   }
 
-  .flip-card__back {
-    opacity: 0;
+  .flip-card[data-flipped] .flip-card__front {
+    opacity: 1;
   }
 
   .flip-card[data-flipped] .flip-card__back {
