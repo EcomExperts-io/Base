@@ -8,9 +8,10 @@ paths:
 
 ## The Merchant Settings Contract — required
 
-**Every section exposes these settings.** A Figma frame specifies one spacing
+**Every section exposes these settings.** A design specifies one spacing
 value and one background, so a build that matches the design has no reason to
 add a merchant control — which is why this contract is applied deliberately.
+It is Base's own contract, not a Shopify requirement.
 
 | Setting | Required | Notes |
 |---|---|---|
@@ -41,7 +42,7 @@ no equivalent exception.
 ```liquid
 {%- comment -%}
   No color_scheme setting: this section's mint background is a fixed brand
-  surface in the design (Figma node 1234:5678). Merchant-switchable schemes
+  surface in the design. Merchant-switchable schemes
   would break the illustration overlap.
 {%- endcomment -%}
 ```
@@ -50,34 +51,34 @@ no equivalent exception.
 
 **Load CSS with `stylesheet_tag`** and **JS as `type="module"`**.
 
+The wrapper carries three foundation classes and no `{% style %}` block:
+
+- `palette-{{ section.settings.color_scheme }}` sets the colour tokens for
+  everything inside (`css-standards.md`).
+- `section-spacing` applies the padding. It is defined once, in
+  `assets/critical.css`, and reads the four settings as custom properties on
+  the wrapper's `style` attribute.
+- `container` on the inner wrapper centres the content at
+  `--container-max-width` with `--container-gutter` at the sides.
+
 ```liquid
 {{ 'section-example-name.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top_mobile }}px;
-    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
-<div class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding">
-  <div class="page-width">
+<div
+  class="palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="container">
     {%- if section.settings.heading != blank -%}
       <h2 class="example-name__heading">{{ section.settings.heading | escape }}</h2>
     {%- endif -%}
 
-    {%- for block in section.blocks -%}
-      <div class="example-name__item" {{ block.shopify_attributes }}>
-        {{ block.settings.text | escape }}
-      </div>
-    {%- endfor -%}
+    {% content_for 'blocks' %}
   </div>
 </div>
 
@@ -85,31 +86,32 @@ no equivalent exception.
 {
   "name": "t:names.example_name",
   "tag": "section",
+  "blocks": [{ "type": "text" }, { "type": "_example-name-item" }, { "type": "@app" }],
   "settings": [
-    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
-    { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:settings.colors", "default": "scheme-1" },
+    { "type": "header", "content": "t:settings.section_padding" },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.all.padding.padding_top",
+      "label": "t:settings.top_padding",
       "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.all.padding.padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40
     },
     {
       "type": "range",
       "id": "padding_top_mobile",
-      "label": "t:sections.all.padding.padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
       "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40
     },
     {
       "type": "range",
       "id": "padding_bottom_mobile",
-      "label": "t:sections.all.padding.padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
       "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40
     }
   ],
@@ -122,27 +124,33 @@ no equivalent exception.
 
 The six `t:` keys resolve in `locales/en.default.schema.json`; use them.
 
-> **The `750px` above is the padding boilerplate's breakpoint, not the theme's
-> layout breakpoint.** Keep it: changing it in one section desynchronises that
-> section's mobile padding from every other. Your component CSS is a separate
-> decision — grep `assets/` and match the breakpoint the theme settled on.
+> **Pass all four properties, and never write the padding yourself.**
+> `.section-spacing` uses the mobile pair below `min-width: 750px` and the
+> desktop pair from there up; a property left off the wrapper reads as 0. A
+> per-section `{% style %}` padding block and the class names this theme
+> replaced are listed in `css-in-markup.md` (Foundation Classes):
+> `check-conventions.py` warns on them (`legacy-foundation-class`) and
+> `check-section-contract.py` notes padding settings that never reach
+> `.section-spacing`.
 
-> **`.page-width` is Base's container; a client theme may use its own**, often
-> identical at 1440 and different on a large screen. Use the container its
-> QI-passed pages use, and measure at 1920 and 393 as well as the Figma width.
+> **That `750px` is where the section padding switches, not the theme's layout
+> breakpoint.** It lives in `critical.css` only. Your component CSS is a
+> separate decision — grep `assets/` and match the breakpoint the theme
+> settled on.
 
 > **A flex or grid section wrapper needs `inline-size: 100%` on the element
-> carrying `.page-width`.** Its `margin-inline: auto` cancels
+> carrying `.container`.** Its `margin-inline: auto` cancels
 > `align-items: stretch`, so the container collapses to its widest child;
 > every computed style still reads correct (the same shape as the
 > custom-element `display` trap in `rules-of-engagement.md`).
 
 ## A preset-seeded block renders nothing until it has content
 
-A preset that seeds blocks hands the merchant blank content settings (design
-copy must not become a schema `default`), so the first thing they see is a
-coloured band around nothing. Skip a block whose content settings are all
-blank, and render nothing when none survives:
+Design copy must not become a schema `default`; a default says how to use
+the setting (`settings-copy.md`). A theme block guards its own
+content against `blank` (`blocks.md`, Content Guards). In a legacy section
+that still loops `section.blocks`, skip a block whose content settings are
+all blank, and render nothing when none survives:
 
 ```liquid
 {%- assign has_message = false -%}
@@ -158,11 +166,11 @@ markup never tests `blank`.
 
 ## Section Requirements
 
-- Semantic HTML; a `page-width` wrapper unless deliberately full-bleed
+- Semantic HTML; a `container` wrapper unless deliberately full-bleed
 - CSS in `assets/section-[name].css`, scoped to the section
 - **Translation keys for every string** — schema labels and user-facing text
   alike, in brand-new sections as much as edits (`localization.md`)
-- `{{ block.shopify_attributes }}` on every block-rendered element
+- `{{ block.shopify_attributes }}` on every block's root element
 
 ## Declaring a section exempt
 
@@ -185,7 +193,7 @@ in a Liquid comment mentioning `presets`:
 A separate comment mentioning `color_scheme` exempts that one setting.
 **Padding has no exemption.**
 
-Base's older sections predate the contract; do not copy one and assume its
+Older sections predate the contract; do not copy one and assume its
 schema is compliant — start from `.claude/skills/scaffold-section/reference-section.liquid`.
 
 ## Naming
@@ -195,11 +203,18 @@ Name by **function**, not by the page: `hero`, `faq`, `selling-points`, never
 
 ## Do Not
 
-- **Do not** use `{% stylesheet %}` or `{% content_for 'blocks' %}` in a new
-  section; Base uses `stylesheet_tag` and a `section.blocks` loop.
+- **Do not** use `{% stylesheet %}` or `{% javascript %}`; CSS and JS live in
+  `assets/` and load with `stylesheet_tag` and `type="module"`.
+- **Do not** define section-only blocks in a new section. It names the theme
+  blocks it accepts, plus app blocks (`@app`) where an app's content makes
+  sense, and renders them with `{% content_for 'blocks' %}`; the blocks
+  themselves live in `blocks/` (`blocks.md`). A `section.blocks` loop is
+  legacy.
+- **Do not** accept every block with `@theme`: a merchant could then add
+  any block of the theme, including ones this section was never drawn or
+  tested with. The one free-form section may, with a Liquid comment saying
+  so (`blocks.md`, "A section names the blocks it accepts").
 - **Do not** reach for container queries; the theme has none.
-- **Do not** follow `.claude/rules/examples/section-example.liquid`; it
-  predates this rule. The example in this file is the current one.
 
 ## Performance
 

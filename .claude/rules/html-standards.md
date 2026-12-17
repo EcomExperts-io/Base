@@ -13,16 +13,39 @@ Progressive enhancement may use "Baseline 2024", for non-blocking UX only.
 
 **Expandable content:** `<details>` and `<summary>`, not a JavaScript toggle —
 FAQs, product details, filters. For an animated accordion copy the `<details>`
-in `snippets/component-filters-sidebar.liquid` and `sections/product.liquid`.
+in `snippets/component-filters.liquid` and `blocks/collapsible-row.liquid`.
 Chrome slots a `<details>` element's content under `::details-content`, which
 the theme's `*` box-sizing reset cannot match, so a declared height on a row
 inside `<details>` silently gains its padding: re-assert `box-sizing: border-box`
 on the `<details>` root and on the `<summary>`.
 
-**Modals:** `<dialog>`, not a custom overlay. `assets/component-product-media-modal.js`
-is the only `showModal()` in the theme and the pattern to copy.
+**Modals and drawers:** a native `<dialog>` inside the `<overlay-dialog>`
+element (`assets/component-overlay-dialog.js`, `.css`); never a hand-rolled
+overlay, a class toggled on `<body>`, or a key listener for Escape. An
+opener is any element with `data-dialog-open="#Id"`; a close control carries
+`data-dialog-close`. A component with behaviour of its own extends
+`OverlayDialog`, as `assets/component-cart-drawer.js` and
+`assets/component-quick-add.js` do. Give the dialog `scroll-lock` and an
+accessible name, keep a status line outside any content that is re-rendered,
+and start requests with the dialog's `signal` so closing cancels them.
 
-**Tooltips and menus:** the `popover` attribute.
+**Notifications and menus:** the `popover` attribute, as
+`snippets/component-cart-notification.liquid` does. The browser handles the
+top layer, Escape and click-away; close buttons use `popovertarget`.
+
+**Menus and pickers:** `<details>` and `<summary>` inside
+`<disclosure-group>` (`assets/component-disclosure-group.js`), which adds
+only what a menu needs: `data-exclusive` keeps one open at a time,
+`data-dismiss` closes on a click away, Escape or focus leaving,
+`data-keep-in-view` slides a floating list back in when it would run past the
+side of the screen (the list's own rule applies
+`translate: var(--disclosure-shift, 0)`). A picker whose
+options are `<button type="submit" name="…" value="…">` needs no script at
+all (`snippets/component-localization-form.liquid`).
+
+**Long lists:** `<show-more>` (`assets/component-show-more.js`); mark the
+extra items `data-show-more-item`. It remembers the choice for the visit, so
+a list that is re-rendered does not snap shut.
 
 **Forms:** `<search>` around a search form; `<output>` for a calculated result;
 the specific input type (`email`, `tel`, `url`, `search`, `number`, `date`);
@@ -56,7 +79,8 @@ ignored, not on a wrapper:
 <span class="product-card__price" data-verify-mask>{{ card_product.price | money }}</span>
 ```
 
-It has no runtime effect, and it documents that Figma is design-only.
+It has no runtime effect, and it documents that a design, Figma or a board in
+`designs/`, is design-only.
 
 ## ID Naming Convention
 
@@ -87,7 +111,7 @@ guaranteed unique on a page:
 
 <dialog id="ProductModal-{{ product.id }}-{{ section.id }}" class="product-modal">
   <form method="dialog">
-    <button type="submit" class="modal__close">{{ 'general.close' | t }}</button>
+    <button type="submit" class="modal__close">{{ 'accessibility.close' | t }}</button>
   </form>
   <div class="modal__content">
     {% render 'component-product-details', product: product %}
@@ -106,20 +130,16 @@ guaranteed unique on a page:
 </div>
 ```
 
-**Search form:**
-```html
-<search class="header__search">
-  <form action="{{ routes.search_url }}" method="get">
-    <input
-      type="search"
-      name="q"
-      aria-label="{{ 'general.search' | t }}"
-      placeholder="{{ 'general.search_placeholder' | t }}"
-      value="{{ search.terms | escape }}"
-    >
-    <button type="submit">{{ 'general.search' | t }}</button>
-  </form>
-</search>
+**Search form:** render `snippets/component-search-form.liquid`; do not
+write a second one. It sends `type=product,article,page` in a hidden field:
+a search that names no type may return products alone, and the search
+page's articles and pages then never show. A link to results carries the
+same `type`. A search field's own Escape empties it and leaves a dialog
+open, so the element around a field in a dialog closes the dialog itself
+(`assets/component-predictive-search.js`).
+
+```liquid
+{% render 'component-search-form', id: field_id, value: search.terms %}
 ```
 
 **Product card** — settings come in as custom properties; responsiveness is a

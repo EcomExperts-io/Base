@@ -40,7 +40,7 @@
     --button-background: transparent;
     --button-background-hover: #fff;
     --button-color: #fff;
-    --button-color-hover: var(--color-foreground);
+    --button-color-hover: var(--color-text);
     --button-border: #fff;
     --button-border-hover: #fff;
   }

@@ -36,7 +36,10 @@ silently skipped, so a snippet documented that way has no validated coverage.
 
 ## Parameter Handling
 
-Default every optional parameter and return early when a required one is missing:
+Default every optional parameter and return early when a required one is missing.
+**A switch that is on by default takes `allow_false`**: `false | default: true`
+is `true`, so a caller that passes `false` is ignored and the part it
+switched off still renders.
 
 ```liquid
 {% liquid
@@ -82,7 +85,7 @@ Default every optional parameter and return early when a required one is missing
 {% enddoc %}
 
 {% liquid
-  assign show_compare_at = show_compare_at | default: true
+  assign show_compare_at = show_compare_at | default: true, allow_false: true
 %}
 
 <div class="price">
@@ -103,5 +106,3 @@ List the cases the snippet must survive in a comment:
   Test cases: product without image, with compare_at_price, out of stock
 {% endcomment %}
 ```
-
-See [snippet-example.liquid](examples/snippet-example.liquid) for a full worked example.

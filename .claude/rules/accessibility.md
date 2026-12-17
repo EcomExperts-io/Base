@@ -57,7 +57,7 @@ lines named in the body. At most eight findings per review, worst first.
 | **Minor** | Real but low impact: redundant alt text, a missing landmark label, decorative SVG not hidden. |
 
 **Every finding carries a fix** — element, attribute, value. "Add an accessible
-name" is not a fix; `<button type="button" aria-label="{{ 'general.close' | t }}">` is.
+name" is not a fix; `<button type="button" aria-label="{{ 'accessibility.close' | t }}">` is.
 
 ---
 
@@ -76,7 +76,7 @@ style; any one missing is a defect.
 <div class="modal__close" onclick="closeModal()">{% render 'icon-close' %}</div>
 
 {% comment %} Expected {% endcomment %}
-<button type="button" class="modal__close" aria-label="{{ 'general.close' | t }}">
+<button type="button" class="modal__close" aria-label="{{ 'accessibility.close' | t }}">
   {% render 'icon-close' %}
 </button>
 ```
@@ -177,7 +177,10 @@ once the field is filled. *Serious.*
   be dismissible without moving the pointer (1.4.13). *Serious.*
 - **DOM order must match visual order.** Reordering with `order`, `row-reverse`
   or `grid-area` so that tab order contradicts what is seen is a defect.
-  *Serious.*
+  *Serious.* A piece that takes no focus (a caption, a count) may be moved
+  with grid placement (`grid-row`, `grid-column`) so it sits first at one
+  width; anything focusable keeps the DOM's order. The gate's `order` check
+  reads `order` only, so grid placement is the way to move such a piece.
 - **Skip link** to main content where a long header repeats on every page, and it
   must become visible on focus. *Minor,* unless the header is very long.
 
@@ -195,6 +198,11 @@ once the field is filled. *Serious.*
 - **Alt text that is the file name, "image", or repeats adjacent visible text**
   is a defect. *Minor.*
 - **Product images** take the product title as a fallback, not "product image".
+- **An article's picture has the article's title as its alt text until the
+  merchant writes one** (Shopify fills it in). On a card that prints the
+  title under the picture, that alt says the title twice: pass
+  `decorative: true` to `component-picture` when the alt is blank or equals
+  the title (`snippets/component-article-card.liquid`).
 - **Inline SVG**: decorative needs `aria-hidden="true"` and `focusable="false"`;
   meaningful needs `role="img"` plus `<title>` or `aria-label`. *Minor* to
   *Serious* depending on whether it names a control.
@@ -304,10 +312,8 @@ A native element beats ARIA; wrong ARIA is worse than none.
 - **Carousels** need: real buttons for previous and next, keyboard access to
   every slide, a pause control when it auto-advances, and slides that are not
   hidden from assistive technology while visible.
-- **Swiper manages its own arrow state.** On `<button>` elements passed to
-  `navigation`, Swiper sets `disabled` and `aria-disabled` at each end of the
-  track; do not report their disabled state. A `<div>` arrow, or one Swiper
-  does not drive, is still a defect (section 1).
+- **A gallery's arrows wrap** from the last picture to the first, so they
+  are never disabled; a `<div>` arrow is still a defect (section 1).
 - **Countdown timers and auto-closing popups** need a way to extend or dismiss.
 
 ## 10. Patterns that recur in themes
@@ -325,10 +331,19 @@ A native element beats ARIA; wrong ARIA is worse than none.
   announced when it changes.
 - **Cart count and "added to cart"** — a live region, or the update is silent.
 - **Predictive search** — `role="combobox"` wiring, results count announced,
-  results reachable by arrow keys.
+  results reachable by arrow keys. The results are one `role="listbox"`
+  whose options are the links themselves, in `role="group"`s named with
+  `aria-labelledby`; a group's visible heading is a plain element, since a
+  heading may not sit inside a list box. The count is read from a status
+  line outside the list, which is re-rendered on every answer
+  (`sections/predictive-results.liquid`).
 - **Sticky headers and announcement bars** — 2.4.11, and they must not cover
   content at 200% zoom.
-- **Newsletter and contact forms** — section 3 in full.
+- **Newsletter and contact forms** — section 3 in full. The result of a
+  send is a `<form-outcome>` that takes focus: a list of what to fix in the
+  fields' own order (Shopify gives its own), each line a link to its field,
+  and the message again under the field through `component-field`
+  (`blocks/contact-form.liquid`, the comment form in `sections/article.liquid`).
 - **Product media galleries** — thumbnails are controls; the active one needs a
   programmatic state.
 
@@ -338,8 +353,7 @@ A native element beats ARIA; wrong ARIA is worse than none.
   page, and duplicate ids break every `for` and `aria-*` association. *Serious.*
   A fix names the id the way `html-standards.md` does — `CamelCase`, then the
   id: `HowItWorks-{{ section.id }}`, never `how-it-works-{{ section.id }}`.
-  Suggesting a spelling the next review reports is how a fix becomes a loop
-  (Taos-Footwear, Nov 2026).
+  Suggesting a spelling the next review reports is how a fix becomes a loop.
 - **Never emit merchant or customer input into an attribute unescaped.** Use
   `| escape`. Both a correctness and an accessibility defect.
 - **Inline `onclick` that interpolates a Liquid value is a defect.** An
@@ -368,13 +382,11 @@ A native element beats ARIA; wrong ARIA is worse than none.
   A line that gained an `aria-label` or a `role` on markup that was already
   there is not a new anchor-as-button or a new missing name: the change made
   it better. Report what the change *added* that is wrong, not what the line
-  was before it (WoollyClothingCo, JonesRoad's Notify Me markup on Main, Nov
-  2026).
+  was before it.
 - **A defect in code written to fix an earlier finding, when that fix did what
   was asked.** If the new code follows the fix the earlier finding gave, a
   different complaint about the same lines is the reviewer changing its mind,
-  not a new defect: say it once in the summary as a suggestion. Voluspa's
-  alt-text fix took four rounds and was reverted (Nov 2026).
+  not a new defect: say it once in the summary as a suggestion.
 - Decorative images correctly marked `alt=""`.
 - A WCAG criterion cited with no concrete user impact.
 - Contrast where the colours come from merchant settings you cannot see — a

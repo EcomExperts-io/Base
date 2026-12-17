@@ -59,6 +59,33 @@ is generated.
 <button class="selector--{{ block.id }}">...</button>
 ```
 
+## Foundation Classes
+
+Three global classes, defined once and used as they are; a component never
+redefines or restyles them:
+
+| Class | Where it is defined | What it does |
+|---|---|---|
+| `palette-{{ section.settings.color_scheme }}` (`palette-scheme-1`) | `snippets/css-variables.liquid` | sets the colour tokens for everything inside |
+| `section-spacing` | `assets/critical.css` | block padding from the four `--section-padding-*` properties on the same element (`sections.md`) |
+| `container` | `assets/critical.css` | centres content at `--container-max-width` with `--container-gutter` at the sides |
+
+Text a merchant wrote in an editor (`page.content`, `article.content`, a
+`richtext` setting that may hold more than a line) arrives as bare
+elements. Print it with `snippets/component-rich-text.liquid` and load
+`assets/component-rich-text.css`; do not restyle `p`, `ul` or `blockquote`
+per section, and do not print the content bare inside a `rich-text` class:
+the snippet gives each table a box of its own that scrolls, without which a
+wide table widens the page on a phone.
+
+The names they replaced are not defined any more, so markup that carries one
+renders unstyled: `color-{{ … }}`, `section-{{ section.id }}-padding` with its
+`{% style %}` block, `page-width`, `page-width--narrow` (now
+`container--narrow`, which the page section defines from its own width
+setting) and `gradient` (the palette's gradient is now
+`background: var(--color-surface-fill)`). `check-conventions.py` warns on
+them as `legacy-foundation-class`.
+
 ## BEM Naming Convention
 
 - **Block**: the component (`.product-card`)
@@ -79,7 +106,7 @@ The block wraps every element derived from it.
 </div>
 
 <!-- Not this: the element is the parent of its block -->
-<div class="my-component__wrapper my-component--page-width">
+<div class="my-component__wrapper my-component--narrow">
   <div class="my-component"></div>
 </div>
 ```
@@ -124,7 +151,7 @@ Put the modifier on the highest element that makes sense, so children can
 respond to it later:
 
 ```html
-<div class="my-component my-component--size-large my-component--page-width">
+<div class="my-component my-component--size-large my-component--narrow">
   <div class="my-component__wrapper"></div>
 </div>
 ```

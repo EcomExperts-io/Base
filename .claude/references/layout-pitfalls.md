@@ -35,15 +35,15 @@
 
 - **Symptom.** A card with `aspect-ratio: 1 / 1` gets taller as the window gets narrower.
 - **Cause.** `aspect-ratio` is only a preferred size; as the column narrows, fixed padding leaves less room, the text wraps more, and the card outgrows 1:1.
-- **Fix.** Percentage padding resolves against the element's own width (vertical included); derive each value from the frame and floor it.
+- **Fix.** Percentage padding resolves against the element's own width (vertical included); derive each value from the design and floor it.
   ```css
   padding: clamp(32px, 11.9%, 80px) clamp(24px, 14.6%, 98px) clamp(20px, 7.15%, 48px);
   ```
 
 ## 5. A child's margin collapses out through the section
 
-- **Symptom.** A block with `margin-block: 90px` lands where the design wants it, but the section box measures 90px shorter and starts 90px lower than its frame.
-- **Cause.** The section's block padding is a merchant range that starts at 0; with no padding, border or formatting context between them, the child's margin collapses through the custom element, through `.page-width` and out of the wrapper.
+- **Symptom.** A block with `margin-block: 90px` lands where the design wants it, but the section box measures 90px shorter and starts 90px lower than in the design.
+- **Cause.** The section's block padding is a merchant range that starts at 0; with no padding, border or formatting context between them, the child's margin collapses through the custom element, through `.container` and out of the wrapper.
 - **Fix.** Padding on the child (`display: flow-root` on the wrapper also works).
   ```css
   .cart-empty { padding-block: 90px; }   /* not margin-block */
@@ -83,7 +83,7 @@
 
 - **Symptom.** Logos render tiny or at odd sizes; a 500×97 file at 135×26.
 - **Cause.** With `width: auto` a replaced element takes its intrinsic size — the chosen `srcset` candidate's, or for an SVG the file's own dimensions (`image_url: width:` does not resize SVGs). `max-width` only caps.
-- **Fix.** A definite box, and `object-fit: contain` fits the mark. When the frame's container is not the artwork's box, measure two marks with different aspects and solve for the one box that explains both.
+- **Fix.** A definite box, and `object-fit: contain` fits the mark. When the design's container is not the artwork's box, measure two marks with different aspects and solve for the one box that explains both.
   ```css
   .logo-carousel__logo { width: 37.5%; height: 19.25%; object-fit: contain; }
   ```
@@ -99,7 +99,7 @@
 
 ## 11. A font weight the library never loaded, and the probe that lies about it
 
-- **Symptom.** `font-weight: 600` text renders lighter and narrower than the frame; `getComputedStyle` says `600`; a hot band in the heatmap sits on one line of text.
+- **Symptom.** `font-weight: 600` text renders lighter and narrower than the design; `getComputedStyle` says `600`; a hot band in the heatmap sits on one line of text.
 - **Cause.** `snippets/css-variables.liquid` loaded no bold face, so the browser synthesised one; `font_modify: 'weight', '600'` emits nothing when the library has no such face. `document.fonts.check()` returns `true` for every weight — it asks whether the family can render the text, not whether the face is loaded.
 - **Fix.** Load the face, or render the weight the library has and say so beside the `font_face` calls.
   ```liquid
@@ -118,7 +118,7 @@
   ```css
   .heading em { line-height: 0; }
   ```
-  A condensed face in the frame cannot be matched by an unloaded regular one: match the cap height, pull tracking in (`letter-spacing: -0.055em`), and say so in the handover.
+  A condensed face in the design cannot be matched by an unloaded regular one: match the cap height, pull tracking in (`letter-spacing: -0.055em`), and say so in the report.
 
 ## 13. Native `<dialog>`: the reset, the form, and the width
 
@@ -131,3 +131,56 @@
   ```
   Trigger and close buttons take `type="button"`. No `display: flex` on the dialog itself, or it overrides `dialog:not([open]) { display: none }` (§6).
 - **Check.** `dialog.matches(':modal')` proves it reached the top layer. Centre against `document.documentElement.clientWidth`, not `window.innerWidth` (which includes the scrollbar). `naturalWidth` on a hidden image is stale; the `width`/`height` attributes `image_tag` emits are the reliable source size.
+
+## 14. A `subgrid` card opens its parent's row gap between its own parts
+
+- **Symptom.** Cards whose title, picture, rows and bar sit on the parent grid's row tracks (`grid-row: span 4; grid-template-rows: subgrid`) line up across a row, and each card is 72px too tall: the grid's 24px row gap sits between its four parts.
+- **Cause.** A subgrid inherits the parent's gaps along with its tracks.
+- **Fix.** The card sets its own row gap to 0. The parent keeps its gap, which then shows only between one row of cards and the next (measured in Chrome: 697px with the gap inherited, 625px with it closed, 24px between rows both times).
+  ```css
+  .product-card-grid > * { grid-row: span 4; }
+  .product-card-grid > .product-card { grid-template-rows: subgrid; row-gap: 0; }
+  ```
+  Anything else in the grid (an article card among search results) must span the same four tracks, or it is sized by the first one.
+
+## 15. An `aspect-ratio` sizer in a stretched grid cell grows sideways
+
+- **Symptom.** A picture column declared 132px wide renders 180px wide on the one card whose text is long, and covers the text beside it.
+- **Cause.** The box that gives the picture its shape has `aspect-ratio` and is stretched by the grid in both axes. When the row is taller than the ratio asks for, the ratio is satisfied from the height, so the width grows past its column.
+- **Fix.** Size it from its width only.
+  ```css
+  .product-card__picture::before { content: ''; align-self: start; inline-size: 100%; aspect-ratio: var(--product-card-picture-ratio); }
+  ```
+
+## 16. A scrolling row does not clip hidden text that is positioned from outside it
+
+- **Symptom.** On a phone the whole page scrolls sideways although the row of cards has `overflow-x: auto`. No element's box is outside the screen except the cards inside the row, which is what the row is for; `document.documentElement.scrollWidth` is three times the screen.
+- **Cause.** `.visually-hidden` is `position: absolute`. Inside a card far along the row it sits at its place in the text, but its containing block is an ancestor outside the row, so the row's overflow does not clip it and it widens the document.
+- **Fix.** Make the scrolling element the containing block.
+  ```css
+  .product-card-row { position: relative; overflow-x: auto; }
+  ```
+- **Check.** At 390 and 320, `document.documentElement.scrollWidth === document.documentElement.clientWidth`. A screenshot does not show it.
+
+## 17. `block-size: auto` stretches a dialog between its two edges
+
+- **Symptom.** A sheet that should be as tall as what it holds (a search panel on the top edge) covers the whole screen from one breakpoint up, where a media query set its height back to `auto`.
+- **Cause.** The browser's own rule for a dialog is `height: fit-content`. A modal dialog is positioned with both block insets at 0, so `auto` in its place means "fill between them".
+- **Fix.** Put back the browser's value, not `auto`.
+  ```css
+  .header-search { block-size: 100dvh; }                       /* a phone: the whole screen */
+  @media screen and (min-width: 750px) { .header-search { block-size: fit-content; } }
+  ```
+- **Check.** The dialog's `getBoundingClientRect().height` against its panel's `scrollHeight`, with the dialog open.
+
+## 18. An empty grid row still takes its gap, and a grid row cannot wrap
+
+- **Symptom.** Every cart line is 12px taller than its parts: a row named in `grid-template-areas` for an error message that is `display: none` while empty. And at 320px "Remove" sits on top of the line's total: two grid items placed on one row.
+- **Cause.** A track that is named exists, with a gap before it, whether or not anything is in it. Grid items on one row overlap or overflow when the row is too narrow; only a flex container wraps.
+- **Fix.** Leave the sometimes-empty item out of the template and let it make its own row (`grid-column: 1 / -1`): an item that is not displayed makes none. Put the parts that may need two lines in one flex row with `flex-wrap: wrap`, and where a wider layout wants them as columns of the parent grid, give that wrapper `display: contents` there (`assets/component-cart.css`, `assets/section-cart.css`).
+  ```css
+  .cart-item__error { grid-column: 1 / -1; }             /* a row only when shown */
+  .cart-item__foot  { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .cart-item__total { margin-inline-start: auto; }       /* keeps to the end when it drops */
+  ```
+- **Check.** The item's box height against the sum of its parts, and at 320px that no two controls' boxes intersect.
