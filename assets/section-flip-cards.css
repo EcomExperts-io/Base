@@ -1,0 +1,243 @@
+/* =============================================================================
+   Flip cards
+   ============================================================================= */
+
+/**
+ * Words beside a grid of cards that turn over. Markup is
+ * sections/flip-cards.liquid and blocks/_flip-card.liquid; behaviour is
+ * assets/section-flip-cards.js. A card is a frame holding two faces in
+ * one grid cell: the front (a picture) and the back (text), with the
+ * label's button along the foot. It turns over on hover where the device
+ * has hover, and when <flip-card> is marked data-flipped. With reduced
+ * motion the faces cross-fade instead.
+ */
+.flip-cards {
+  --flip-cards-gap: 3.2rem;
+  --flip-cards-words-gap: 2rem;
+  --flip-cards-grid-gap: 1.2rem;
+  --flip-cards-actions-gap: 1.2rem;
+  --flip-cards-words: 36rem;
+  --flip-cards-grid-width: 52rem;
+  --flip-card-ratio: 4 / 5;
+  --flip-card-padding: 1.6rem;
+  --flip-card-bar: 5.2rem;
+  --flip-card-sign: 1.2rem;
+  --flip-card-turn: 0.6s;
+  --flip-card-depth: 120rem;
+
+  @media screen and (min-width: 750px) {
+    --flip-cards-gap: 6.4rem;
+    --flip-cards-words-gap: 2.4rem;
+    --flip-cards-grid-gap: 2.4rem;
+    --flip-card-padding: 2rem;
+  }
+}
+
+.flip-cards__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--flip-cards-gap);
+}
+
+.flip-cards__words {
+  display: flex;
+  flex: 1 1 var(--flip-cards-words);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--flip-cards-words-gap);
+  min-inline-size: 0;
+}
+
+.flip-cards__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--flip-cards-actions-gap);
+  inline-size: 100%;
+}
+
+.flip-cards__actions > * {
+  flex: 1 1 100%;
+}
+
+.flip-cards__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+.flip-cards__footnote {
+  font-size: var(--type-size-note);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.flip-cards__footnote > * {
+  margin: 0;
+}
+
+.flip-cards__grid {
+  display: grid;
+  flex: 1.4 1 var(--flip-cards-grid-width);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--flip-cards-grid-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* <flip-card> is a custom element: the faces share one cell, the button runs along the foot. */
+.flip-card {
+  position: relative;
+  display: grid;
+  aspect-ratio: var(--flip-card-ratio);
+  perspective: var(--flip-card-depth);
+  border-radius: var(--radius);
+}
+
+.flip-card__front,
+.flip-card__back {
+  grid-area: 1 / 1;
+  display: flex;
+  overflow: hidden;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  transition: transform var(--flip-card-turn) ease, opacity var(--flip-card-turn) ease;
+}
+
+.flip-card__front {
+  background: var(--color-tint);
+}
+
+.flip-card__image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.flip-card__back {
+  align-items: flex-start;
+  padding: var(--flip-card-padding);
+  padding-block-end: calc(var(--flip-card-bar) + var(--flip-card-padding));
+  box-sizing: border-box;
+  background: var(--color-text);
+  color: var(--color-surface);
+  transform: rotateY(180deg);
+}
+
+.flip-card__text {
+  font-size: var(--type-size-small);
+  line-height: 1.6;
+}
+
+.flip-card__text > * {
+  margin-block: 0;
+}
+
+/* The label's bar: the whole foot of the card is the button. */
+.flip-card__toggle {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flip-card-padding);
+  min-block-size: var(--flip-card-bar);
+  padding-inline: var(--flip-card-padding);
+  border: 0;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--type-label-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.flip-card__toggle:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* A plus that turns into a cross while the back shows. */
+.flip-card__sign {
+  position: relative;
+  flex: none;
+  inline-size: var(--flip-card-sign);
+  block-size: var(--flip-card-sign);
+  transition: rotate var(--flip-card-turn) ease;
+}
+
+.flip-card__sign::before,
+.flip-card__sign::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - var(--rule-thin) / 2);
+  inset-inline: 0;
+  block-size: var(--rule-thin);
+  background: currentColor;
+}
+
+.flip-card__sign::after {
+  rotate: 90deg;
+}
+
+.flip-card[data-flipped] .flip-card__front {
+  transform: rotateY(-180deg);
+}
+
+.flip-card[data-flipped] .flip-card__back {
+  transform: rotateY(0);
+}
+
+.flip-card[data-flipped] .flip-card__sign {
+  rotate: 45deg;
+}
+
+@media (hover: hover) {
+  .flip-card:hover .flip-card__front {
+    transform: rotateY(-180deg);
+  }
+
+  .flip-card:hover .flip-card__back {
+    transform: rotateY(0);
+  }
+}
+
+/* Reduced motion: the faces cross-fade in place. */
+@media (prefers-reduced-motion: reduce) {
+  .flip-card__front,
+  .flip-card__back,
+  .flip-card[data-flipped] .flip-card__front,
+  .flip-card[data-flipped] .flip-card__back {
+    transform: none;
+  }
+
+  .flip-card__back {
+    opacity: 0;
+  }
+
+  .flip-card[data-flipped] .flip-card__back {
+    opacity: 1;
+  }
+
+  .flip-card__sign {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .flip-card:hover .flip-card__front,
+  .flip-card:hover .flip-card__back {
+    transform: none;
+  }
+
+  .flip-card:hover .flip-card__back {
+    opacity: 1;
+  }
+}

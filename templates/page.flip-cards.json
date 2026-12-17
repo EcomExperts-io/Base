@@ -1,0 +1,82 @@
+{
+  "sections": {
+    "flip_cards": {
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "What each part does",
+            "size": "large"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Four parts, each made for one job. Turn a card over to read about it.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the set",
+            "link": "",
+            "style": "primary"
+          }
+        },
+        "c1": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "",
+            "label": "Grip",
+            "back_text": "<p>Knurled steel that holds when your hands are wet.</p>"
+          }
+        },
+        "c2": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "",
+            "label": "Plates",
+            "back_text": "<p>Rubber coated, so they are quiet on the floor.</p>"
+          }
+        },
+        "c3": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "",
+            "label": "Collar",
+            "back_text": "<p>Locks with a quarter turn.</p>"
+          }
+        },
+        "c4": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "",
+            "label": "Stand",
+            "back_text": "<p>Holds the full set in one square foot.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button",
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "footnote": "<p>Weights are approximate.</p>",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      },
+      "type": "flip-cards"
+    }
+  },
+  "order": [
+    "flip_cards"
+  ]
+}

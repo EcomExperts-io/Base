@@ -1,0 +1,81 @@
+{% doc %}
+  One card of the Flip cards section (sections/flip-cards.liquid): a
+  picture with a label on the front, and a few lines of text on the back.
+  The card turns over on hover where the device has one, and on a press of
+  its button everywhere (touch, keyboard, screen reader), through
+  <flip-card> (assets/section-flip-cards.js). The back's text is in the page
+  from the start, so it is read without the script. With reduced motion the
+  faces cross-fade instead of turning.
+
+  The card says what it is between `<!--flip-card-->` marks, so the section
+  can set the cards in their grid. Its styles are the section's own,
+  assets/section-flip-cards.css. With no label nothing is drawn.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.label != blank -%}
+  <!--flip-card-->
+  <li class="flip-cards__item" {{ block.shopify_attributes }}>
+    <flip-card class="flip-card">
+      <div class="flip-card__front palette-{{ settings.picture_color_scheme }}" aria-hidden="true">
+        {%- if block.settings.image != blank -%}
+          {{-
+            block.settings.image
+            | image_url: width: 900
+            | image_tag:
+              alt: '',
+              loading: 'lazy',
+              class: 'flip-card__image',
+              widths: '300, 450, 600, 900',
+              sizes: '(min-width: 990px) 25vw, 50vw'
+          -}}
+        {%- endif -%}
+      </div>
+      <div class="flip-card__back">
+        <div class="flip-card__text text-block">{{ block.settings.back_text }}</div>
+      </div>
+      <button
+        type="button"
+        class="flip-card__toggle"
+        aria-pressed="false"
+      >
+        <span class="flip-card__label">{{ block.settings.label | escape }}</span>
+        <span class="flip-card__sign" aria-hidden="true"></span>
+      </button>
+    </flip-card>
+  </li>
+  <!--/flip-card-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.flip_card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blocks.flip_card.label",
+      "default": "t:blocks.flip_card.default_label"
+    },
+    {
+      "type": "richtext",
+      "id": "back_text",
+      "label": "t:blocks.flip_card.back_text",
+      "default": "t:blocks.flip_card.default_back_text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.flip_card"
+    }
+  ]
+}
+{% endschema %}

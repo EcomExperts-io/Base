@@ -79,7 +79,9 @@
     "product_highlights": "Product highlights",
     "highlight": "Highlight",
     "stat_with_image": "Stat with image",
-    "check_item": "Check item"
+    "check_item": "Check item",
+    "flip_cards": "Flip cards",
+    "flip_card": "Flip card"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -583,6 +585,11 @@
       "footnote": "Footnote",
       "footnote_info": "Where the number comes from.",
       "preset_text": "<p>of customers saw a difference within four weeks.</p>"
+    },
+    "flip_cards": {
+      "footnote": "Footnote",
+      "preset_heading": "What each part does",
+      "preset_text": "<p>Hover over a card, or press it, to read more.</p>"
     }
   },
   "blocks": {
@@ -719,6 +726,12 @@
     },
     "check_item": {
       "default_text": "A benefit in a few words"
+    },
+    "flip_card": {
+      "label": "Label",
+      "default_label": "Card label",
+      "back_text": "Back of the card",
+      "default_back_text": "<p>A few lines that show when the card turns over.</p>"
     }
   }
 }

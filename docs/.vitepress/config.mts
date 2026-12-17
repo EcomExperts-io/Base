@@ -30,6 +30,7 @@ export default defineConfig({
             { text: 'Custom Section', link: '/sections/custom-section' },
             { text: 'Featured Collections', link: '/sections/featured-collections' },
             { text: 'FAQ', link: '/sections/faq' },
+            { text: 'Flip Cards', link: '/sections/flip-cards' },
             { text: 'Footer', link: '/sections/footer' },
             { text: 'Header', link: '/sections/header' },
             { text: 'Image With Accordion', link: '/sections/image-with-accordion' },
