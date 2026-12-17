@@ -12,6 +12,9 @@
   printed on the empty ground.
 
   @param {collection} collection - The collection
+  @param {image} [image] - A picture to show instead of the collection's own
+  @param {string} [title] - A name to show instead of the collection's title
+  @param {string} [attributes] - Attributes for the card's <li>, such as a theme block's `block.shopify_attributes`
   @param {boolean} [mono] - Print the picture in black and white (default: false)
   @param {number} [index] - The cell's place in its list, from 1: the first row's pictures load at once
   @param {number} [columns] - How many cells the first row holds on desktop (default: 3)
@@ -39,28 +42,30 @@
   endif
   assign picture_share = 100 | divided_by: columns
   assign picture_sizes = '(min-width: 990px) ' | append: picture_share | append: 'vw, 50vw'
+  assign card_image = image | default: collection.featured_image
+  assign card_title = title | default: collection.title
 -%}
 
 {%- if collection != blank -%}
-<li class="collection-card">
+<li class="collection-card" {{ attributes }}>
   <div class="collection-card__picture">
     {% render 'component-picture',
-      image: collection.featured_image,
+      image: card_image,
       ratio: 'auto',
       bare: true,
       mono: mono,
       loading: picture_loading,
       sizes: picture_sizes
     %}
-    {%- if collection.featured_image == blank -%}
-      <p class="collection-card__blank" aria-hidden="true" data-verify-mask>{{ collection.title | escape }}</p>
+    {%- if card_image == blank -%}
+      <p class="collection-card__blank" aria-hidden="true" data-verify-mask>{{ card_title | escape }}</p>
     {%- endif -%}
   </div>
 
   <div class="collection-card__body">
     <h{{ heading_level }} class="collection-card__title">
       <a class="collection-card__link" href="{{ collection.url }}" data-verify-mask>
-        {{- collection.title | escape -}}
+        {{- card_title | escape -}}
       </a>
     </h{{ heading_level }}>
     {{- 'icon-arrow.svg' | inline_asset_content -}}

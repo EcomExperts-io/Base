@@ -22,6 +22,7 @@ export default defineConfig({
             { text: '404', link: '/sections/404' },
             { text: 'Announcement Bar', link: '/sections/announcement-bar' },
             { text: 'Article', link: '/sections/article' },
+            { text: 'Banner With Collections', link: '/sections/banner-with-collections' },
             { text: 'Blog', link: '/sections/blog' },
             { text: 'Brand Story', link: '/sections/brand-story' },
             { text: 'Cart', link: '/sections/cart' },

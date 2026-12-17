@@ -1,0 +1,65 @@
+{
+  "sections": {
+    "banner_with_collections": {
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "The new season",
+            "size": "extra-large"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Lighter formulas, new flavours and two sets made for the summer.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the season",
+            "link": "",
+            "style": "primary"
+          }
+        },
+        "c1": {
+          "type": "_collection-card",
+          "settings": {
+            "collection": "",
+            "image": "",
+            "heading": ""
+          }
+        },
+        "c2": {
+          "type": "_collection-card",
+          "settings": {
+            "collection": "",
+            "image": "",
+            "heading": "Daily capsules"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button",
+        "c1",
+        "c2"
+      ],
+      "settings": {
+        "image": "",
+        "box_position": "left",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 48,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 32
+      },
+      "type": "banner-with-collections"
+    }
+  },
+  "order": [
+    "banner_with_collections"
+  ]
+}

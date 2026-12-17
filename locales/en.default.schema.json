@@ -84,7 +84,8 @@
     "flip_card": "Flip card",
     "shop_by_category": "Shop by category",
     "category_link": "Category link",
-    "promo_banner": "Promo banner"
+    "promo_banner": "Promo banner",
+    "banner_with_collections": "Banner with collections"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -604,6 +605,11 @@
       "button_label_info": "Links to the product. Leave empty to hide the button.",
       "default_button_label": "Shop now",
       "preset_text": "<p>One or two lines on why this product, and why now.</p>"
+    },
+    "banner_with_collections": {
+      "image_info": "2400 x 1600px (recommended). For a video, use the Video section.",
+      "preset_heading": "The new season",
+      "preset_text": "<p>A line on what is new, and where to start.</p>"
     }
   },
   "blocks": {
@@ -750,6 +756,10 @@
     "category_link": {
       "label": "Label",
       "label_info": "Leave empty to use the collection's title."
+    },
+    "collection_card": {
+      "image_info": "Leave empty to use the collection's image.",
+      "heading_info": "Leave empty to use the collection's title."
     }
   }
 }
