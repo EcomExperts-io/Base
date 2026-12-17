@@ -73,7 +73,8 @@
     "press": "Press",
     "publication": "Publication",
     "brand_story": "Brand story",
-    "image": "Image"
+    "image": "Image",
+    "image_with_accordion": "Image with accordion"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -556,6 +557,10 @@
       "preset_text": "<p>Say where you started, what you make and why it matters to the people who buy it.</p>",
       "preset_caption_1": "Image caption",
       "preset_caption_2": "Image caption"
+    },
+    "image_with_accordion": {
+      "image_info": "Shown beside the rows. A row with its own image shows that image while it is open.",
+      "preset_heading": "What goes into it"
     }
   },
   "blocks": {
@@ -677,6 +682,9 @@
       "default_name": "Publication",
       "quote": "Quote",
       "link": "Link to the article"
+    },
+    "accordion_row": {
+      "image_info": "Shown in place of the section's image while this row is open."
     }
   }
 }

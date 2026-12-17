@@ -1,0 +1,90 @@
+{% doc %}
+  One row of the Image with accordion section
+  (sections/image-with-accordion.liquid): a heading that opens to text and,
+  optionally, its own picture. Only one row is open at a time (the rows
+  share a `name`). On a phone the row's picture shows under its text; from
+  750px it covers the section's picture while the row is open, so the
+  picture beside the list follows the open row with no script.
+
+  The look is the shared Collapsible row's (assets/block-collapsible-row.css)
+  and, in the theme editor, <collapsible-row> opens the row while its block
+  is selected. The picture's place is the section's own stylesheet.
+
+  With no heading or no text nothing is drawn.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.heading != blank and block.settings.content != blank -%}
+  <collapsible-row class="collapsible-row image-accordion__row" {{ block.shopify_attributes }}>
+    {{ 'block-collapsible-row.css' | asset_url | stylesheet_tag }}
+
+    <details
+      class="collapsible-row__details"
+      name="ImageAccordion-{{ section.id }}"
+      {% if block.settings.open %}
+        open
+      {% endif %}
+    >
+      <summary class="collapsible-row__summary">
+        <span class="collapsible-row__heading">{{ block.settings.heading | escape }}</span>
+        <span class="collapsible-row__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="collapsible-row__content text-block">
+        {{ block.settings.content }}
+      </div>
+      {%- if block.settings.image != blank -%}
+        <div class="image-accordion__row-image">
+          {% render 'component-picture',
+            image: block.settings.image,
+            ratio: 'auto',
+            sizes: '(min-width: 750px) 50vw, 100vw'
+          %}
+        </div>
+      {%- endif -%}
+    </details>
+
+    {%- if request.design_mode -%}
+      <script src="{{ 'block-collapsible-row.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+  </collapsible-row>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.collapsible_row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.collapsible_row.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "t:settings.text",
+      "default": "t:blocks.collapsible_row.default_content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image",
+      "info": "t:blocks.accordion_row.image_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "open",
+      "label": "t:blocks.collapsible_row.open",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.collapsible_row"
+    }
+  ]
+}
+{% endschema %}

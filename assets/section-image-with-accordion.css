@@ -1,0 +1,98 @@
+/* =============================================================================
+   Image with accordion
+   ============================================================================= */
+
+/**
+ * A picture beside words and rows that open. Markup is
+ * sections/image-with-accordion.liquid and blocks/_accordion-row.liquid;
+ * a row's look is the shared assets/block-collapsible-row.css.
+ *
+ * Below 750px the picture sits above the words, and an open row's own
+ * picture shows under its text. From 750px the two are columns, and an
+ * open row's picture is placed over the section's picture: the inner
+ * wrapper is its containing block, and a closed <details> does not render
+ * its content, so the picture follows the open row with no script.
+ */
+.image-accordion {
+  --image-accordion-gap: 3.2rem;
+  --image-accordion-words-gap: 2rem;
+  --image-accordion-picture-ratio: 4 / 3;
+  --image-accordion-row-picture-space: 1.6rem;
+  --image-accordion-picture-min: 48rem;
+
+  @media screen and (min-width: 750px) {
+    --image-accordion-gap: 6.4rem;
+    --image-accordion-words-gap: 2.4rem;
+  }
+}
+
+.image-accordion__inner {
+  display: grid;
+  gap: var(--image-accordion-gap);
+
+  @media screen and (min-width: 750px) {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+
+/* The picture comes first in the markup, so a phone meets it first; from 750px "Image position" places it. */
+.image-accordion__picture {
+  aspect-ratio: var(--image-accordion-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--image-accordion-picture-min);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .image-accordion--picture-right .image-accordion__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.image-accordion__picture > .picture,
+.image-accordion__row-image > .picture {
+  block-size: 100%;
+}
+
+.image-accordion__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--image-accordion-words-gap);
+  min-inline-size: 0;
+}
+
+/* Rows that follow each other are one list, with no gap between them. */
+.image-accordion__words > .collapsible-row + .collapsible-row {
+  margin-block-start: calc(var(--image-accordion-words-gap) * -1);
+}
+
+.image-accordion__row-image {
+  aspect-ratio: var(--image-accordion-picture-ratio);
+  margin-block-end: var(--image-accordion-row-picture-space);
+}
+
+/* From 750px an open row's picture covers the section's picture column. */
+@media screen and (min-width: 750px) {
+  .image-accordion--has-picture .image-accordion__row-image {
+    position: absolute;
+    inset-block: 0;
+    inline-size: calc((100% - 2 * var(--container-gutter) - var(--image-accordion-gap)) / 2);
+    margin: 0;
+    aspect-ratio: auto;
+  }
+
+  .image-accordion--picture-left .image-accordion__row-image {
+    inset-inline-start: var(--container-gutter);
+  }
+
+  .image-accordion--picture-right .image-accordion__row-image {
+    inset-inline-end: var(--container-gutter);
+  }
+}

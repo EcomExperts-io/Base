@@ -32,6 +32,7 @@ export default defineConfig({
             { text: 'FAQ', link: '/sections/faq' },
             { text: 'Footer', link: '/sections/footer' },
             { text: 'Header', link: '/sections/header' },
+            { text: 'Image With Accordion', link: '/sections/image-with-accordion' },
             { text: 'Page', link: '/sections/page' },
             { text: 'Password', link: '/sections/password' },
             { text: 'Pickup Availability', link: '/sections/pickup-availability' },
