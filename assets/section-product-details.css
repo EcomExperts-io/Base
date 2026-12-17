@@ -1,0 +1,60 @@
+/* =============================================================================
+   Product details
+   ============================================================================= */
+
+/**
+ * Rows that open, each with text and up to two pictures. Markup is
+ * sections/product-details.liquid and blocks/_detail-row.liquid; a row's
+ * heading and rules are the shared assets/block-collapsible-row.css.
+ *
+ * An open row is text, then the pictures side by side; from 750px the text
+ * and the pictures are two columns, the pictures taking the wider one.
+ */
+.product-details {
+  --product-details-gap: 2.4rem;
+  --product-details-body-gap: 1.6rem;
+  --product-details-body-space: 2.4rem;
+
+  @media screen and (min-width: 750px) {
+    --product-details-gap: 3.2rem;
+    --product-details-body-gap: 3.2rem;
+  }
+}
+
+.product-details__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--product-details-gap);
+}
+
+/* Rows that follow each other are one list, with no gap between them. */
+.product-details__inner > .collapsible-row + .collapsible-row {
+  margin-block-start: calc(var(--product-details-gap) * -1);
+}
+
+.product-details__body {
+  display: grid;
+  gap: var(--product-details-body-gap);
+  padding-block-end: var(--product-details-body-space);
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+/* The body sets the space under the row; the text keeps none of its own. */
+.product-details__body > .product-details__text {
+  padding-block-end: 0;
+}
+
+.product-details__pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--product-details-body-gap);
+}
+
+/* A row with pictures and no text: the pictures take the whole row. */
+.product-details__body > .product-details__pictures:only-child {
+  grid-column: 1 / -1;
+}

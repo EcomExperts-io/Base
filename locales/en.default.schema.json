@@ -74,7 +74,8 @@
     "publication": "Publication",
     "brand_story": "Brand story",
     "image": "Image",
-    "image_with_accordion": "Image with accordion"
+    "image_with_accordion": "Image with accordion",
+    "product_details": "Product details"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -561,6 +562,12 @@
     "image_with_accordion": {
       "image_info": "Shown beside the rows. A row with its own image shows that image while it is open.",
       "preset_heading": "What goes into it"
+    },
+    "product_details": {
+      "preset_heading_1": "Fit and features",
+      "preset_text_1": "<p>Add key product information here, such as fit, materials or care instructions.</p>",
+      "preset_heading_2": "Fabric and care",
+      "preset_text_2": "<p>Say what it is made of and how to look after it.</p>"
     }
   },
   "blocks": {
@@ -685,6 +692,10 @@
     },
     "accordion_row": {
       "image_info": "Shown in place of the section's image while this row is open."
+    },
+    "detail_row": {
+      "image_1": "First image",
+      "image_2": "Second image"
     }
   }
 }

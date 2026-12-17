@@ -1,0 +1,101 @@
+{%- comment -%}
+  A product's details as rows that open (fit and features, fabric and
+  care), each with text and up to two pictures. For a product page under
+  the buy box, or a product landing page.
+
+  The rows are private Detail row blocks (blocks/_detail-row.liquid); any
+  number may be open at once, and "Open by default" opens one when the
+  page loads. A heading block above the rows names the list. With nothing
+  to show the storefront gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-product-details.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- assign blocks_check = blocks_html | strip -%}
+
+{%- if blocks_check != blank -%}
+  <div
+    class="product-details palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="product-details__inner container">{{ blocks_html }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product_details",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "_detail-row" }],
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_details",
+      "blocks": [
+        { "type": "_detail-row", "settings": { "heading": "t:sections.product_details.preset_heading_1", "content": "t:sections.product_details.preset_text_1", "open": true } },
+        { "type": "_detail-row", "settings": { "heading": "t:sections.product_details.preset_heading_2", "content": "t:sections.product_details.preset_text_2" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

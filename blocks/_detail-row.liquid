@@ -1,0 +1,104 @@
+{% doc %}
+  One row of the Product details section (sections/product-details.liquid):
+  a heading that opens to text and up to two pictures beside it (fit and
+  features, fabric and care). On a phone the pictures sit under the text,
+  side by side.
+
+  The look is the shared Collapsible row's (assets/block-collapsible-row.css)
+  and, in the theme editor, <collapsible-row> opens the row while its block
+  is selected. The text and pictures' layout is the section's own
+  stylesheet, assets/section-product-details.css.
+
+  With no heading, or with neither text nor a picture, nothing is drawn.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign has_body = false
+  if block.settings.content != blank or block.settings.image_1 != blank or block.settings.image_2 != blank
+    assign has_body = true
+  endif
+-%}
+
+{%- if block.settings.heading != blank and has_body -%}
+  <collapsible-row class="collapsible-row product-details__row" {{ block.shopify_attributes }}>
+    {{ 'block-collapsible-row.css' | asset_url | stylesheet_tag }}
+
+    <details
+      class="collapsible-row__details"
+      {% if block.settings.open %}
+        open
+      {% endif %}
+    >
+      <summary class="collapsible-row__summary">
+        <span class="collapsible-row__heading">{{ block.settings.heading | escape }}</span>
+        <span class="collapsible-row__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="product-details__body">
+        {%- if block.settings.content != blank -%}
+          <div class="collapsible-row__content product-details__text text-block">
+            {{ block.settings.content }}
+          </div>
+        {%- endif -%}
+        {%- if block.settings.image_1 != blank or block.settings.image_2 != blank -%}
+          <div class="product-details__pictures">
+            {%- if block.settings.image_1 != blank -%}
+              {% render 'component-picture', image: block.settings.image_1, sizes: '(min-width: 750px) 25vw, 50vw' %}
+            {%- endif -%}
+            {%- if block.settings.image_2 != blank -%}
+              {% render 'component-picture', image: block.settings.image_2, sizes: '(min-width: 750px) 25vw, 50vw' %}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </details>
+
+    {%- if request.design_mode -%}
+      <script src="{{ 'block-collapsible-row.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+  </collapsible-row>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.collapsible_row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.collapsible_row.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "t:settings.text",
+      "default": "t:blocks.collapsible_row.default_content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "t:blocks.detail_row.image_1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:blocks.detail_row.image_2"
+    },
+    {
+      "type": "checkbox",
+      "id": "open",
+      "label": "t:blocks.collapsible_row.open",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.collapsible_row"
+    }
+  ]
+}
+{% endschema %}
