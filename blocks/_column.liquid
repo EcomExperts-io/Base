@@ -29,7 +29,14 @@
 
 {%- if block.settings.heading != blank -%}
   <div class="column" {{ block.shopify_attributes }}>
-    {%- if block.settings.image != blank -%}
+    {%- if block.settings.image != blank and section.settings.image_size == 'icon' -%}
+      {%- comment -%} An icon repeats the name under it, so its alt is empty. {%- endcomment -%}
+      {{
+        block.settings.image
+        | image_url: width: 192
+        | image_tag: class: 'column__icon', alt: '', width: 96, loading: 'lazy'
+      }}
+    {%- elsif block.settings.image != blank -%}
       {% render 'component-picture',
         image: block.settings.image,
         ratio: 'var(--columns-picture-ratio, 4 / 3)',

@@ -23,12 +23,13 @@ Besides `color_scheme` and the four paddings (`padding_top`, `padding_bottom`, `
 | `columns_desktop` | select | Columns on desktop | 2 columns / 3 columns / 4 columns | 3 |
 | `columns_mobile` | select | Columns on mobile | 1 column / 2 columns | 1 |
 | `image_shape` | select | Image shape | Landscape / Square / Portrait | landscape |
+| `image_size` | select | Image size | Full width / Icon | full |
 | `column_style` | select | Column style | Line above / Box | line |
 | `black_and_white` | checkbox | Show images in black and white |  | False |
 
 ## Behaviour
 
-One column to a line on a phone, or two for short figures; two across from 750px, the "Columns on desktop" count from 990px. "Column style" draws a line above each column's words, or sets the whole column in a tinted box. With no column the storefront gets nothing and the theme editor a line saying what to add.
+One column to a line on a phone, or two for short figures; two across from 750px, the "Columns on desktop" count from 990px. "Column style" draws a line above each column's words, or sets the whole column in a tinted box. "Image size" sets the pictures across the column, or small as icons above the words. With no column the storefront gets nothing and the theme editor a line saying what to add.
 
 ## Translation keys
 

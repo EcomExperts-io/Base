@@ -8,8 +8,9 @@
   One column to a line on a phone, or two for short figures; two across
   from 750px, the "Columns on desktop" count from 990px. "Column style"
   draws a line above each column's words, or sets the whole column in a
-  tinted box. With no column the storefront gets nothing and the theme
-  editor a line saying what to add.
+  tinted box. "Image size" sets the pictures across the column, or small
+  as icons above the words. With no column the storefront gets nothing
+  and the theme editor a line saying what to add.
 {%- endcomment -%}
 
 {{ 'component-picture.css' | asset_url | stylesheet_tag }}
@@ -118,6 +119,17 @@
       ],
       "default": "landscape",
       "label": "t:settings.image_shape"
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "options": [
+        { "value": "full", "label": "t:options.full_width" },
+        { "value": "icon", "label": "t:options.icon" }
+      ],
+      "default": "full",
+      "label": "t:sections.columns.image_size",
+      "info": "t:sections.columns.image_size_info"
     },
     {
       "type": "select",

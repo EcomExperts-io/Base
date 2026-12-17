@@ -195,7 +195,9 @@
     "below_image": "Below image",
     "on_image": "On image",
     "line_above": "Line above",
-    "box": "Box"
+    "box": "Box",
+    "full_width": "Full width",
+    "icon": "Icon"
   },
   "settings_schema": {
     "logo": {
@@ -542,7 +544,9 @@
       "preset_text_2": "<p>One short line on how they are made.</p>",
       "preset_heading_3": "Say why it matters",
       "preset_text_3": "<p>One short line on what customers get from it.</p>",
-      "column_style": "Column style"
+      "column_style": "Column style",
+      "image_size": "Image size",
+      "image_size_info": "Icon shows each image small, above the words. 96 x 96px (recommended)."
     },
     "comparison_table": {
       "default_heading": "Compare",

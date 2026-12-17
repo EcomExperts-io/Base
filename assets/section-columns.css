@@ -112,6 +112,16 @@
   text-underline-offset: 0.2em;
 }
 
+/* "Image size: Icon": the picture small, whole, above the words. */
+.column__icon {
+  --columns-icon-size: 4.8rem;
+
+  display: block;
+  inline-size: var(--columns-icon-size);
+  block-size: auto;
+  object-fit: contain;
+}
+
 /* "Box": the whole column on the tint, with no line above the words. Boxes
    sit closer than open columns: the tint already parts them. */
 .columns--box {
