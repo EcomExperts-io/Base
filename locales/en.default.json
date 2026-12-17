@@ -397,5 +397,10 @@
     "category_link": {
       "placeholder": "Choose a collection"
     }
+  },
+  "sections": {
+    "promo_banner": {
+      "empty": "Choose a product for this banner."
+    }
   }
 }

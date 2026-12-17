@@ -1,0 +1,99 @@
+/* =============================================================================
+   Promo banner
+   ============================================================================= */
+
+/**
+ * One product beside a large picture: its title, its price, text blocks
+ * and a link to it. Markup is sections/promo-banner.liquid; the price is
+ * snippets/component-product-price.liquid. The picture comes first in the
+ * markup; from 750px the two are columns and "Image position" sets the
+ * picture's side.
+ */
+.promo-banner {
+  --promo-banner-gap: 3.2rem;
+  --promo-banner-words-gap: 1.6rem;
+  --promo-banner-button-space: 0.8rem;
+  --promo-banner-picture-ratio: 1 / 1;
+  --promo-banner-picture-min: 52rem;
+  --promo-banner-empty-padding: 1.6rem;
+
+  @media screen and (min-width: 750px) {
+    --promo-banner-gap: 6.4rem;
+    --promo-banner-words-gap: 2rem;
+  }
+}
+
+.promo-banner__inner {
+  display: grid;
+  gap: var(--promo-banner-gap);
+  align-items: center;
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.promo-banner__picture {
+  aspect-ratio: var(--promo-banner-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--promo-banner-picture-min);
+  }
+}
+
+.promo-banner__picture > .picture {
+  block-size: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .promo-banner--picture-right .promo-banner__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.promo-banner__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--promo-banner-words-gap);
+  min-inline-size: 0;
+}
+
+.promo-banner__title {
+  margin: 0;
+  font-size: var(--type-size-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.promo-banner__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.promo-banner__title-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-thin);
+  text-underline-offset: 0.15em;
+}
+
+.promo-banner__button {
+  margin-block-start: var(--promo-banner-button-space);
+  inline-size: 100%;
+
+  @media screen and (min-width: 750px) {
+    inline-size: auto;
+  }
+}
+
+/* Shown in the theme editor only, until a product is chosen. */
+.promo-banner__empty {
+  margin: 0;
+  padding: var(--promo-banner-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+}

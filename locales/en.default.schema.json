@@ -83,7 +83,8 @@
     "flip_cards": "Flip cards",
     "flip_card": "Flip card",
     "shop_by_category": "Shop by category",
-    "category_link": "Category link"
+    "category_link": "Category link",
+    "promo_banner": "Promo banner"
   },
   "settings": {
     "add_app_snippets_or_other_code_to_create_info": "Add app snippets or other code to create advanced customizations. [Learn more](https://shopify.dev/docs/api/liquid)",
@@ -596,6 +597,13 @@
     "shop_by_category": {
       "link_style": "Link style",
       "preset_heading": "Shop by category"
+    },
+    "promo_banner": {
+      "image_info": "Leave empty to use the product's first image.",
+      "image_fit": "Image fit",
+      "button_label_info": "Links to the product. Leave empty to hide the button.",
+      "default_button_label": "Shop now",
+      "preset_text": "<p>One or two lines on why this product, and why now.</p>"
     }
   },
   "blocks": {

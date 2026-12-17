@@ -1,0 +1,33 @@
+{
+  "sections": {
+    "promo_banner": {
+      "blocks": {
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our best seller, back in stock for the season. Unflavoured, one scoop a day.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "text"
+      ],
+      "settings": {
+        "product": "",
+        "image": "",
+        "image_position": "right",
+        "image_fit": "contain",
+        "button_label": "Shop now",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      },
+      "type": "promo-banner"
+    }
+  },
+  "order": [
+    "promo_banner"
+  ]
+}
