@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boilerplate look: blog</title>
+<title>Base 3.0 look: empty cart</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -86,7 +86,6 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 .grid.a-grid{grid-template-columns:minmax(0,1fr);gap:40px}
 @media (min-width:750px){.grid.a-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}}
 </style>
-<style>.feat{display:grid;gap:20px;text-decoration:none}@media (min-width:750px){.feat{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center}}.grid.g3 .card .t-h3{font-size:18px}</style>
 </helmet>
 <div id="top">
 <div class="announce">Announcement bar text</div>
@@ -97,25 +96,19 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 <div class="icons"><a class="ic" href="#q" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a><a class="ic" href="#u" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg></a><a class="ic" href="#b" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a></div>
 </div></header>
 <main>
-<section style="padding:48px 0 32px"><div class="wrap"><h1 class="t-h1">Blog title</h1></div></section><section style="padding-bottom:var(--section)"><div class="wrap">
-<div style="margin-bottom:40px"><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="pill on" style="min-height:36px;font-size:14px;text-decoration:none" href="#t">All</a><a class="pill" style="min-height:36px;font-size:14px;text-decoration:none" href="#t">Tag one</a><a class="pill" style="min-height:36px;font-size:14px;text-decoration:none" href="#t">Tag two</a><a class="pill" style="min-height:36px;font-size:14px;text-decoration:none" href="#t">Tag three</a><a class="pill" style="min-height:36px;font-size:14px;text-decoration:none" href="#t">Tag four</a></div></div>
-<a class="feat" href="#a"><div class="ph r-32" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div>
-<div style="display:flex;flex-direction:column;gap:12px;justify-content:center"><span class="t-small muted">November 28, 2026 · Author name</span><span class="t-h2">The newest article, shown larger, with a title that can run to two lines</span><span class="t-body muted">The excerpt set on the article, cut to three lines on desktop and two on a phone.</span><span class="btn btn-link" style="align-self:flex-start;font-size:15px">Read more</span></div></a>
-<div class="grid a-grid" style="margin-top:56px">
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 27, 2026</span><span class="t-h3">Article title on one line</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 26, 2026</span><span class="t-h3">A longer article title that needs two lines</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 25, 2026</span><span class="t-h3">Article title</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 24, 2026</span><span class="t-h3">Article title</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 23, 2026</span><span class="t-h3">Article title on one line</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-<a class="card" href="#a"><div class="media"><div class="ph r-32"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
-<div class="card-body" style="gap:8px"><span class="t-small muted">November 22, 2026</span><span class="t-h3">Article title</span><span class="t-small muted">The excerpt set on the article, cut to two lines.</span></div></a>
-</div><nav aria-label="Pagination" style="display:flex;justify-content:center;gap:4px;margin-top:56px" class="t-small">
-<span class="pill on" style="min-width:40px;padding:0">1</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">2</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">3</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">→</span></nav></div></section>
+<section style="padding:96px 0"><div class="wrap narrow" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
+<h1 class="t-h1">Your cart is empty</h1>
+<p class="t-body muted">Have an account? <a href="#" style="text-underline-offset:3px">Log in</a> to check out faster.</p>
+<a class="btn btn-primary" style="margin-top:12px" href="#">Continue shopping</a>
+</div></section>
+<section class="sec" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2 class="t-h2" style="margin-bottom:28px">Collection picked in Cart settings</h2>
+<div class="grid"><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><span class="badge badge-sale">Sale</span></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 32.00<s>LE 38.00</s></span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">From LE 54.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 34.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 24.00</span></div></a></div>
+</div></section>
 </main>
 <footer class="ftr"><div class="wrap">
 <div class="ftr-cols">

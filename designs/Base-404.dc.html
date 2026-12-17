@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boilerplate look: page</title>
+<title>Base 3.0 look: 404</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -86,7 +86,6 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 .grid.a-grid{grid-template-columns:minmax(0,1fr);gap:40px}
 @media (min-width:750px){.grid.a-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}}
 </style>
-<style>.rte>*+*{margin-top:20px}.rte h2{margin-top:40px}.rte h2+*{margin-top:16px}.rte ul{padding-left:20px}.rte li+li{margin-top:6px}.rte blockquote{margin:28px 0;padding-left:20px;border-left:2px solid var(--ink);font-size:20px;line-height:1.5;font-weight:500}.rte a{text-underline-offset:3px}.rte h3{margin-top:32px}.rte h3+*{margin-top:12px}.rte table{width:100%;border-collapse:collapse;font-size:15px}.rte th,.rte td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}.rte th{font-weight:600;border-bottom-color:var(--line-strong)}</style>
 </helmet>
 <div id="top">
 <div class="announce">Announcement bar text</div>
@@ -97,18 +96,13 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 <div class="icons"><a class="ic" href="#q" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a><a class="ic" href="#u" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg></a><a class="ic" href="#b" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a></div>
 </div></header>
 <main>
-<section style="padding:48px 0 var(--section)"><div class="wrap narrow">
-<h1 class="t-h1">Page title</h1>
-<div class="rte" style="margin-top:28px">
-<p class="t-body" style="font-size:18px">A page's content comes from the page editor in the admin. The theme gives it a 720 px column and the same text styles as an article.</p>
-<p>Body paragraphs at 16 px, 1.6 line height, 20 px apart. Links are <a href="#">underlined in ink</a>.</p>
-<h2 class="t-h2">A heading on the page</h2>
-<p>Pages like About, Shipping or FAQ read the same way, so a merchant never has to style them.</p>
-<ul><li>A list item</li><li>A second list item</li></ul>
-<h3 class="t-h3">A smaller heading</h3>
-<p>Tables, when a merchant adds one, get thin line greys and 12 px cell padding.</p>
-<table><tr><th>Column</th><th>Column</th></tr><tr><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td></tr></table>
-</div></div></section>
+<section style="padding:120px 0"><div class="wrap narrow" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
+<p class="t-eyebrow muted">404</p>
+<h1 class="t-h1">Page not found</h1>
+<p class="t-body muted">The page you were looking for does not exist or has moved.</p>
+<div style="display:flex;gap:8px;width:100%;max-width:480px;margin-top:16px"><input class="input" placeholder="Search" aria-label="Search"><a class="btn btn-secondary" href="#">Search</a></div>
+<a class="btn btn-primary" style="margin-top:8px" href="#">Continue shopping</a>
+</div></section>
 </main>
 <footer class="ftr"><div class="wrap">
 <div class="ftr-cols">

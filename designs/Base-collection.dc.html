@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boilerplate look: 404</title>
+<title>Base 3.0 look: collection page</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -96,12 +96,27 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 <div class="icons"><a class="ic" href="#q" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a><a class="ic" href="#u" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg></a><a class="ic" href="#b" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a></div>
 </div></header>
 <main>
-<section style="padding:120px 0"><div class="wrap narrow" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
-<p class="t-eyebrow muted">404</p>
-<h1 class="t-h1">Page not found</h1>
-<p class="t-body muted">The page you were looking for does not exist or has moved.</p>
-<div style="display:flex;gap:8px;width:100%;max-width:480px;margin-top:16px"><input class="input" placeholder="Search" aria-label="Search"><a class="btn btn-secondary" href="#">Search</a></div>
-<a class="btn btn-primary" style="margin-top:8px" href="#">Continue shopping</a>
+<section style="padding:48px 0 32px"><div class="wrap">
+<h1 class="t-h1">Collection title</h1>
+<p class="t-body muted" style="margin-top:12px;max-width:60ch">The collection description, when the merchant writes one.</p>
+</div></section>
+<section style="padding-bottom:var(--section)"><div class="wrap">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:32px" class="t-small">
+<a class="btn btn-secondary btn-sm" href="#f">Filter and sort</a>
+<span class="muted">51 products</span>
+</div>
+<div class="grid"><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><span class="badge badge-sale">Sale</span></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 28.00<s>LE 34.00</s></span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 24.00</span><span class="t-caption muted">LE 12.00 / 100 g</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">A longer product title that runs to two lines</span><span class="price">LE 34.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">From LE 28.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><span class="badge badge-sale">Sale</span></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 32.00<s>LE 38.00</s></span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><span class="badge badge-out">Sold out</span></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 22.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 26.00</span></div></a><a class="card" href="#p"><div class="media"><div class="ph r-1"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div></div>
+<div class="card-body"><span class="t-caption muted">Vendor</span><span class="card-title">Product title</span><span class="price">LE 36.00</span></div></a></div>
+<nav aria-label="Pagination" style="display:flex;justify-content:center;gap:4px;margin-top:56px" class="t-small">
+<span class="pill on" style="min-width:40px;padding:0">1</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">2</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">3</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">→</span>
+</nav>
 </div></section>
 </main>
 <footer class="ftr"><div class="wrap">

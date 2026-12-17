@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boilerplate look: collections list</title>
+<title>Base 3.0 look: cart</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -86,7 +86,9 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 .grid.a-grid{grid-template-columns:minmax(0,1fr);gap:40px}
 @media (min-width:750px){.grid.a-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}}
 </style>
-<style>@media (max-width:749px){.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>.cart{display:grid;gap:40px}.chead{display:none}.cline{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}.cline:first-of-type{border-top:1px solid var(--line)}
+.summary{background:var(--tint);padding:24px;border-radius:var(--radius);align-self:start}
+@media (min-width:990px){.cart{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:64px}.chead{display:flex;justify-content:space-between;padding-bottom:12px}.cline{grid-template-columns:120px minmax(0,1fr) auto;gap:24px}.cline:first-of-type{border-top:1px solid var(--line)}}</style>
 </helmet>
 <div id="top">
 <div class="announce">Announcement bar text</div>
@@ -97,10 +99,31 @@ textarea.input{height:140px;padding:12px 14px;resize:vertical}
 <div class="icons"><a class="ic" href="#q" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a><a class="ic" href="#u" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg></a><a class="ic" href="#b" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a></div>
 </div></header>
 <main>
-<section style="padding:48px 0 32px"><div class="wrap"><h1 class="t-h1">Collections</h1></div></section><section style="padding-bottom:var(--section)"><div class="wrap"><div class="grid g3">
-<a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">12 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">8 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius);color:var(--ink);align-items:flex-end;justify-content:flex-start;padding:20px"><span class="t-h3">A collection with no image</span></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">A collection with no image<span aria-hidden="true">→</span></span><span class="t-caption muted">20 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">5 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">31 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius);color:var(--ink);align-items:flex-end;justify-content:flex-start;padding:20px"><span class="t-h3">Collection title</span></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">3 products</span></div></a>
-</div><nav aria-label="Pagination" style="display:flex;justify-content:center;gap:4px;margin-top:56px" class="t-small">
-<span class="pill on" style="min-width:40px;padding:0">1</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">2</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">3</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">→</span></nav></div></section>
+<section style="padding:48px 0 24px"><div class="wrap"><h1 class="t-h1">Your cart</h1></div></section><section style="padding-bottom:var(--section)"><div class="wrap cart">
+<div>
+<div class="t-small muted chead"><span>Product</span><span>Total</span></div>
+<div class="cline"><div class="ph r-1" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="card-title">Product title</span><span class="t-small muted">Size: 300 g / Flavour: Citrus</span><span class="t-small">LE 28.00</span><span class="t-caption muted">LE 9.33 / 100 g</span>
+<div style="display:flex;gap:16px;align-items:center;margin-top:10px"><div style="display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:var(--radius);height:40px;width:112px;justify-content:space-between" class="t-small"><span style="width:36px;text-align:center">−</span><span>2</span><span style="width:36px;text-align:center">+</span></div><a class="t-small muted" href="#" style="text-underline-offset:3px">Remove</a></div></div>
+<span class="card-title" style="text-align:right">LE 56.00</span></div>
+<div class="cline"><div class="ph r-1" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="card-title">A longer product title that runs to two lines</span><span class="t-small muted">Size: 600 g</span><span class="t-small">LE 34.00</span>
+<div style="display:flex;gap:16px;align-items:center;margin-top:10px"><div style="display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:var(--radius);height:40px;width:112px;justify-content:space-between" class="t-small"><span style="width:36px;text-align:center">−</span><span>1</span><span style="width:36px;text-align:center">+</span></div><a class="t-small muted" href="#" style="text-underline-offset:3px">Remove</a></div></div>
+<span class="card-title" style="text-align:right">LE 34.00</span></div>
+<div class="cline"><div class="ph r-1" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="card-title">Product title</span><span class="t-small muted">Default</span><span class="t-small">LE 36.00</span>
+<div style="display:flex;gap:16px;align-items:center;margin-top:10px"><div style="display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:var(--radius);height:40px;width:112px;justify-content:space-between" class="t-small"><span style="width:36px;text-align:center">−</span><span>1</span><span style="width:36px;text-align:center">+</span></div><a class="t-small muted" href="#" style="text-underline-offset:3px">Remove</a></div></div>
+<span class="card-title" style="text-align:right">LE 36.00</span></div>
+<div class="field" style="margin-top:32px;max-width:480px"><label class="label">Order note</label><textarea class="input" style="height:96px"></textarea></div>
+</div>
+<aside class="summary">
+<div style="display:flex;justify-content:space-between" class="t-small"><span>Discount (CODE)</span><span>−LE 5.00</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><span class="t-h4">Subtotal</span><span style="font-size:20px;font-weight:600">LE 121.00 EGP</span></div>
+<p class="t-caption muted" style="margin-top:8px">Taxes included. Shipping calculated at checkout.</p>
+<a class="btn btn-primary btn-block" style="margin-top:20px" href="#">Check out</a>
+<div style="margin-top:10px;height:48px;border:1px dashed var(--line-strong);border-radius:var(--radius);display:flex;align-items:center;justify-content:center" class="t-caption muted">Express buttons, drawn by Shopify</div>
+</aside>
+</div></section>
 </main>
 <footer class="ftr"><div class="wrap">
 <div class="ftr-cols">

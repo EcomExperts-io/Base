@@ -8,10 +8,10 @@ repository, and in the client themes forked from it.
 Base is Moemen Hegazy's theme for EcomExperts' client stores: a set of
 **code-organisation conventions** and a plain, colourless look a client's
 design replaces, so that any page in any client store built on it is
-structured predictably. Since 3.0.0 its theme code is that of his Black Mamba
-boilerplate (theme blocks, palettes, type tokens, no third-party library),
-plus Base's own marketing sections rebuilt to the same standard. The look's
-reference is the boards in `designs/` (`Boilerplate-system.dc.html` first).
+structured predictably. Since 3.0.0 it follows the new standard: theme
+blocks, palettes, type tokens and no third-party library, with Base's own
+marketing sections rebuilt to it. The look's reference is the boards in
+`designs/` (`Base-system.dc.html` first).
 
 Where Base's own code contradicts `.claude/rules/`, the rules win; some older
 code predates them. Do not "fix" Base while working on an unrelated task:

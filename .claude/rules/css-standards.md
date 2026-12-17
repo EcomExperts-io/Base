@@ -33,7 +33,7 @@ no other global token exists:
 | `:root`, fixed by the design (top of `assets/critical.css`) | `--rule-thin` (1px, between rows), `--rule-control` (3px, buttons and inputs), `--rule-frame` (4px, cards, panels, bands), `--rule-heavy` (8px, header, footer, card title), `--focus-offset`, `--control-height`, `--control-height-small`, `--type-size-display`, `--type-size-statement`, `--type-size-title`, `--type-size-title-small`, `--type-size-panel`, `--type-size-band`, `--type-size-card`, `--type-size-subtitle`, `--type-size-lead`, `--type-size-body`, `--type-size-small`, `--type-size-note`, `--type-tracking-tight`, `--type-tracking-snug` |
 
 A border is one of the four `--rule-*` weights and a font size is one of the
-`--type-size-*` steps (the system board, `designs/Boilerplate-system.dc.html`); a component that needs
+`--type-size-*` steps (the system board, `designs/Base-system.dc.html`); a component that needs
 another value is the exception and says why. There is no global spacing or
 opacity token. A `var(--name)` that is not in the table must be declared in
 the same component.
