@@ -22,6 +22,7 @@ extends:
 ignore:
   - '/node_modules/**'
   - '/docs/**'
+  - '/designs/**'
   - '/.claude/**'
   # The reusable review workflow checks Base out here in a client repo, for the
   # scripts fallback and the drift report. Its sections are not this theme's.

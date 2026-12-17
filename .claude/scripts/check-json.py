@@ -65,7 +65,7 @@ def main(argv):
             n = leaf_count(data)
             if n > LOCALE_KEY_CAP:
                 print(f"  error  {path} holds {n} keys — Shopify rejects a locale file over "
-                      f"{LOCALE_KEY_CAP} and every route 500s. Reuse labels.* keys or remove unused ones "
+                      f"{LOCALE_KEY_CAP} and every route 500s. Reuse settings.* keys or remove unused ones "
                       "(see .claude/rules/locales.md).")
                 failed = True
             elif n > LOCALE_KEY_WARN:

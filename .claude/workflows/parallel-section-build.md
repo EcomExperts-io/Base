@@ -72,7 +72,8 @@ the others in parallel. Stay strictly inside the files you own.
 - `.claude/skills/scaffold-section/SKILL.md` — follow its steps and its self-check
 - `.claude/skills/scaffold-section/reference-section.liquid` — the structural template
 
-Do **not** use `.claude/rules/examples/section-example.liquid`. It predates the standard.
+Repeating content is a theme block in `blocks/` (`.claude/rules/blocks.md`); start from
+`/scaffold-section`, which writes one.
 
 ### 2. Get the design — two frames, separately
 

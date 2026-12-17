@@ -31,8 +31,8 @@ REFERENCE = ".claude/skills/scaffold-section/reference-section.liquid"
 # more than the contract asks, and the id test would park a permanent phantom in the number. Non-standard ids are listed apart.
 SPACING_WORDS = ("padding", "spacing", "margin", "space")
 
-# `range` is the contract's spelling; `number` still gives a merchant a spacing value, so it counts (nothing in Base
-# uses it). `select` and `checkbox` cannot express a spacing value and deliberately do not.
+# `range` is the contract's spelling; `number` still gives a merchant a spacing value, so it counts.
+# `select` and `checkbox` cannot express a spacing value and deliberately do not.
 SPACING_CONTROL_TYPES = {"range", "number"}
 
 STANDARD_IDS = {"top": "padding_top", "bottom": "padding_bottom"}
@@ -104,6 +104,7 @@ def audit(path, src, contract):
         "padding_ids": [],
         "standard_padding_ids": False,
         "has_mobile_padding": False,
+        "padding_wired": False,
         "has_color_scheme": False,
         "color_scheme_exempt": False,
         "padding_sides": [],
@@ -147,6 +148,9 @@ def audit(path, src, contract):
     mobile_ids = {str(s.get("id")) for s in settings
                   if s.get("type") in SPACING_CONTROL_TYPES}
     row["has_mobile_padding"] = MOBILE_IDS["top"] in mobile_ids and MOBILE_IDS["bottom"] in mobile_ids
+    # How the settings reach the page: the shared `.section-spacing` class reading the four `--section-padding-*`
+    # custom properties. A section still on a per-section `{% style %}` block has the control and the legacy wiring.
+    row["padding_wired"] = not contract.spacing_unwired(src)
     row["has_color_scheme"] = has_color_scheme(settings)
     row["color_scheme_exempt"] = contract.comments_mentioning(src, "color_scheme")
     row["has_presets"] = bool(schema.get("presets"))
@@ -184,6 +188,9 @@ def tally(rows):
         # Compliant sections that also carry the mobile pair. Reported, not
         # scored; see MOBILE_IDS.
         "compliant_with_mobile_pair": sum(1 for r in compliant if r["has_mobile_padding"]),
+        # Compliant sections whose wrapper hands the settings to `.section-spacing`. Reported, not scored: the
+        # contract is the merchant's control, and this is how far the shared padding pattern has reached.
+        "compliant_on_section_spacing": sum(1 for r in compliant if r["padding_wired"]),
         # Every in-scope section whose padding control exists under ids the gate
         # does not match — the false-flag count, whatever else the section is
         # missing. dynamic-grid.liquid lives here.
@@ -254,6 +261,9 @@ def report(rows, t):
     line("  with mobile pair", f"{t['compliant_with_mobile_pair']}/{t['compliant']}",
          "padding_top_mobile / padding_bottom_mobile —\n"
          "gated on new sections, not scored on legacy ones")
+    line("  on .section-spacing", f"{t['compliant_on_section_spacing']}/{t['compliant']}",
+         "the wrapper sets the four --section-padding-*\n"
+         "properties; the rest wire padding another way")
     print()
     line("NOT COMPLIANT", t["violations"])
     line("  missing padding", t["missing_padding"])

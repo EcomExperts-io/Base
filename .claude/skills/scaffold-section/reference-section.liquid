@@ -2,62 +2,37 @@
   REFERENCE ONLY — not a rendered section. Copy this shape when creating a new
   section, then replace every `example-name` and the settings with real ones.
 
-  This supersedes .claude/rules/examples/section-example.liquid, which predates
-  the current standard: it teaches {% stylesheet %} and {% content_for 'blocks' %}
-  (used in 1 of Base's 48 sections) and exposes none of the required merchant
-  settings. Do not follow that file.
-
-  Derived from sections/promo-banner.liquid, which is representative of the 37
-  Base sections that implement the settings contract.
+  It is the shape `.claude/scripts/new-section.py` generates: the settings
+  contract in the schema, the foundation classes on the wrapper.
 {% endcomment %}
 
 {{ 'section-example-name.css' | asset_url | stylesheet_tag }}
-{% comment %} JS is optional. When present, load it as a module — Base uses
-   type="module" in all 40 of its section script tags and defer in none. {% endcomment %}
+{% comment %} JS is optional. When present, load it as a module: every section
+   script tag in the theme uses type="module" and none uses defer. {% endcomment %}
 <script src="{{ 'section-example-name.js' | asset_url }}" type="module"></script>
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top_mobile }}px;
-    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
-<div class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding">
-  <div class="page-width">
+{% comment %} The four padding settings reach `.section-spacing` (assets/critical.css) as
+   custom properties; there is no per-section style block. `palette-<scheme>`
+   sets the colour tokens for everything inside. {% endcomment %}
+<div
+  class="palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="container">
     {%- if section.settings.heading != blank -%}
       <h2 class="example-name__heading">{{ section.settings.heading | escape }}</h2>
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
       <div class="example-name__grid">
-        {%- for block in section.blocks -%}
-          <div class="example-name__item" {{ block.shopify_attributes }}>
-            {%- if block.settings.image != blank -%}
-              {{
-                block.settings.image
-                | image_url: width: 800
-                | image_tag:
-                  class: 'example-name__image',
-                  loading: 'lazy',
-                  widths: '400, 600, 800',
-                  sizes: '(min-width: 750px) 33vw, 100vw',
-                  alt: block.settings.title
-              }}
-            {%- endif -%}
-
-            {%- if block.settings.title != blank -%}
-              <h3 class="example-name__title">{{ block.settings.title | escape }}</h3>
-            {%- endif -%}
-          </div>
-        {%- endfor -%}
+        {% comment %} The item is blocks/_example-name-item.liquid: a private theme block, never a block
+           defined in this schema (.claude/rules/blocks.md, "One kind of block"). {% endcomment %}
+        {% content_for 'blocks' %}
       </div>
     {%- endif -%}
   </div>
@@ -71,22 +46,22 @@
     {
       "type": "text",
       "id": "heading",
-      "label": "t:labels.heading"
+      "label": "t:settings.heading"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
+      "label": "t:settings.colors",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.all.padding.padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -96,7 +71,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.all.padding.padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -106,7 +81,7 @@
     {
       "type": "range",
       "id": "padding_top_mobile",
-      "label": "t:sections.all.padding.padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -116,7 +91,7 @@
     {
       "type": "range",
       "id": "padding_bottom_mobile",
-      "label": "t:sections.all.padding.padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -124,21 +99,16 @@
       "default": 40
     }
   ],
-  "blocks": [
-    {
-      "type": "item",
-      "name": "t:names.item",
-      "limit": 6,
-      "settings": [
-        { "type": "image_picker", "id": "image", "label": "t:labels.image" },
-        { "type": "text", "id": "title", "label": "t:labels.title" }
-      ]
-    }
-  ],
+  "blocks": [{ "type": "_example-name-item" }],
+  "max_blocks": 6,
   "presets": [
     {
       "name": "t:names.example_name",
-      "blocks": [{ "type": "item" }, { "type": "item" }, { "type": "item" }]
+      "blocks": [
+        { "type": "_example-name-item" },
+        { "type": "_example-name-item" },
+        { "type": "_example-name-item" }
+      ]
     }
   ]
 }

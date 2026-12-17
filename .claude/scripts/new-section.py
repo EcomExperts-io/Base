@@ -4,12 +4,19 @@
 Usage: python3 .claude/scripts/new-section.py <section-name> [--no-js]
 
 Notes:
-- Writes the section, its CSS and JS, and a docs page, and refuses to write any
-  of them if the result would not pass check-section-contract.py, which it
-  imports rather than reimplements so the two cannot drift.
+- Writes the section, its CSS and its JS, plus one private theme block and its
+  CSS, and a docs page under docs/sections/, and refuses to write any of them if the section would not pass
+  check-section-contract.py, which it imports rather than reimplements so the
+  two cannot drift.
 - The markup is a heading and a repeating block: a shape to replace, not a
   design. The guaranteed part is the contract: the four padding settings,
   `color_scheme`, a `presets` entry, `t:` keys throughout, the file naming.
+- The repeating piece is a file in `blocks/`, never a block defined in the
+  section's own schema (`.claude/rules/blocks.md`, "One kind of block"). Its
+  name starts with an underscore, so only this section offers it.
+- The wrapper carries the theme's foundation classes: `palette-<scheme>`,
+  `section-spacing` with the four padding settings as custom properties on its
+  `style` attribute, and a `container` inside. No `{% style %}` block.
 - Does not touch `locales/*.json` (two agents writing them at once corrupt
   them; the keys are printed in merge-locale-fragments.py's fragment format),
   `templates/*.json` or the docs sidebar.
@@ -30,14 +37,21 @@ MERGE_SCRIPT = ".claude/scripts/merge-locale-fragments.py"
 REFERENCE = ".claude/skills/scaffold-section/reference-section.liquid"
 RULE = ".claude/rules/sections.md"
 SIDEBAR = "docs/.vitepress/config.mts"
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 # Theme Check's ValidSchemaName fails a schema `name` longer than this; the error does not say so. It applies to `name`
 # only, so the longer wording goes in the preset name, which is what a merchant reads in the theme editor.
 MAX_SCHEMA_NAME = 25
 
-# The padding boilerplate's breakpoint, inherited from Dawn and shared by 31 sections. It is NOT the layout breakpoint
-# detected below: changing it in one section desynchronises that section's mobile padding from every other one.
-PADDING_BREAKPOINT = 750
+# Where `.section-spacing` switches from the mobile padding pair to the desktop pair. The class is defined once, in
+# assets/critical.css, so a section never writes this number; it is here as the fallback for the layout breakpoint
+# detected below and for the report. Two numbers, two jobs.
+SPACING_CLASS = "section-spacing"
+SPACING_STYLESHEET = "assets/critical.css"
+SPACING_BREAKPOINT = 750
+
+# The theme's centred, max-width wrapper (`--container-max-width`, `--container-gutter`), defined in critical.css.
+CONTAINER_CLASS = "container"
 
 SECTION_NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
@@ -45,7 +59,7 @@ SECTION_NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 # blocked: `collection-hero` may be genuinely about collections.
 PAGE_PREFIXES = ("home-", "homepage-", "about-", "landing-", "pdp-", "plp-", "contact-")
 
-# Words this theme's own docs sidebar capitalises differently from str.title().
+# Words capitalised differently from str.title().
 ACRONYMS = {
     "faq": "FAQ",
     "ugc": "UGC",
@@ -57,13 +71,10 @@ ACRONYMS = {
     "v3": "V3",
 }
 
-CONTAINER_CANDIDATES = ("page-width", "container")
-CLASS_ATTR_RE = re.compile(r'class="([^"]*)"')
 # Anchored to `@media` on purpose: `min-width` is also an ordinary property
 # (`min-width: 44px` on a touch target), and counting those picks a
 # breakpoint that is not one.
 MEDIA_MIN_WIDTH_RE = re.compile(r"@media[^{]*?min-width:\s*(\d+)px")
-FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 
 # --------------------------------------------------------------------------
@@ -71,8 +82,8 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 # --------------------------------------------------------------------------
 
 def repo_root():
-    """Resolve the repo from git rather than a hardcoded path, so this script is
-    portable between the client themes forked from Base."""
+    """Resolve the repo from git rather than a hardcoded path, so this script
+    works from any checkout or worktree."""
     out = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         capture_output=True, text=True,
@@ -82,27 +93,22 @@ def repo_root():
     return pathlib.Path(out.stdout.strip())
 
 
-def detect_container_class(repo):
-    """Which container class this theme's sections actually use. Two containers are often identical at 1440 and
-    different at 1920, so the one the theme ships is counted rather than assumed."""
-    counts = Counter()
-    for path in sorted((repo / "sections").glob("*.liquid")):
-        for attr in CLASS_ATTR_RE.findall(path.read_text(encoding="utf-8", errors="ignore")):
-            for token in attr.split():
-                if token in CONTAINER_CANDIDATES:
-                    counts[token] += 1
-    if not counts:
-        return CONTAINER_CANDIDATES[0]
-    return counts.most_common(1)[0][0]
+def spacing_class_defined(repo):
+    """Whether critical.css defines `.section-spacing`. The generated wrapper sets four custom properties and nothing
+    else, so without that one rule the padding settings exist in the editor and change nothing on screen."""
+    sheet = repo / SPACING_STYLESHEET
+    if not sheet.is_file():
+        return False
+    return f".{SPACING_CLASS}" in sheet.read_text(encoding="utf-8", errors="ignore")
 
 
 def detect_component_breakpoint(repo):
-    """The `min-width` this theme's own section CSS settled on. Distinct from PADDING_BREAKPOINT: two numbers, two jobs."""
+    """The `min-width` this theme's own section CSS settled on. Distinct from SPACING_BREAKPOINT: two numbers, two jobs."""
     counts = Counter()
     for path in sorted((repo / "assets").glob("section-*.css")):
         counts.update(MEDIA_MIN_WIDTH_RE.findall(path.read_text(encoding="utf-8", errors="ignore")))
     if not counts:
-        return PADDING_BREAKPOINT
+        return SPACING_BREAKPOINT
     return int(counts.most_common(1)[0][0])
 
 
@@ -145,22 +151,14 @@ LIQUID = Template(
 
 {{ 'section-${name}.css' | asset_url | stylesheet_tag }}${script_tag}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top_mobile }}px;
-    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
-  }
-
-  @media screen and (min-width: ${padding_breakpoint}px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
 <${tag}
-  class="${name} color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding"${extra_attrs}
+  class="${name} palette-{{ section.settings.color_scheme }} ${spacing}"${extra_attrs}
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
 >
   <div class="${container}">
     {%- if section.settings.heading != blank -%}
@@ -169,26 +167,7 @@ LIQUID = Template(
 
     {%- if section.blocks.size > 0 -%}
       <div class="${name}__grid">
-        {%- for block in section.blocks -%}
-          <div class="${name}__item" {{ block.shopify_attributes }}>
-            {%- if block.settings.image != blank -%}
-              {{
-                block.settings.image
-                | image_url: width: 800
-                | image_tag:
-                  class: '${name}__image',
-                  loading: 'lazy',
-                  widths: '400, 600, 800',
-                  sizes: '(min-width: ${component_breakpoint}px) 33vw, 100vw',
-                  alt: block.settings.title
-              }}
-            {%- endif -%}
-
-            {%- if block.settings.title != blank -%}
-              <h3 class="${name}__title">{{ block.settings.title | escape }}</h3>
-            {%- endif -%}
-          </div>
-        {%- endfor -%}
+        {% content_for 'blocks' %}
       </div>
     {%- endif -%}
   </div>
@@ -200,12 +179,69 @@ ${schema}
 """
 )
 
+BLOCK = Template(
+    """{% doc %}
+  One item of the ${title} section: a picture and a title. A private block:
+  only sections/${name}.liquid names it, so no other section offers it.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{{ 'block-${name}-item.css' | asset_url | stylesheet_tag }}
+
+<div class="${name}-item" {{ block.shopify_attributes }}>
+  {%- if block.settings.image != blank -%}
+    {{
+      block.settings.image
+      | image_url: width: 800
+      | image_tag:
+        class: '${name}-item__image',
+        loading: 'lazy',
+        widths: '400, 600, 800',
+        sizes: '(min-width: ${component_breakpoint}px) 33vw, 100vw',
+        alt: block.settings.title
+    }}
+  {%- endif -%}
+
+  {%- if block.settings.title != blank -%}
+    <h3 class="${name}-item__title">{{ block.settings.title | escape }}</h3>
+  {%- endif -%}
+</div>
+
+{% schema %}
+${schema}
+{% endschema %}
+"""
+)
+
+BLOCK_CSS = Template(
+    """/* blocks/_${name}-item.liquid */
+
+.${name}-item {
+  --${name}-item-title-gap: 1.2rem;
+
+  min-inline-size: 0;
+}
+
+.${name}-item__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.${name}-item__title {
+  margin-block: var(--${name}-item-title-gap) 0;
+}
+"""
+)
+
 DISPLAY_RULE = Template(
     """
   /* <${tag}> is a custom element, and a custom element defaults to
      display: inline. An inline box paints no background around block children
-     and ignores vertical padding, so the color scheme and the section padding
-     applied above would both silently do nothing. getComputedStyle() still
+     and ignores vertical padding, so the palette and the section spacing set
+     on this element would both silently do nothing. getComputedStyle() still
      reports both, which is why this reads as correct in a DOM check and wrong
      on screen. */
   display: block;
@@ -217,7 +253,6 @@ CSS = Template(
 
 .${name} {
   --${name}-gap: 2.4rem;
-  --${name}-title-gap: 1.2rem;
 ${display_rule}}
 
 .${name}__heading {
@@ -232,20 +267,6 @@ ${display_rule}}
   @media screen and (min-width: ${component_breakpoint}px) {
     grid-template-columns: repeat(3, 1fr);
   }
-}
-
-.${name}__item {
-  min-inline-size: 0;
-}
-
-.${name}__image {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-}
-
-.${name}__title {
-  margin-block: var(--${name}-title-gap) 0;
 }
 """
 )
@@ -279,101 +300,6 @@ if (!customElements.get('${tag}')) {
 """
 )
 
-DOCS = Template(
-    """# ${title} Section (`sections/${name}.liquid`)
-
-`sections/${name}.liquid` renders TODO — one paragraph on what a merchant sees, what the section is for, and where it is used. This page was scaffolded alongside the section; rewrite this paragraph before the section ships.
-
----
-
-## Dependencies & Assets
-
-| Type | Files / Components |
-|------|-------------------|
-| CSS  | `section-${name}.css`, inline <code v-pre>{%- style -%}</code> block for responsive padding |
-| JS   | ${js_cell} |
-${element_row}| Blocks | `item` (image + title) |
-| Data | `section.settings` for the heading, `section.blocks` for the repeating items |
-
----
-
-## Dynamic Styles
-
-```liquid
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top_mobile }}px;
-    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
-  }
-
-  @media screen and (min-width: ${padding_breakpoint}px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-```
-
-- **Responsive padding**: `padding_top_mobile` and `padding_bottom_mobile` apply below ${padding_breakpoint}px; `padding_top` and `padding_bottom` apply at ${padding_breakpoint}px and up. Each of the four is its own merchant setting; none is derived from another.
-- **Color scheme**: the wrapper carries the theme's `color-` scheme class, so the section inherits the merchant's chosen palette rather than hardcoded colors.
-
----
-
-## Markup Structure
-
-```liquid
-${markup}
-```
-
----
-
-## Schema
-
-```json
-${schema}
-```
-
-### Section Settings
-
-- **Heading**: optional section title; the element is omitted when blank.
-- **Color Scheme**: theme color scheme applied to the wrapper.
-- **Padding**: four settings — top and bottom, desktop and mobile — each 0–100px in steps of 4, default 40.
-
-### Block Settings (Item)
-
-- **Image**: item image, rendered lazily with a responsive `srcset`.
-- **Title**: item title, also used as the image's alt text.
-
----
-
-## Behavior
-
-${behavior}
-
----
-
-## Translation Keys
-
-Schema keys, in `locales/en.default.schema.json`:
-
-| Key | Value |
-|-----|-------|
-${locale_rows}
-
-No storefront (`| t`) keys yet — every string the section renders comes from a merchant setting. Add them to `locales/en.default.json` as soon as the section renders text of its own, including `aria-label`, `alt` and visually hidden copy.
-
----
-
-## Implementation Notes
-
-1. **Scaffolded, not designed.** Generated by `.claude/scripts/new-section.py`. The heading-plus-grid markup is a starting shape; replace it, and rewrite this page as the section takes its real form.
-2. **The settings contract is already satisfied.** `padding_top`, `padding_bottom`, `padding_top_mobile`, `padding_bottom_mobile`, `color_scheme` and a `presets` entry are present. Keep them — the pre-commit gate blocks a new section without them, and the merchant-facing contract is judged separately from visual fidelity.
-${notes_tail}
-"""
-)
-
-
 # --------------------------------------------------------------------------
 # Content
 # --------------------------------------------------------------------------
@@ -393,17 +319,17 @@ def build_schema(name, title):
             {
                 "type": "color_scheme",
                 "id": "color_scheme",
-                "label": "t:sections.all.colors.label",
+                "label": "t:settings.colors",
                 "default": "scheme-1",
             },
             {
                 "type": "header",
-                "content": "t:sections.all.padding.section_padding_heading",
+                "content": "t:settings.section_padding",
             },
             {
                 "type": "range",
                 "id": "padding_top",
-                "label": "t:sections.all.padding.padding_top",
+                "label": "t:settings.top_padding",
                 "min": 0,
                 "max": 100,
                 "step": 4,
@@ -413,7 +339,7 @@ def build_schema(name, title):
             {
                 "type": "range",
                 "id": "padding_bottom",
-                "label": "t:sections.all.padding.padding_bottom",
+                "label": "t:settings.bottom_padding",
                 "min": 0,
                 "max": 100,
                 "step": 4,
@@ -423,7 +349,7 @@ def build_schema(name, title):
             {
                 "type": "range",
                 "id": "padding_top_mobile",
-                "label": "t:sections.all.padding.padding_top_mobile",
+                "label": "t:settings.mobile_top_padding",
                 "min": 0,
                 "max": 100,
                 "step": 4,
@@ -433,7 +359,7 @@ def build_schema(name, title):
             {
                 "type": "range",
                 "id": "padding_bottom_mobile",
-                "label": "t:sections.all.padding.padding_bottom_mobile",
+                "label": "t:settings.mobile_bottom_padding",
                 "min": 0,
                 "max": 100,
                 "step": 4,
@@ -441,31 +367,39 @@ def build_schema(name, title):
                 "default": 40,
             },
         ],
-        "blocks": [
-            {
-                "type": "item",
-                "name": f"t:sections.{name}.blocks.item.name",
-                "limit": 6,
-                "settings": [
-                    {
-                        "type": "image_picker",
-                        "id": "image",
-                        "label": f"t:sections.{name}.blocks.item.settings.image.label",
-                    },
-                    {
-                        "type": "text",
-                        "id": "title",
-                        "label": f"t:sections.{name}.blocks.item.settings.title.label",
-                    },
-                ],
-            }
-        ],
+        # The item is a private theme block, named here so the picker offers it in this section and nowhere else.
+        # `limit` is not valid on a theme block, so the whole section is capped instead.
+        "blocks": [{"type": block_type(name)}],
+        "max_blocks": 6,
         "presets": [
             {
                 "name": f"t:sections.{name}.presets.name",
-                "blocks": [{"type": "item"}, {"type": "item"}, {"type": "item"}],
+                "blocks": [{"type": block_type(name)}] * 3,
             }
         ],
+    }
+
+
+def block_type(name):
+    """The private block's type: its file name without the extension."""
+    return f"_{name}-item"
+
+
+def block_key(name):
+    """The block's key in the schema locale file, which uses underscores for blocks."""
+    return f"{name.replace('-', '_')}_item"
+
+
+def build_block_schema(name):
+    key = block_key(name)
+    return {
+        "name": f"t:blocks.{key}.name",
+        "settings": [
+            {"type": "image_picker", "id": "image", "label": f"t:blocks.{key}.settings.image.label"},
+            {"type": "text", "id": "title", "label": f"t:blocks.{key}.settings.title.label"},
+        ],
+        # A block the merchant may add or remove needs a preset, or the picker never offers it back.
+        "presets": [{"name": f"t:blocks.{key}.name"}],
     }
 
 
@@ -479,32 +413,74 @@ def locale_fragment(name, title):
                     "name": title,
                     "presets": {"name": title},
                     "settings": {"heading": {"label": "Heading"}},
-                    "blocks": {
-                        "item": {
-                            "name": "Item",
-                            "settings": {
-                                "image": {"label": "Image"},
-                                "title": {"label": "Title"},
-                            },
-                        }
+                }
+            },
+            "blocks": {
+                block_key(name): {
+                    "name": "Item",
+                    "settings": {
+                        "image": {"label": "Image"},
+                        "title": {"label": "Title"},
                     },
                 }
-            }
+            },
         },
         "storefront": {},
     }
 
 
-def flatten(node, prefix=""):
-    for key, value in node.items():
-        path = f"{prefix}.{key}" if prefix else key
-        if isinstance(value, dict):
-            yield from flatten(value, path)
-        else:
-            yield path, value
+DOCS = Template(
+    """# ${title} (`sections/${name}.liquid`)
+
+TODO: one paragraph on what a merchant sees, what the section is for, and where it is used. This page was scaffolded
+with the section; rewrite it before the section ships.
+
+## Files
+
+| Type | Files |
+|------|-------|
+| Section | `sections/${name}.liquid` |
+| CSS | `section-${name}.css`, `block-${name}-item.css` |
+| JS | ${js_cell} |
+| Blocks | `blocks/${block}.liquid` (private to this section), plus `@app` |
+
+## Settings
+
+The five standard settings: `color_scheme` and the four paddings, handed to `.section-spacing` as custom properties
+on the wrapper. Mobile padding is its own setting, never a share of desktop.
+
+```json
+${schema}
+```
+
+## Behaviour
+
+${behavior}
+
+## Translation keys
+
+Schema keys live in `locales/en.default.schema.json`; storefront strings, including `aria-label`, `alt` and visually
+hidden text, in `locales/en.default.json`.
+"""
+)
 
 
-def render(name, with_js, container, component_breakpoint):
+def docs_interpolation_problems(markdown):
+    """Lines carrying a Liquid mustache outside a fenced block. Mirrors check-docs-interpolation.py, which reads staged
+    git content and cannot be pointed at a string; VitePress evaluates mustaches in inline spans."""
+    problems, in_fence = [], False
+    for number, line in enumerate(markdown.split("\n"), 1):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if "{{" in line and "v-pre" not in line:
+            problems.append(f"{number}: {line.strip()[:88]}")
+    return problems
+
+
+def render(name, with_js, component_breakpoint):
     """Return {relative path: contents} for every file this run would write."""
     title = titleize(name)
     tag = element_tag(name) if with_js else "div"
@@ -514,9 +490,9 @@ def render(name, with_js, container, component_breakpoint):
     liquid = LIQUID.substitute(
         name=name,
         tag=tag,
-        container=container,
+        container=CONTAINER_CLASS,
+        spacing=SPACING_CLASS,
         schema=schema,
-        padding_breakpoint=PADDING_BREAKPOINT,
         component_breakpoint=component_breakpoint,
         script_tag=(
             f"\n<script src=\"{{{{ 'section-{name}.js' | asset_url }}}}\" type=\"module\"></script>"
@@ -532,60 +508,6 @@ def render(name, with_js, container, component_breakpoint):
         display_rule=DISPLAY_RULE.substitute(name=name, tag=tag) if with_js else "",
     )
 
-    # The docs page quotes the wrapper markup only. The asset tags and the
-    # padding block appear under "Dynamic Styles" above it and the schema has its
-    # own heading below it; no existing docs page prints the same file twice.
-    markup = liquid.split("{%- endstyle -%}", 1)[1].split("{% schema %}")[0].strip()
-    locale_rows = "\n".join(
-        f"| `{key}` | {value} |"
-        for key, value in flatten(locale_fragment(name, title)["schema"]["sections"], "sections")
-    )
-
-    if with_js:
-        js_cell = f"`section-{name}.js` (module)"
-        element_row = f"| Custom Element | `<{tag}>` defined in `section-{name}.js` |\n"
-        behavior = (
-            f"The section registers `<{tag}>` and holds an `AbortController` for the lifetime of the "
-            "element; there is no behaviour yet. Add listeners in `connectedCallback` with that "
-            "controller's signal so `disconnectedCallback` removes all of them at once — the theme "
-            "editor re-renders a section on every settings change."
-        )
-        notes_tail = (
-            f"3. **`display: block` is load-bearing.** `<{tag}>` is a custom element, which defaults to "
-            "`display: inline`. An inline box paints no background around block children and ignores "
-            "vertical padding, so without that rule the color scheme and the section padding both "
-            "silently do nothing — while `getComputedStyle()` keeps reporting them.\n"
-            "4. **Locale keys must exist before the section is opened in the theme editor.** An "
-            "unresolved `t:` key renders its own key path as visible text.\n"
-            "5. **VitePress mustache safety.** VitePress compiles this page as a Vue template and "
-            "evaluates Liquid mustaches in inline code spans; fenced blocks are safe. Use "
-            "`<code v-pre>` for anything inline, or the docs build dies.\n"
-        )
-    else:
-        js_cell = "None — the section has no behaviour"
-        element_row = ""
-        behavior = "Purely presentational; there is no JavaScript."
-        notes_tail = (
-            "3. **Locale keys must exist before the section is opened in the theme editor.** An "
-            "unresolved `t:` key renders its own key path as visible text.\n"
-            "4. **VitePress mustache safety.** VitePress compiles this page as a Vue template and "
-            "evaluates Liquid mustaches in inline code spans; fenced blocks are safe. Use "
-            "`<code v-pre>` for anything inline, or the docs build dies.\n"
-        )
-
-    docs = DOCS.substitute(
-        name=name,
-        title=title,
-        markup=markup,
-        schema=schema,
-        js_cell=js_cell,
-        element_row=element_row,
-        behavior=behavior,
-        notes_tail=notes_tail,
-        locale_rows=locale_rows,
-        padding_breakpoint=PADDING_BREAKPOINT,
-    )
-
     files = {
         f"sections/{name}.liquid": liquid,
         f"assets/section-{name}.css": css,
@@ -594,7 +516,25 @@ def render(name, with_js, container, component_breakpoint):
         files[f"assets/section-{name}.js"] = JS.substitute(
             title=title, tag=element_tag(name), cls=cls
         )
-    files[f"docs/sections/{name}.md"] = docs
+    files[f"blocks/{block_type(name)}.liquid"] = BLOCK.substitute(
+        name=name,
+        title=title,
+        component_breakpoint=component_breakpoint,
+        schema=json.dumps(build_block_schema(name), indent=2, ensure_ascii=False),
+    )
+    files[f"assets/block-{name}-item.css"] = BLOCK_CSS.substitute(name=name)
+    files[f"docs/sections/{name}.md"] = DOCS.substitute(
+        name=name,
+        title=title,
+        block=block_type(name),
+        schema=schema,
+        js_cell=f"`section-{name}.js` (module), `<{tag}>`" if with_js else "None",
+        behavior=(
+            f"`<{tag}>` holds an `AbortController` for the element's lifetime; there is no behaviour yet."
+            if with_js
+            else "Presentational; there is no JavaScript."
+        ),
+    )
     return files
 
 
@@ -616,21 +556,6 @@ def contract_problems(repo, path, src):
         return problems
     except Exception:
         return None
-
-
-def docs_interpolation_problems(markdown):
-    """Lines carrying a Liquid mustache outside a fenced block. Mirrors check-docs-interpolation.py, which reads staged
-    git content and cannot be pointed at a string; VitePress evaluates mustaches in inline spans."""
-    problems, in_fence = [], False
-    for number, line in enumerate(markdown.split("\n"), 1):
-        if FENCE_RE.match(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
-        if "{{" in line and "v-pre" not in line:
-            problems.append(f"{number}: {line.strip()[:88]}")
-    return problems
 
 
 # --------------------------------------------------------------------------
@@ -704,9 +629,8 @@ def main():
         return refuse("NOT CREATED — the name is not usable", error.split("\n"))
 
     repo = repo_root()
-    container = detect_container_class(repo)
     component_breakpoint = detect_component_breakpoint(repo)
-    files = render(name, with_js, container, component_breakpoint)
+    files = render(name, with_js, component_breakpoint)
 
     existing = [path for path in files if (repo / path).exists()]
     if existing:
@@ -757,11 +681,11 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(contents, encoding="utf-8")
 
-    report(repo, name, files, with_js, container, component_breakpoint, problems is None)
+    report(repo, name, files, with_js, component_breakpoint, problems is None)
     return 0
 
 
-def report(repo, name, files, with_js, container, component_breakpoint, unverified):
+def report(repo, name, files, with_js, component_breakpoint, unverified):
     title = titleize(name)
     tag = element_tag(name)
     width = max(len(path) for path in files)
@@ -771,9 +695,9 @@ def report(repo, name, files, with_js, container, component_breakpoint, unverifi
     for path, contents in files.items():
         print(f"  {path.ljust(width)}  {len(contents.splitlines())} lines")
     print()
-    print(f"  container class     .{container} (detected from this theme's sections)")
+    print(f"  container class     .{CONTAINER_CLASS} ({SPACING_STYLESHEET})")
     print(f"  CSS breakpoint      {component_breakpoint}px (detected from assets/section-*.css)")
-    print(f"  padding breakpoint  {PADDING_BREAKPOINT}px (fixed — the Dawn boilerplate, shared theme-wide)")
+    print(f"  section padding     .{SPACING_CLASS}, switching at {SPACING_BREAKPOINT}px ({SPACING_STYLESHEET})")
     if with_js:
         print(f"  custom element      <{tag}>")
     print()
@@ -782,6 +706,12 @@ def report(repo, name, files, with_js, container, component_breakpoint, unverifi
         print("  The pre-commit hook will still run it. Check it is where it should be.")
     else:
         print(f"  Contract check PASSED ({CONTRACT_CHECK}).")
+
+    if not spacing_class_defined(repo):
+        print()
+        print(f"  Note: {SPACING_STYLESHEET} does not define .{SPACING_CLASS}. The wrapper only sets the")
+        print("  four --section-padding-* properties; until that class reads them, the padding")
+        print("  settings show in the theme editor and change nothing on screen.")
 
     if name.startswith(PAGE_PREFIXES):
         print()
@@ -816,7 +746,7 @@ def report(repo, name, files, with_js, container, component_breakpoint, unverifi
     print()
     print(f"    python3 {MERGE_SCRIPT} <fragment-dir>")
     print()
-    print('  Working alone, the same keys go under "sections" in')
+    print('  Working alone, the same keys go under "sections" and "blocks" in')
     print("  locales/en.default.schema.json by hand. Add `| t` keys to")
     print("  locales/en.default.json as soon as the section renders a string of its")
     print("  own — visible copy, aria-label, alt, or visually hidden text.")
@@ -828,7 +758,7 @@ def report(repo, name, files, with_js, container, component_breakpoint, unverifi
     print("  1. Add the section to a template so it can be seen — an existing")
     print(f"     template's section order, or templates/page.{name}.json.")
     print(f"  2. Add the docs page to the sidebar in {SIDEBAR}:")
-    print(f"       {{ text: '{title}', link: '/sections/{name}' }},")
+    print(f"       {{ text: '{titleize(name)}', link: '/sections/{name}' }},")
     print(f"  3. npx prettier --config .prettierrc.json --write sections/{name}.liquid")
     print("  4. shopify theme check --config=.theme-check.yml")
     print()

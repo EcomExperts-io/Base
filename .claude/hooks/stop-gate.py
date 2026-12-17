@@ -2,7 +2,7 @@
 """Stop hook — a turn cannot end with the mechanical gate failing.
 
 Blocks (exit 2):  a new section missing the settings contract; a convention error in a NEW file; invalid JSON in
-                  templates/locales/config; a Theme Check error in any file changed this session.
+                  templates/locales/config/section groups; a Theme Check error in any file changed this session.
 Blocks once:      something a learning may come from (a blocked turn, a failed Shopify command, a QA round, GitBot
                   findings) that has been neither learned from nor dismissed. Shown again as a report after that.
 Reports (JSON):   convention warnings in modified files; a Theme Check that could not run or checked 0 files;
@@ -124,7 +124,7 @@ def main():
         warnings.append(out.strip())
 
     json_files = sorted(p for p in every if p.endswith(".json")
-                        and p.startswith(("templates/", "locales/", "config/")))
+                        and p.startswith(("templates/", "locales/", "config/", "sections/")))
     if json_files:
         rc, out = run([py, ".claude/scripts/check-json.py", *json_files, "--quiet"])
         if rc:

@@ -44,7 +44,7 @@ case "$REL" in
   sections/*.liquid)
     CHECKS="$CHECKS, section contract"
     add "$(python3 .claude/scripts/check-section-contract.py --files "$REL" --quiet 2>&1)" ;;
-  templates/*.json|locales/*.json|config/*.json)
+  templates/*.json|locales/*.json|config/*.json|sections/*.json)
     CHECKS="$CHECKS, JSON validity"
     add "$(python3 .claude/scripts/check-json.py "$REL" --quiet 2>&1)" ;;
 esac

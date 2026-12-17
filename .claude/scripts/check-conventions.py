@@ -12,15 +12,15 @@ Usage
   --quiet   print nothing when there is nothing to say
 
 Notes:
-- A finding blocks only with error severity in a NEW file; modified files are reported, never gated (Base carries legacy).
+- A finding blocks only with error severity in a NEW file; modified files are reported, never gated (older code predates the rules).
 - NEW means the same in every mode: the file does not exist on the base branch. The base is the merge-base of HEAD and the
   trunk (origin's default branch, else development, develop, main, master or staging); with no trunk found, it is HEAD.
-- Two checks catch a 500 on every route that Theme Check does not: a `range` with fewer than three steps, and a `t:`
-  key left in a template value.
 - A store adds its own pattern checks in .claude/this-store/checks.json, a list of
   {"id", "files", "pattern", "severity", "why", "rule"}: `files` is a glob or a list of globs, `pattern` a regular
   expression, `rule` the .claude/rules/this-store-*.md it serves. They report as `store:<id>` under the same blocking
   rule as the built-in ones; an entry that cannot be used is named and fails a blocking run.
+- Two checks catch a 500 on every route that Theme Check does not: a `range` with fewer than three steps, and a `t:`
+  key left in a template value.
 """
 
 import fnmatch
@@ -35,7 +35,7 @@ THEME_DIRS = ("sections/", "snippets/", "assets/", "layout/", "templates/",
               "locales/", "config/", "blocks/")
 
 # Files whose job is to hold the merchant's raw values; hex is not a finding there. snippets/css-variables.liquid is
-# deliberately not here: a literal hex in it is a brand colour no merchant setting controls, and GitBot reports it.
+# deliberately not here: a literal hex in it is a brand colour no merchant setting controls.
 TOKEN_FILES = {"config/settings_schema.json", "config/settings_data.json"}
 
 # ---------------------------------------------------------------------------
@@ -44,6 +44,8 @@ TOKEN_FILES = {"config/settings_schema.json", "config/settings_data.json"}
 RULES = {
     "css-max-width-query": ("error", "mobile-first: media queries are `min-width` only", "css-standards.md"),
     "css-raw-hex":         ("warn",  "use a `var(--color-*)` token, not a raw hex", "css-standards.md"),
+    "css-color-triplet":   ("error", "a `--color-*` token is a real colour: `var(--color-text)` bare, `color-mix(in srgb, var(--color-text) 20%, transparent)` for alpha — not `rgb(var(…))` / `rgba(var(…), a)`, which now paints nothing", "css-standards.md"),
+    "legacy-foundation-class": ("warn", "a class the theme no longer defines: `palette-{{ scheme }}` for `color-{{ scheme }}`, `container` for `page-width`, `section-spacing` plus the `--section-padding-*` properties for `section-{{ section.id }}-padding`; `gradient` is gone", "css-in-markup.md"),
     "css-important":       ("warn",  "`!important` needs a comment on the same or previous line saying why", "css-standards.md"),
     "js-domcontentloaded": ("error", "wrap the logic in a custom element; no `DOMContentLoaded`", "javascript-standards.md"),
     "js-jquery":           ("error", "jQuery is never added to this codebase", "rules-of-engagement.md"),
@@ -53,18 +55,27 @@ RULES = {
     "liquid-raw-in-comment": ("error", "`{% raw %}` inside `{% comment %}` unbalances the comment — every route 500s", "liquid.md"),
     "schema-range-steps":  ("error", "a `range` needs at least 3 steps between min and max or the theme upload fails", "schemas.md"),
     "template-t-key":      ("error", "Shopify does not resolve `t:` in template values — the key path renders to the customer", "templates.md"),
+    "css-noscript-display": ("error", "a rule gives a `<noscript>` element a `display` outside `@media (scripting: none)`: with scripts on, a `<noscript>` holds its markup as text, and the page prints it", "javascript-standards.md"),
     "section-asset-shared": ("error", "a `section-*` asset is loaded by more than one section; rename to `component-*` or confirm the sections are one feature", "naming-conventions.md"),
     # --- upload-time and editor-time traps Theme Check does not report ---
     "css-duplicate-block": ("warn", "this run of lines repeats an earlier block in the same file; the later copy silently wins — delete it", "css-standards.md"),
     "schema-t-key-missing": ("error", "a `t:` key in the schema has no entry in locales/en.default.schema.json — the theme editor shows a missing-translation label", "localization.md"),
     "liquid-t-key-missing": ("error", "a `| t` key has no entry in locales/en.default.json — the key path renders as visible text", "localization.md"),
-    "schema-product-setting-twice": ("error", "only one `product` setting in a section's own settings uploads; put the second picker in a block", "schemas.md"),
+    "locale-key-unused": ("error", "a locale key is referenced nowhere in the theme — delete it, or use it", "locales.md"),
+    "schema-picker-setting-twice": ("error", "only one `product` and one `link_list` setting in a section's own settings uploads; put the second picker in a block", "schemas.md"),
     "schema-visible-if-resource": ("error", "Shopify rejects `visible_if` on an `article_list` or `blog` setting at upload; Theme Check passes it", "schemas.md"),
-    "template-setting-unknown": ("warn", "a template sets a key its section or block schema does not define — Shopify drops it silently on upload", "templates.md"),
+    # --- how much a section or block exposes (schemas.md, "How much to expose")
+    "schema-font-below-theme": ("error", "fonts are picked once in theme settings; a section or block never carries a `font_picker`", "schemas.md"),
+    "schema-free-colour": ("error", "a section or block takes its colours from `color_scheme`; a free `color` setting lets a merchant leave the design", "schemas.md"),
+    "schema-design-setting": ("error", "part of the design, not a setting: radius, shadow, border width, letter spacing, font family or weight, text case, or a font size as a free number (offer a named size instead)", "schemas.md"),
+    "schema-settings-count": ("warn", "more settings than the guide (15 in a section, 6 in a block): move parts into blocks, hide groups with `visible_if`, or put each one through the five questions again", "schemas.md"),
+    "schema-section-block": ("error", "a block defined inside a section: it cannot be reused or nested, and it cannot sit beside a theme block; give it a file in blocks/ (underscore prefix if it belongs to this section only)", "blocks.md"),
+    "schema-accepts-any-block": ("warn", "`@theme` lets a merchant add every block of the theme here; name the blocks this section was designed and tested with, or say in a Liquid comment why any block fits", "blocks.md"),
+    "schema-setting-unused": ("error", "a setting no Liquid in the theme reads: the merchant changes it and nothing happens — wire it up or delete it, with its value in any template", "schemas.md"),
+    "shipped-comment-names-tooling": ("error", "a comment in a shipped file names `.claude/` or links to a web address: the merchant gets neither file nor page, and a reviewer reads a link as an outside dependency", "assets.md"),
     "docs-orphan-page": ("warn", "a docs page describes a section or snippet that no longer exists — delete or rewrite it", "living-documents.md"),
-    # --- what GitBot reports on every push.
-    # Severity follows GitBot's: its Minor is a warning here, its Major and
-    # Critical are errors. Errors still block only in a file the change adds.
+    "template-setting-unknown": ("warn", "a template sets a key its section or block schema does not define — Shopify drops it silently on upload", "templates.md"),
+    # --- what a review reports on every change. Errors still block only in a file the change adds.
     "css-hardcoded-length": ("warn", "px/rem values are set on a namespaced custom property first, then used (`--x-gap: 16px;` … `gap: var(--x-gap)`)", "css-standards.md"),
     "css-physical-property": ("warn", "use the logical property (`padding-inline`, `margin-block-start`, `inset-inline-end`, `text-align: start`) for RTL", "css-standards.md"),
     "a11y-css-order": ("error", "`order` makes visual order differ from DOM and tab order (WCAG 2.4.3); reorder the markup instead", "accessibility.md"),
@@ -89,6 +100,87 @@ LOCALE_RUNTIME = "locales/en.default.json"
 DUP_RUN = 40
 
 SEVERITY_ORDER = {"error": 0, "warn": 1}
+
+# Translation keys are checked across the whole theme, so a missing or unused key blocks wherever it is: an old
+# file is no excuse for a label that shows its key path, and a key nothing reads is dead weight in every language.
+ALWAYS_BLOCK = {"locale-key-unused", "liquid-t-key-missing", "schema-t-key-missing", "css-noscript-display",
+                "shipped-comment-names-tooling"}
+
+
+class Finding:
+    __slots__ = ("path", "line", "rule", "detail")
+
+    def __init__(self, path, line, rule, detail=""):
+        self.path, self.line, self.rule, self.detail = path, line, rule, detail
+
+    @property
+    def severity(self):
+        return RULES[self.rule][0]
+
+
+def line_of(text, pos):
+    return text.count("\n", 0, pos) + 1
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def repo_root():
+    return git("rev-parse", "--show-toplevel").strip()
+
+
+TRUNKS = ("development", "develop", "main", "master", "staging")
+_BASE = []
+
+
+def base_ref():
+    """The commit a file must be absent from to count as new: merge-base of HEAD and the trunk, else HEAD."""
+    if _BASE:
+        return _BASE[0]
+    run = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True)
+    refs = run("for-each-ref", "--format=%(refname)", "refs/remotes/origin", "refs/heads").stdout.split()
+    head = run("symbolic-ref", "-q", "refs/remotes/origin/HEAD").stdout.strip()
+    ordered = ([head] if head else []) + [
+        r for prefix in ("refs/remotes/origin/", "refs/heads/") for t in TRUNKS
+        for r in refs if r.lower() == prefix + t]
+    base = "HEAD"
+    for ref in ordered:
+        mb = run("merge-base", "HEAD", ref)
+        if mb.returncode == 0 and mb.stdout.strip():
+            base = mb.stdout.strip()
+            break
+    _BASE.append(base)
+    return base
+
+
+def is_new(path):
+    """True when the path does not exist on the base branch."""
+    return subprocess.run(["git", "cat-file", "-e", f"{base_ref()}:{path}"], capture_output=True).returncode != 0
+
+
+def is_theme_file(path):
+    return path.startswith(THEME_DIRS)
+
+
+def read(path):
+    try:
+        return open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# CSS — runs on .css files and on the CSS blocks inside .liquid files
+# ---------------------------------------------------------------------------
+def blank_css_comments(text):
+    """Replace every `/* … */` body with spaces, keeping newlines, so a comment about an avoided pattern is not
+    reported as a use of it. Blanking keeps every byte offset, so `line_of` and the CSS-in-Liquid `offset` stay exact."""
+    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+
+
+COLOR_TRIPLET_RE = re.compile(r"\brgba?\(\s*var\(\s*--color-")
+
 
 STORE_CHECKS = ".claude/this-store/checks.json"
 STORE_RULE_PREFIX = "this-store-"
@@ -219,18 +311,36 @@ def scan_store_checks(path, text, checks, findings):
             findings.append(Finding(path, line_of(text, m.start()), rule_id))
 
 
-# ---------------------------------------------------------------------------
-# CSS — runs on .css files and on the CSS blocks inside .liquid files
-# ---------------------------------------------------------------------------
-def blank_css_comments(text):
-    """Replace every `/* … */` body with spaces, keeping newlines, so a comment about an avoided pattern is not
-    reported as a use of it. Blanking keeps every byte offset, so `line_of` and the CSS-in-Liquid `offset` stay exact."""
-    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+def scan_docs_orphans(deleted, findings, sweep=False):
+    """A docs page for a section or snippet that no longer exists: docs/sections/x.md needs sections/x.liquid.
+    Reported for the files this change deletes, or for every orphan on a sweep."""
+    for kind in ("sections", "snippets"):
+        for page in sorted(glob.glob(f"docs/{kind}/*.md")):
+            src = f"{kind}/{os.path.basename(page)[:-3]}.liquid"
+            if os.path.exists(src):
+                continue
+            if sweep or src in deleted:
+                findings.append(Finding(page, 1, "docs-orphan-page", f"{src} does not exist"))
 
 
-def scan_css(path, text, findings, offset=0, hex_check=True):
+def scan_color_triplets(path, text, findings, offset=0):
+    """`rgb(var(--color-…))` and `rgba(var(--color-…), a)`: the form the tokens needed while they held comma-separated
+    channels. They hold real colours now, so the wrapper makes the declaration invalid and nothing paints.
+    ONE finding per file with a count; `text` has its comments blanked by the caller."""
+    lines = [offset + line_of(text, m.start()) for m in COLOR_TRIPLET_RE.finditer(text)]
+    if lines:
+        shown = ", ".join(str(n) for n in lines[:5])
+        more = f" … and {len(lines) - 5} more" if len(lines) > 5 else ""
+        findings.append(Finding(path, lines[0], "css-color-triplet", f"{len(lines)} use(s), line(s) {shown}{more}"))
+
+
+def scan_css(path, text, findings, offset=0, hex_check=True, triplet_check=True):
     raw_lines = text.split("\n")
     text = blank_css_comments(text)
+
+    # A Liquid file runs this once over the whole file instead, so a `style` attribute is covered too.
+    if triplet_check:
+        scan_color_triplets(path, text, findings, offset)
 
     for m in re.finditer(r"@media[^{]*max-width", text):
         findings.append(Finding(path, offset + line_of(text, m.start()), "css-max-width-query"))
@@ -254,7 +364,7 @@ def scan_css(path, text, findings, offset=0, hex_check=True):
                 findings.append(Finding(path, offset + i + 1, "css-important"))
 
     scan_css_duplicates(path, raw_lines, findings, offset)
-    scan_css_gitbot(path, text, findings, offset)
+    scan_css_declarations(path, text, findings, offset)
 
 
 LENGTH_RE = re.compile(r"(?<![\w.-])(\d*\.?\d+)(px|rem)\b")
@@ -265,8 +375,8 @@ PHYSICAL_RE = re.compile(
 BLOCK_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 
 
-def scan_css_gitbot(path, text, findings, offset=0):
-    """The CSS findings GitBot reports. Lengths and physical properties are ONE finding per file with a count,
+def scan_css_declarations(path, text, findings, offset=0):
+    """Declaration-level CSS findings. Lengths and physical properties are ONE finding per file with a count,
     the way the review policy asks a reviewer to report them."""
     hard, phys = [], []
     for m in DECL_RE.finditer(text):
@@ -275,8 +385,7 @@ def scan_css_gitbot(path, text, findings, offset=0):
         if prop.startswith("--") or prop in ("content",):
             continue
         # Lengths: anything over 2px. Hairlines, 1px borders and a 2px
-        # outline-offset are universal values, not design tokens, and GitBot's
-        # own suggested fixes use them.
+        # outline-offset are universal values, not design tokens.
         lengths = [(float(n), u) for n, u in LENGTH_RE.findall(value)]
         if any(u == "rem" or n > 2 for n, u in lengths):
             hard.append((line, f"{prop}: {value}"))
@@ -290,8 +399,7 @@ def scan_css_gitbot(path, text, findings, offset=0):
             phys.append((line, f"{prop}: {value}"))
         elif prop in ("margin", "padding"):
             # A one-value shorthand is symmetric and RTL-safe. Two or more
-            # values set sides by physical position. (GitBot has also flagged
-            # the one-value form; this check does not, on purpose.)
+            # values set sides by physical position.
             parts = [p for p in value.split() if p != "!important"]
             if len(parts) >= 2:
                 phys.append((line, f"{prop}: {value}"))
@@ -411,6 +519,13 @@ def scan_runtime_t_keys(path, text, findings):
             findings.append(Finding(path, line_of(blanked, m.start()), "liquid-t-key-missing", m.group(2)))
 
 
+# Setting ids that name a part of the design. Matched on the id because the type alone (a `range`, a `select`)
+# says nothing; an id is the theme's own word for what the setting does.
+DESIGN_SETTING_ID = re.compile(r"radius|corner|shadow|border_width|letter_spacing|font_family|font_weight|text_transform|uppercase")
+FREE_SIZE_ID = re.compile(r"font_size|text_size|heading_size")
+SETTINGS_GUIDE = {"section": 15, "block": 6}
+
+
 def scan_schema(path, text, findings):
     m = SCHEMA_RE.search(text)
     if not m:
@@ -422,10 +537,21 @@ def scan_schema(path, text, findings):
         return
 
     def walk(settings, where, section_level):
-        products = []
+        pickers = {"product": [], "link_list": []}
+        inputs = [s for s in settings or [] if isinstance(s, dict) and s.get("type") not in ("header", "paragraph")]
+        guide = SETTINGS_GUIDE["section" if section_level else "block"]
+        if len(inputs) > guide:
+            findings.append(Finding(path, offset, "schema-settings-count", f"{where}: {len(inputs)} settings, guide {guide}"))
         for s in settings or []:
             if not isinstance(s, dict):
                 continue
+            kind, ident = s.get("type"), str(s.get("id") or "")
+            if kind == "font_picker":
+                findings.append(Finding(path, offset, "schema-font-below-theme", f'{where}: id "{ident}"'))
+            if kind in ("color", "color_background"):
+                findings.append(Finding(path, offset, "schema-free-colour", f'{where}: id "{ident}"'))
+            if DESIGN_SETTING_ID.search(ident) or (kind == "range" and FREE_SIZE_ID.search(ident)):
+                findings.append(Finding(path, offset, "schema-design-setting", f'{where}: id "{ident}" ({kind})'))
             if s.get("type") == "range":
                 try:
                     lo, hi, step = float(s.get("min", 0)), float(s.get("max", 0)), float(s.get("step", 1))
@@ -434,23 +560,37 @@ def scan_schema(path, text, findings):
                 if step <= 0 or (hi - lo) / step < 3:
                     findings.append(Finding(path, offset, "schema-range-steps",
                                             f'id "{s.get("id")}" min {s.get("min")} max {s.get("max")} step {s.get("step", 1)}'))
-            if s.get("type") == "product":
-                products.append(str(s.get("id")))
+            if s.get("type") in pickers:
+                pickers[s.get("type")].append(str(s.get("id")))
             # Only the two types Shopify has been seen to reject. Other resource
             # pickers were not tested; do not widen this on a guess.
             if s.get("type") in ("article_list", "blog") and "visible_if" in s:
                 findings.append(Finding(path, offset, "schema-visible-if-resource",
                                         f'{where}: id "{s.get("id")}" ({s.get("type")})'))
         # Section-level only: a block may carry several product settings and
-        # still upload (Base's shop-the-look block has four).
-        if section_level and len(products) > 1:
-            findings.append(Finding(path, offset, "schema-product-setting-twice",
-                                    f'{where}: ids {", ".join(products)}'))
+        # still upload (the shop-the-look block has four). Only the two types
+        # Shopify has been seen to reject; do not widen this on a guess.
+        for kind, ids in pickers.items():
+            if section_level and len(ids) > 1:
+                findings.append(Finding(path, offset, "schema-picker-setting-twice",
+                                        f'{where}: {kind} ids {", ".join(ids)}'))
 
-    walk(schema.get("settings"), "section settings", True)
+    # A theme block's own settings are a block's settings: the one-picker limit is on a section's settings only.
+    walk(schema.get("settings"), "block settings" if path.startswith("blocks/") else "section settings",
+         not path.startswith("blocks/"))
     for b in schema.get("blocks") or []:
         if isinstance(b, dict):
             walk(b.get("settings"), f'block "{b.get("type")}"', False)
+            kind = str(b.get("type") or "")
+            if not path.startswith("sections/"):
+                continue
+            # A reference to a theme block is a bare type with a file in blocks/; a block that carries its own
+            # settings, or names no file, is defined here.
+            if kind and not kind.startswith("@") and (
+                    "settings" in b or not os.path.exists(os.path.join("blocks", kind + ".liquid"))):
+                findings.append(Finding(path, offset, "schema-section-block", f'block "{kind}"'))
+            if kind == "@theme":
+                findings.append(Finding(path, offset, "schema-accepts-any-block", ""))
 
 
 def scan_liquid(path, text, findings):
@@ -458,7 +598,10 @@ def scan_liquid(path, text, findings):
 
     for m in STYLE_BLOCK_RE.finditer(text):
         scan_css(path, m.group(2), findings, offset=line_of(text, m.start(2)) - 1,
-                 hex_check=path not in TOKEN_FILES)
+                 hex_check=path not in TOKEN_FILES, triplet_check=False)
+    scan_color_triplets(path, blank_css_comments(blank_liquid_prose(text)), findings)
+    if path.startswith(("sections/", "snippets/", "blocks/", "layout/")):
+        scan_legacy_foundation_classes(path, text, findings)
 
     if in_sections_or_snippets:
         for m in re.finditer(r"\{%-?\s*(stylesheet|javascript)\s*-?%\}", text):
@@ -501,8 +644,39 @@ def blank_liquid_prose(text):
     return SCHEMA_RE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
 
 
+# The class names of the foundation this theme replaced. `(?<![\w-])` keeps a BEM modifier (`card--page-width`) and a
+# custom property (`--page-width`, `--button-color-{{ … }}`) out of it.
+LEGACY_CLASS_RES = (
+    ("page-width", re.compile(r"(?<![\w-])page-width(?:--[a-z0-9-]+)?(?![\w-])")),
+    ("color-{{ … }}", re.compile(r"(?<![\w-])color-\{\{")),
+    ("section-{{ section.id }}-padding", re.compile(r"(?<![\w-])section-\{\{-?\s*section\.id\s*-?\}\}-padding")),
+)
+CLASS_ATTR_RE = re.compile(r"""\bclass\s*=\s*(["'])(.*?)\1""", re.S)
+GRADIENT_CLASS_RE = re.compile(r"(?<![\w-])gradient(?![\w-])")
+
+
+def scan_legacy_foundation_classes(path, text, findings):
+    """ONE finding per file naming which legacy class tokens it still carries and where. The three templated names are
+    looked for anywhere outside comments and the schema (markup, a `{% style %}` selector, a `querySelector`);
+    `gradient` only inside a `class` attribute, where it cannot be `linear-gradient(`."""
+    body = blank_liquid_prose(text)
+    hits = []
+    for label, rx in LEGACY_CLASS_RES:
+        hits += [(line_of(body, m.start()), label) for m in rx.finditer(body)]
+    for attr in CLASS_ATTR_RE.finditer(body):
+        hits += [(line_of(body, attr.start(2) + m.start()), "gradient") for m in GRADIENT_CLASS_RE.finditer(attr.group(2))]
+    if not hits:
+        return
+    hits.sort()
+    names = ", ".join(f"`{n}`" for n in dict.fromkeys(label for _, label in hits))
+    lines = list(dict.fromkeys(line for line, _ in hits))
+    shown = ", ".join(str(n) for n in lines[:5])
+    more = f" … and {len(lines) - 5} more" if len(lines) > 5 else ""
+    findings.append(Finding(path, lines[0], "legacy-foundation-class", f"{names} on line(s) {shown}{more}"))
+
+
 def scan_markup_a11y(path, text, findings):
-    """The markup findings GitBot raises as Critical or Major (accessibility.md
+    """The markup findings a review raises as errors (accessibility.md
     sections 1, 2, 5 and 11). Each is decidable from the tag alone."""
     body = blank_liquid_prose(text)
     for rx in (DIV_AS_BUTTON_RE, A_NO_HREF_CLICK_RE):
@@ -552,6 +726,14 @@ def scan_template_json(path, text, findings):
 _SCHEMA_IDS = {}
 
 
+def theme_block_settings(block_type):
+    """The `settings` of blocks/<type>.liquid, or None when there is no such block or its schema cannot be read."""
+    text = read(f"blocks/{block_type}.liquid")
+    m = SCHEMA_RE.search(text) if text else None
+    schema = parse_json_tolerant(m.group(1)) if m else None
+    return schema.get("settings") if isinstance(schema, dict) else None
+
+
 def schema_ids(section_type):
     """(setting ids, {block type: setting ids}) for sections/<type>.liquid,
     or None when the section or its schema cannot be read."""
@@ -566,7 +748,11 @@ def schema_ids(section_type):
             blocks = {}
             for b in schema.get("blocks") or []:
                 if isinstance(b, dict):
-                    blocks[b.get("type")] = {s.get("id") for s in b.get("settings") or [] if isinstance(s, dict)}
+                    settings = b.get("settings")
+                    if settings is None:
+                        # A theme block named by its type alone: its settings are in blocks/<type>.liquid.
+                        settings = theme_block_settings(str(b.get("type", "")))
+                    blocks[b.get("type")] = {s.get("id") for s in settings or [] if isinstance(s, dict)}
             result = (ids, blocks)
         _SCHEMA_IDS[path] = result
     return _SCHEMA_IDS[path]
@@ -604,6 +790,19 @@ def scan_template_settings(path, text, findings):
             if btype.startswith("shopify://") or btype in ("@app", "@theme"):
                 continue
             if btype not in blocks:
+                # A static block is placed by the section's markup with
+                # `content_for 'block'`, so its type is never in the schema;
+                # the template may still carry its settings, which are the
+                # block file's own.
+                if blk.get("static") is True:
+                    static_settings = theme_block_settings(btype)
+                    if static_settings is not None:
+                        static_ids = {s.get("id") for s in static_settings if isinstance(s, dict)}
+                        unknown = [k for k in (blk.get("settings") or {}) if k not in static_ids]
+                        if unknown:
+                            findings.append(Finding(path, line_of_id(bid), "template-setting-unknown",
+                                                    f'block "{bid}" ({btype}): {", ".join(unknown)}'))
+                        continue
                 # A theme block from blocks/ or an app block the section
                 # accepts wholesale; its settings live elsewhere.
                 if "@theme" in blocks or "@app" in blocks:
@@ -617,25 +816,35 @@ def scan_template_settings(path, text, findings):
                                         f'block "{bid}" ({btype}): {", ".join(unknown)}'))
 
 
-def scan_docs_orphans(deleted, findings, sweep=False):
-    """A docs page for a section or snippet that no longer exists: docs/sections/x.md needs sections/x.liquid.
-    Reported for the files this change deletes, or for every orphan on a sweep."""
-    for kind in ("sections", "snippets"):
-        for page in sorted(glob.glob(f"docs/{kind}/*.md")):
-            src = f"{kind}/{os.path.basename(page)[:-3]}.liquid"
-            if os.path.exists(src):
-                continue
-            if sweep or src in deleted:
-                findings.append(Finding(page, 1, "docs-orphan-page", f"{src} does not exist"))
+SHIPPED_DIRS = ("assets/", "blocks/", "sections/", "snippets/", "layout/", "templates/")
+COMMENT_SPANS = re.compile(
+    r"/\*.*?\*/"
+    r"|<!--.*?-->"
+    r"|\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}"
+    r"|\{%-?\s*doc\s*-?%\}.*?\{%-?\s*enddoc\s*-?%\}"
+    r"|\{%-?\s*#[^%]*-?%\}"
+    r"|(?m:^[ \t]*//.*$)",
+    re.S)
+
+
+def scan_shipped_comments(path, text, findings):
+    """A comment that ships may not point at `.claude/` or at a web page (learnings, 5f30f68)."""
+    if not path.startswith(SHIPPED_DIRS) or not path.endswith((".liquid", ".css", ".js")):
+        return
+    for span in COMMENT_SPANS.finditer(text):
+        hit = re.search(r"\.claude/|https?://", span.group(0))
+        if hit:
+            findings.append(Finding(path, line_of(text, span.start() + hit.start()), "shipped-comment-names-tooling",
+                                    hit.group(0)))
 
 
 def scan_file(path, findings):
     text = read(path)
     if text is None:
         return
+    scan_shipped_comments(path, text, findings)
     if path.endswith(".css"):
-        # Every stylesheet the theme wrote, not only section-*/component-*:
-        # GitBot reports a hex anywhere (cart.css, critical.css included).
+        # Every stylesheet the theme wrote, not only section-*/component-*: cart.css and critical.css included.
         scan_css(path, text, findings, hex_check=not re.search(r"(\.min\.|swiper|alpine)", path))
     elif path.endswith(".liquid"):
         scan_liquid(path, text, findings)
@@ -672,6 +881,162 @@ def scan_shared_section_assets(checked, findings):
             if sec in checked:
                 others = ", ".join(sorted(secs - {sec}))
                 findings.append(Finding(sec, 1, "section-asset-shared", f"{asset} also loaded by {others}"))
+
+
+def noscript_display_findings(liquid_texts, css_texts):
+    """Rules that set `display` on a class a `<noscript>` carries, outside `@media (scripting: none)`.
+
+    liquid_texts and css_texts map a path to its text. With scripts on, a
+    browser keeps a <noscript>'s content as text and hides it only through its
+    own `display: none`; a theme rule that overrides it prints the markup.
+    """
+    classes = set()
+    for text in liquid_texts.values():
+        for m in re.finditer(r"<noscript\b[^>]*\bclass=[\"']([^\"']+)[\"']", text):
+            classes.update(c for c in m.group(1).split() if "{" not in c)
+    out = []
+    if not classes:
+        return out
+    for path, raw in css_texts.items():
+        text = blank_css_comments(raw)
+        stack = []
+        start = 0
+        for i, ch in enumerate(text):
+            if ch == "{":
+                stack.append(text[start:i].strip())
+                start = i + 1
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+                start = i + 1
+            elif ch == ";":
+                decl = text[start:i].strip()
+                start = i + 1
+                if not re.match(r"display\s*:", decl) or not stack:
+                    continue
+                selector = stack[-1]
+                if not any(re.search(r"\." + re.escape(c) + r"(?![\w-])", selector) for c in classes):
+                    continue
+                if any("scripting" in h and "none" in h for h in stack[:-1]):
+                    continue
+                out.append(Finding(path, line_of(text, i), "css-noscript-display", selector[:60]))
+    return out
+
+
+def scan_noscript_display(checked, findings):
+    if not any(p.endswith(".css") or p.endswith(".liquid") for p in checked):
+        return
+    try:
+        liquid = [p for p in git("ls-files", "sections", "snippets", "blocks", "layout").split("\n") if p.endswith(".liquid")]
+        css = [p for p in git("ls-files", "assets").split("\n") if p.endswith(".css")]
+    except subprocess.CalledProcessError:
+        return
+    liquid_texts = {p: read(p) or "" for p in set(liquid) | {p for p in checked if p.endswith(".liquid")}}
+    css_texts = {p: read(p) or "" for p in set(css) | {p for p in checked if p.endswith(".css")}}
+    for f in noscript_display_findings(liquid_texts, css_texts):
+        if f.path in checked:
+            findings.append(f)
+
+
+# ---------------------------------------------------------------------------
+# cross-file: a locale key nothing references
+# ---------------------------------------------------------------------------
+LITERAL_RE = re.compile(r"""(['"])([A-Za-z0-9_\-]+(?:\.[A-Za-z0-9_\-]+)+)\1""")
+KEY_PREFIX_RE = re.compile(r"""(['"])((?=[^'"]*\.)[A-Za-z0-9_.\-]*[._])\1""")
+SCHEMA_KEY_RE = re.compile(r'"t:([A-Za-z0-9_.\-]+)"')
+# The forms Shopify picks between when `t` is given `count`.
+PLURAL_FORMS = {"zero", "one", "two", "few", "many", "other"}
+
+
+def flatten_keys(tree, prefix=""):
+    for key, value in tree.items():
+        if isinstance(value, dict):
+            yield from flatten_keys(value, prefix + key + ".")
+        else:
+            yield prefix + key
+
+
+def theme_files(*patterns):
+    found = []
+    for pattern in patterns:
+        found.extend(sorted(glob.glob(pattern, recursive=True)))
+    return found
+
+
+def scan_locale_usage(findings):
+    """Every key in the two default locale files must be read somewhere. A storefront key counts as read when it
+    appears as a quoted literal in Liquid (so a key assigned to a variable first still counts) or starts with a
+    literal prefix that ends in "." or "_" and is completed later with `append`. A key whose START is a variable
+    cannot be seen, so write keys out in full. An editor key counts when a schema or a JSON file names it as `t:key`.
+    A pluralised key is read by its parent (`'cart.items' | t: count: n`); its forms (`one`, `other`) count with it."""
+    liquid = theme_files("layout/*.liquid", "sections/*.liquid", "snippets/*.liquid", "blocks/*.liquid",
+                         "templates/**/*.liquid")
+    data = theme_files("config/*.json", "sections/*.json", "templates/**/*.json")
+    literals, prefixes, schema_keys = set(), set(), set()
+    for path in liquid:
+        text = read(path) or ""
+        literals.update(m.group(2) for m in LITERAL_RE.finditer(text))
+        prefixes.update(m.group(2) for m in KEY_PREFIX_RE.finditer(text))
+        schema_keys.update(m.group(1) for m in SCHEMA_KEY_RE.finditer(text))
+    for path in data:
+        schema_keys.update(m.group(1) for m in SCHEMA_KEY_RE.finditer(read(path) or ""))
+
+    for locale_path, used in ((LOCALE_RUNTIME, literals), (LOCALE_SCHEMA, schema_keys)):
+        tree = locale(locale_path)
+        if not isinstance(tree, dict):
+            continue
+        text = read(locale_path) or ""
+        for key in flatten_keys(tree):
+            if key in used:
+                continue
+            parent, _, form = key.rpartition(".")
+            if form in PLURAL_FORMS and parent in used:
+                continue
+            if locale_path == LOCALE_RUNTIME and any(key.startswith(p) for p in prefixes):
+                continue
+            leaf = re.search(r'"%s"\s*:' % re.escape(key.rsplit(".", 1)[-1]), text)
+            findings.append(Finding(locale_path, line_of(text, leaf.start()) if leaf else 1, "locale-key-unused", key))
+
+
+SETTING_PREFIX_RE = re.compile(r"""(['"])([a-z0-9]+(?:_[a-z0-9]+)*_)\1\s*\|\s*append""")
+
+
+def scan_setting_usage(findings):
+    """Every setting a section, a block or the theme declares must be read by some Liquid. An id counts as read when
+    `settings.<id>` appears outside a schema (in any file: a snippet reads its section's settings too), or when a
+    quoted prefix ending in "_" is completed with `append`, as the social links build `social_<network>`."""
+    liquid = theme_files("layout/*.liquid", "sections/*.liquid", "snippets/*.liquid", "blocks/*.liquid",
+                         "templates/**/*.liquid")
+    code = "\n".join(SCHEMA_RE.sub("", read(p) or "") for p in liquid)
+    read_ids = set(re.findall(r"settings\.([A-Za-z0-9_]+)", code))
+    read_ids.update(re.findall(r"""settings\[['"]([A-Za-z0-9_]+)['"]\]""", code))
+    prefixes = {m.group(2) for m in SETTING_PREFIX_RE.finditer(code)}
+
+    def report(path, text, settings):
+        for s in settings or []:
+            ident = s.get("id") if isinstance(s, dict) else None
+            if not ident or ident in read_ids or any(ident.startswith(p) for p in prefixes):
+                continue
+            at = re.search(r'"id"\s*:\s*"%s"' % re.escape(ident), text)
+            findings.append(Finding(path, line_of(text, at.start()) if at else 1, "schema-setting-unused", ident))
+
+    for path in theme_files("sections/*.liquid", "blocks/*.liquid"):
+        text = read(path) or ""
+        m = SCHEMA_RE.search(text)
+        schema = parse_json_tolerant(m.group(1)) if m else None
+        if not isinstance(schema, dict):
+            continue
+        report(path, text, schema.get("settings"))
+        for b in schema.get("blocks") or []:
+            if isinstance(b, dict):
+                report(path, text, b.get("settings"))
+
+    path = "config/settings_schema.json"
+    text = read(path) or ""
+    groups = parse_json_tolerant(text)
+    for group in groups if isinstance(groups, list) else []:
+        if isinstance(group, dict):
+            report(path, text, group.get("settings"))
 
 
 # ---------------------------------------------------------------------------
@@ -750,13 +1115,18 @@ def main(argv):
                 scan_store_checks(p, text, store_checks, findings)
     scan_shared_section_assets(checked, findings)
     scan_docs_orphans(gone, findings, sweep=(mode == "all"))
+    scan_noscript_display(checked, findings)
+    # Whole-theme by nature, so it runs for a whole change (--staged, --changed, --all), not for single files.
+    if mode != "files" and os.path.exists("layout/theme.liquid"):
+        scan_locale_usage(findings)
+        scan_setting_usage(findings)
 
     if not findings:
         if verbose and not quiet:
             print(f"Conventions OK ({len(checked)} file(s) checked).")
         return 1 if broken_store_checks else 0
 
-    blocking = [f for f in findings if f.severity == "error" and f.path in new]
+    blocking = [f for f in findings if f.severity == "error" and (f.path in new or f.rule in ALWAYS_BLOCK)]
     findings.sort(key=lambda f: (f.path, SEVERITY_ORDER[f.severity], f.line))
 
     by_file = {}
@@ -767,10 +1137,12 @@ def main(argv):
         headline = "BLOCKED" if block else "NOT BLOCKED HERE, BLOCKS AT COMMIT"
         print()
         print("=" * 74)
-        print(f"  {headline} — {len(blocking)} convention error(s) in new file(s)")
+        print(f"  {headline} — {len(blocking)} convention error(s) in new file(s) or in translation keys")
         print("=" * 74)
     for path, items in by_file.items():
         tag = "NEW" if path in new else "modified — reported, not gated"
+        if any(f.rule in ALWAYS_BLOCK for f in items):
+            tag = "translation keys block in any file"
         print(f"  {path}  [{tag}]")
         for f in items:
             sev, why, rule = RULES[f.rule]
@@ -784,8 +1156,8 @@ def main(argv):
     print(f"  Conventions: {errors} error(s) ({len(blocking)} blocking), {warns} warning(s), "
           f"{len(by_file)} file(s).")
     if blocking:
-        print("  A finding blocks only in a file this change ADDS. Fix it, or if the rule is")
-        print("  wrong for this theme, say so in the rule file rather than working around it.")
+        print("  A finding blocks in a file this change ADDS, and a translation key blocks anywhere.")
+        print("  Fix it, or if the rule is wrong for this theme, say so in the rule file.")
     print()
     return 1 if ((blocking and block) or broken_store_checks) else 0
 
