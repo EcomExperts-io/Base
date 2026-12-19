@@ -172,12 +172,20 @@
             "name": "North Journal",
             "quote": "A wardrobe in a few pieces."
           }
+        },
+        "press_publication_4": {
+          "type": "_publication",
+          "settings": {
+            "name": "Field Notes",
+            "quote": "Clothes that outlast the season."
+          }
         }
       },
       "block_order": [
         "press_publication_1",
         "press_publication_2",
-        "press_publication_3"
+        "press_publication_3",
+        "press_publication_4"
       ]
     },
     "products": {

@@ -98,7 +98,8 @@
           "adania-pant"
         ],
         "heading": "Picked for you",
-        "columns_desktop": "3"
+        "columns_desktop": "3",
+        "products_to_show": 6
       }
     },
     "label_3": {
