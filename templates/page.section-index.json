@@ -127,7 +127,7 @@
         "group_2_column_4": {
           "type": "_column",
           "settings": {
-            "image": "shopify://shop_images/2015-03-15_Lana_Look_41_30411_13930.jpg",
+            "image": "shopify://shop_images/section-featured-product.jpg",
             "heading": "Featured product",
             "text": "<p>One product, ready to buy.</p>",
             "link_label": "See it",
