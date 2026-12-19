@@ -52,18 +52,26 @@
         "variant_1_heading_1": {
           "type": "heading",
           "settings": {
-            "heading": "Join the list",
+            "heading": "Built from blocks",
             "size": "medium"
           }
         },
         "variant_1_text_2": {
           "type": "text",
           "settings": {
-            "text": "<p>New pieces and stories, once a month.</p>",
+            "text": "<p>A heading, a line of text, a button and a signup form, in the order you choose.</p>",
             "style": "body"
           }
         },
-        "variant_1_newsletter_3": {
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "style": "secondary"
+          }
+        },
+        "variant_1_newsletter_4": {
           "type": "newsletter",
           "settings": {}
         }
@@ -71,7 +79,8 @@
       "block_order": [
         "variant_1_heading_1",
         "variant_1_text_2",
-        "variant_1_newsletter_3"
+        "variant_1_button_3",
+        "variant_1_newsletter_4"
       ]
     }
   },

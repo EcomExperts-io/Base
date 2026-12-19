@@ -210,7 +210,7 @@
         "variant_3_column_1": {
           "type": "_column",
           "settings": {
-            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13907.jpg",
+            "image": "shopify://shop_images/bg-removed_7e38a3cb-bedf-49b2-8754-936a926850dc.webp",
             "heading": "Free shipping",
             "text": "<p>On every order over $50.</p>"
           }
@@ -218,7 +218,7 @@
         "variant_3_column_2": {
           "type": "_column",
           "settings": {
-            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg",
+            "image": "shopify://shop_images/bg-removed_b28c275d-fe99-42f4-9dd9-b75708539256.webp",
             "heading": "Easy returns",
             "text": "<p>Within 30 days, no questions.</p>"
           }
@@ -226,7 +226,7 @@
         "variant_3_column_3": {
           "type": "_column",
           "settings": {
-            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16539.jpg",
+            "image": "shopify://shop_images/bg-removed_e787ad93-8d8a-4862-8807-db5a0de1a90a.webp",
             "heading": "Free repairs",
             "text": "<p>For a year after you buy.</p>"
           }
