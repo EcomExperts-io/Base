@@ -1,0 +1,164 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, left. The number counts up once.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "stat-with-image",
+      "settings": {
+        "stat": "87%",
+        "image": "shopify://shop_images/2014_10_25_Lana_Look1_0005.jpg",
+        "caption": "Asked in 2025",
+        "image_position": "left",
+        "footnote": "<p>From a survey of 1,200 customers.</p>"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Customers keep coming back",
+            "size": "medium"
+          }
+        },
+        "variant_1_check_item_2": {
+          "type": "_check-item",
+          "settings": {
+            "text": "Free returns for 30 days"
+          }
+        },
+        "variant_1_check_item_3": {
+          "type": "_check-item",
+          "settings": {
+            "text": "Free repairs for a year"
+          }
+        },
+        "variant_1_check_item_4": {
+          "type": "_check-item",
+          "settings": {
+            "text": "Made in small batches"
+          }
+        },
+        "variant_1_button_5": {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_check_item_2",
+        "variant_1_check_item_3",
+        "variant_1_check_item_4",
+        "variant_1_button_5"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the right</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, right.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "stat-with-image",
+      "settings": {
+        "stat": "12,000",
+        "image": "shopify://shop_images/2014_10_11_Lana_Look15_14.jpg",
+        "image_position": "right",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Pieces sold last year",
+            "size": "medium"
+          }
+        },
+        "variant_2_check_item_2": {
+          "type": "_check-item",
+          "settings": {
+            "text": "Shipped to 40 countries"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_check_item_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
+  ]
+}

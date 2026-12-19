@@ -17,7 +17,7 @@ MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 # file extension or a slash. Anything looser matches prose like "the sections/ directory".
 INLINE_PATH_RE = re.compile(
     r"`([^`\s]*?(?:\.claude|sections|snippets|blocks|assets|locales|"
-    r"templates|config|layout|docs)/[^`\s]*?)`"
+    r"templates|config|layout|docs|designs)/[^`\s]*?)`"
 )
 
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "#", "<")

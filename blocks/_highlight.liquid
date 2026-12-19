@@ -1,0 +1,57 @@
+{% doc %}
+  One line of the Product highlights section
+  (sections/product-highlights.liquid): a small icon and a few words
+  ("Free returns", "Made in Portugal"). The icon is the merchant's own
+  image, shown small and whole; it repeats the words, so its alt is empty.
+  With no words nothing is drawn.
+
+  The line says what it is between `<!--highlight-->` marks, so the section
+  can gather the lines into one list. Its styles are the section's own,
+  assets/section-product-highlights.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.text != blank -%}
+  <!--highlight-->
+  <li class="product-highlights__item" {{ block.shopify_attributes }}>
+    {%- if block.settings.icon != blank -%}
+      <span class="product-highlights__icon">
+        {{-
+          block.settings.icon
+          | image_url: width: 96
+          | image_tag: alt: '', loading: 'lazy', width: 48, height: 48, class: 'product-highlights__icon-image'
+        -}}
+      </span>
+    {%- endif -%}
+    <span class="product-highlights__text">{{ block.settings.text | escape }}</span>
+  </li>
+  <!--/highlight-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.highlight",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "t:blocks.highlight.icon",
+      "info": "t:blocks.highlight.icon_info"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.highlight.default_text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.highlight"
+    }
+  ]
+}
+{% endschema %}

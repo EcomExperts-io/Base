@@ -1,0 +1,142 @@
+/* =============================================================================
+   Stat with image
+   ============================================================================= */
+
+/**
+ * A large number, words, a list of ticked lines and a footnote beside a
+ * picture. Markup is sections/stat-with-image.liquid and
+ * blocks/_check-item.liquid; the count is assets/section-stat-with-image.js.
+ * The picture comes first in the markup; from 750px the two are columns
+ * and "Image position" sets the picture's side.
+ */
+.stat-with-image {
+  --stat-with-image-gap: 3.2rem;
+  --stat-with-image-words-gap: 2rem;
+  --stat-with-image-list-gap: 1.2rem;
+  --stat-with-image-item-gap: 1.2rem;
+  --stat-with-image-tick: 2.4rem;
+  --stat-with-image-tick-icon: 1.2rem;
+  --stat-with-image-picture-ratio: 4 / 5;
+  --stat-with-image-picture-min: 52rem;
+  --stat-with-image-actions-gap: 1.2rem;
+  --stat-with-image-stat-size: clamp(6.4rem, 6vw + 3.2rem, 11.2rem);
+
+  @media screen and (min-width: 750px) {
+    --stat-with-image-gap: 6.4rem;
+    --stat-with-image-words-gap: 2.4rem;
+  }
+}
+
+.stat-with-image__inner {
+  display: grid;
+  gap: var(--stat-with-image-gap);
+  align-items: center;
+}
+
+.stat-with-image__inner--split {
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat-with-image__picture {
+  aspect-ratio: var(--stat-with-image-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--stat-with-image-picture-min);
+  }
+}
+
+.stat-with-image__picture > .picture {
+  block-size: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .stat-with-image--picture-right .stat-with-image__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.stat-with-image__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stat-with-image-words-gap);
+  min-inline-size: 0;
+}
+
+.stat-with-image__stat {
+  margin: 0;
+  font-weight: var(--type-heading-weight);
+  font-size: var(--stat-with-image-stat-size);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* <stat-count> is a custom element. */
+.stat-with-image__count {
+  display: inline;
+}
+
+.stat-with-image__list {
+  display: grid;
+  gap: var(--stat-with-image-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-with-image__item {
+  display: flex;
+  align-items: center;
+  gap: var(--stat-with-image-item-gap);
+  font-size: var(--type-size-body);
+  line-height: 1.4;
+}
+
+/* The tick sits in a ruled circle in the text's colour. */
+.stat-with-image__tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--stat-with-image-tick);
+  block-size: var(--stat-with-image-tick);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: 50%;
+}
+
+.stat-with-image__tick .icon {
+  inline-size: var(--stat-with-image-tick-icon);
+  block-size: auto;
+}
+
+.stat-with-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--stat-with-image-actions-gap);
+  inline-size: 100%;
+}
+
+.stat-with-image__actions > * {
+  flex: 1 1 100%;
+}
+
+.stat-with-image__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+.stat-with-image__footnote {
+  font-size: var(--type-size-note);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.stat-with-image__footnote > * {
+  margin: 0;
+}

@@ -16,8 +16,8 @@ description: Core engagement rules that apply to all work in this theme, regardl
   a custom element that extends `HTMLElement`, registered once with
   `customElements.define`, initialising in `connectedCallback` and cleaning up
   in `disconnectedCallback`.
-- Never add jQuery. Native browser APIs, or Alpine.js (already in
-  `theme.liquid`) for light state.
+- Never add jQuery, Alpine.js or any other framework. Native browser APIs
+  only.
 
 ### Always set `display` on a custom element that carries section styling
 

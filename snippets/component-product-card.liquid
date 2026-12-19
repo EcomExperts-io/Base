@@ -1,268 +1,189 @@
-{% comment %}
-  Renders a product card with optional variant swatches
+{% doc %}
+  A product in a list: the picture on its ground, then the vendor, the name
+  and the price under it. A quick add button can close the card.
 
-  Accepts:
-  - card_product: {Object} Product Liquid object (required)
-  - show_vendor: {Boolean} Show the product vendor. Default: false
-  - enable_swatches: {Boolean} Enable variant swatches display
-  - swatch_trigger: {String} Product option name to use for swatches (e.g., 'Color')
-  - swatch_type: {String} Type of swatch to display ('color' or 'image')
-  - media_aspect_ratio: {String} Size of the product image card. Values are "square" "adapt" and "portrait". Default is "adapt" (optional)
-  - button_text_color: {String} Color for button text (optional)
-  - button_border_color: {String} Color for button border (optional)
+  The caller loads assets/component-product-card.css,
+  assets/component-picture.css and assets/component-product-card.js. With
+  quick add on, it also renders 'component-quick-add' once, for the
+  "Choose options" dialog.
 
-  Example usage:
-  {% render 'card-product',
+  A section does not render this directly: it places the block
+  `_product-card`, which holds the merchant's choices and hands them here.
+
+  @param {product} card_product - The product
+  @param {string} section_id - Id of the section rendering the card, used to keep form ids unique
+  @param {boolean} [show_vendor] - Show the vendor over the name (default: false)
+  @param {boolean} [quick_add] - Close the card with a button that adds the product, or opens its options (default: false)
+  @param {string} [attributes] - Attributes for the card's element, such as a block's `shopify_attributes`
+
+  @example
+  {% render 'component-product-card',
     card_product: product,
-    show_vendor: section.settings.show_vendor,
-    enable_swatches: section.settings.enable_swatches,
-    swatch_trigger: section.settings.swatch_trigger,
-    swatch_type: section.settings.swatch_type,
-    media_aspect_ratio: section.settings.media_aspect_ratio,
-    button_text_color: section.settings.button_text_color,
-    button_border_color: section.settings.button_border_color
+    section_id: section.id,
+    show_vendor: true,
+    quick_add: false
   %}
-{% endcomment %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: one variant (quick add adds to the cart), several variants
+  ("Choose options", a "From" price), on sale (struck price and tag), sold
+  out (disabled button and tag), no picture (the empty ground), a
+  twelve-word name (wraps), a four-figure price on sale (wraps), a unit
+  price, an add Shopify refuses (all the stock is in the cart already: the
+  reason shows under the button).
+{%- endcomment -%}
+
+{%- liquid
+  if card_product == blank
+    break
+  endif
+
+  assign card_variant = card_product.selected_or_first_available_variant
+  assign product_form_id = 'ProductCardForm-' | append: section_id | append: '-' | append: card_product.id
+
+  # Cannot go straight to the cart: options to choose, a rule about how many, or a subscription that must be picked.
+  assign needs_options = false
+  if card_product.variants_count > 1 or card_product.requires_selling_plan
+    assign needs_options = true
+  elsif card_variant.quantity_rule.min > 1 or card_variant.quantity_rule.max != null or card_variant.quantity_rule.increment > 1
+    assign needs_options = true
+  endif
+
+  # The price shown is the lowest one. Its "was" price and its unit price are that same variant's, so neither is borrowed from another size.
+  assign price_variant = card_variant
+  if card_product.price_varies
+    assign price_variant = card_product.variants | sort: 'price' | first
+  endif
+  assign on_sale = false
+  if price_variant.compare_at_price > price_variant.price
+    assign on_sale = true
+  endif
+
+  if settings.show_currency_code
+    assign price_now = card_product.price_min | money_with_currency
+    assign price_was = price_variant.compare_at_price | money_with_currency
+    assign price_unit = price_variant.unit_price | money_with_currency
+  else
+    assign price_now = card_product.price_min | money
+    assign price_was = price_variant.compare_at_price | money
+    assign price_unit = price_variant.unit_price | money
+  endif
+  if card_product.price_varies
+    assign price_now = 'price.from_html' | t: price: price_now
+  endif
+
+  assign unit_amount = ''
+  if price_variant.unit_price_measurement
+    assign unit_amount = price_variant.unit_price_measurement.reference_unit
+    if price_variant.unit_price_measurement.reference_value != 1
+      assign unit_amount = price_variant.unit_price_measurement.reference_value | append: ' ' | append: unit_amount
+    endif
+  endif
+
+  assign picture_ratio = '1 / 1'
+  case settings.card_picture_shape
+    when 'portrait'
+      assign picture_ratio = '4 / 5'
+    when 'landscape'
+      assign picture_ratio = '4 / 3'
+  endcase
+-%}
 
 <product-card
   class="product-card"
   data-product-id="{{ card_product.id }}"
+  {{ attributes }}
 >
-  <!-- Data Layer -->
-  {%- liquid
-    assign card_variant = card_product.selected_or_first_available_variant
-    assign item_id = card_variant.sku | default: card_variant.id
-  -%}
-  <script type="application/json" data-product-item-data>
-    {
-      "item_id": {{ item_id | json }},
-      "item_name": {{ card_product.title | json }},
-      "item_brand": {{ card_product.vendor | json }},
-      "item_category": {{ card_product.type | json }},
-      "item_variant": {{ card_variant.title | json }},
-      "price": {{ card_variant.price | divided_by: 100.0 }},
-      "quantity": 1
-    }
-  </script>
-  <!-- End Data Layer -->
-  <div class="product-card-child">
-    <a
-      href="{{ card_product.url }}"
-      class="card-media"
-    >
-      <div class="card-media-child{% if card_product.featured_image == blank %} card-media-no-image{% endif %}">
-        {% if card_product.featured_image != blank %}
-          {{
-            card_product.featured_image
-            | image_url: width: card_product.featured_image.width
-            | image_tag:
-              width: card_product.featured_image.width,
-              height: card_product.featured_image.height,
-              alt: card_product.featured_media.alt,
-              data-product-image: card_product.id
-            | escape
-          }}
-        {% else %}
-          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-        {% endif %}
-      </div>
-      <div class="card-badge-wrapper">
-        {%- if card_product.available == false -%}
-          <div class="card__badge">
-            <span
-              class="badge badge--bottom-left"
-            >
-              {{- 'products.product.sold_out' | t -}}
-            </span>
-          </div>
-        {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-          <div class="card__badge">
-            <span class="badge badge--bottom-left">
-              {{- 'products.product.on_sale' | t -}}
-            </span>
-          </div>
-        {%- endif -%}
-      </div>
-
-      {% assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id %}
-      {% if quick_add == 'standard' %}
-        {%- liquid
-          assign qty_rules = false
-          if card_product.selected_or_first_available_variant.quantity_rule.min > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
-            assign qty_rules = true
-          endif
-        -%}
-        {%- if card_product.variants_count > 1 or qty_rules -%}
-          <modal-opener data-modal="#QuickAdd-{{ card_product.id }}" class="quick-add__icon-wrapper no-js-hidden">
-            <button
-              id="{{ product_form_id }}-submit"
-              type="submit"
-              name="add"
-              class="quick-add__icon-button"
-              aria-haspopup="dialog"
-              aria-label="{{ 'products.product.choose_options' | t }}"
-              data-product-url="{{ card_product.url }}"
-            >
-              <span class="add-to-cart-text">
-                <span class="add-to-cart-icon-spinner hidden">
-                  {{ 'icon-spinner.svg' | inline_asset_content }}
-                </span>
-                <span class="svg-wrapper add-to-cart-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                      d="M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3">
-                    </path>
-                    <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5"
-                      d="M14.608 12.563v5m2.5-2.5h-5"></path>
-                  </svg>
-                </span>
-                <span class="add-to-cart-text__content is-visually-hidden-mobile">
-                  Add
-                </span>
-              </span>
-            </button>
-          </modal-opener>
-        {%- else -%}
-          <div
-            data-section-id="{{ section_id }}"
-            class="quick-add__icon-wrapper no-js-hidden"
-          >
-            {% form 'product', card_product, id: product_form_id, novalidate: 'novalidate' %}
-              <input
-                type="hidden"
-                name="id"
-                value="{{ card_product.selected_or_first_available_variant.id }}"
-                class="product-variant-id"
-                {% if card_product.selected_or_first_available_variant.available == false %}
-                  disabled
-                {% endif %}
-              >
-              <button
-                id="{{ product_form_id }}-submit"
-                type="submit"
-                name="add"
-                class="quick-add__icon-button"
-                aria-label="{%- if card_product.selected_or_first_available_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}"
-                aria-live="polite"
-                data-sold-out-message="true"
-                {% if card_product.selected_or_first_available_variant.available == false %}
-                  disabled
-                {% endif %}
-              >
-                <span class="add-to-cart-text">
-                  <span class="add-to-cart-icon-spinner hidden">
-                    {{ 'icon-spinner.svg' | inline_asset_content }}
-                  </span>
-                  <span class="svg-wrapper add-to-cart-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                        d="M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3">
-                      </path>
-                      <path stroke="currentColor" stroke-linecap="round" stroke-width="1.5"
-                        d="M14.608 12.563v5m2.5-2.5h-5"></path>
-                    </svg>
-                  </span>
-                  <span class="add-to-cart-text__content is-visually-hidden-mobile">
-                    Add
-                  </span>
-                </span>
-              </button>
-            {%- endform -%}
-          </div>
-        {%- endif -%}
-      {% endif %}
+  <div class="product-card__picture">
+    {%- comment -%}
+      The name below links to the same place, so this link is left out of
+      the tab order and the accessibility tree: one stop per product.
+    {%- endcomment -%}
+    <a href="{{ card_product.url }}" class="product-card__picture-link" tabindex="-1" aria-hidden="true">
+      {% render 'component-picture',
+        image: card_product.featured_image,
+        fit: 'whole',
+        ratio: picture_ratio,
+        bare: true,
+        alt: '',
+        sizes: '(min-width: 990px) 25vw, 50vw'
+      %}
     </a>
 
-    {% if quick_add == 'standard' %}
-      {%- liquid
-        assign qty_rules = false
-        if card_product.selected_or_first_available_variant.quantity_rule.min > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
-          assign qty_rules = true
-        endif
-      -%}
-      {%- if card_product.variants_count > 1 or qty_rules -%}
-        <quick-add-modal id="QuickAdd-{{ card_product.id }}" class="quick-add-modal">
-          <div
-            role="dialog"
-            aria-label="{{ 'products.product.choose_product_options' | t: product_name: card_product.title }}"
-            aria-modal="true"
-            class="quick-add-modal__content global-settings-popup"
-            tabindex="-1"
-          >
-            <button
-              id="ModalClose-{{ card_product.id }}"
-              type="button"
-              class="quick-add-modal__toggle"
-              aria-label="{{ 'accessibility.close' | t }}"
-            >
-              {{- 'icon-close.svg' | inline_asset_content -}}
-            </button>
-            <div id="QuickAddInfo-{{ card_product.id }}" class="quick-add-modal__content-info"></div>
-          </div>
-        </quick-add-modal>
-      {%- endif -%}
-    {% endif %}
-
-    <div class="card-information">
-      <div>
-        <h2 class="card-heading product-grid-heading">
-          <a href="{{ card_product.url }}">{{ card_product.title }}</a>
-        </h2>
-        {% if show_vendor %}
-          <span class="card-vendor">{{ card_product.vendor }}</span>
-        {% endif %}
-        <div class="card-pricing">
-          {% render 'component-product-price', product: card_product, show_compare_at_price: true %}
-        </div>
-        {% if enable_swatches %}
-          <div class="product-color-swatches">
-            {%- for option in card_product.options_with_values -%}
-              {%- if option.name == swatch_trigger -%}
-                {%- for value in option.values -%}
-                  {%- for variant in card_product.variants -%}
-                    {%- if variant.options contains value -%}
-                      <span
-                        class="color-swatch"
-                        {%- if variant.featured_image -%}
-                          src="{{ variant.featured_image | image_url: width: 800 }}"
-                          srcset="{{ variant.featured_image | image_url: width: 800 }} 1x, {{ variant.featured_image | image_url: width: 1600 }} 2x"
-                        {%- endif -%}
-                        {%- unless swatch_type == 'image' -%}
-                          style="background-color: {{ value | handleize }};"
-                        {%- endunless -%}
-                        title="{{ value }}"
-                        data-variant-id="{{ variant.id }}"
-                        data-swatch-color="{{ value | handleize }}"
-                      >
-                        {%- if swatch_type == 'image' -%}
-                          {%- liquid
-                            assign variant_image = null
-                            if variant.featured_image != null
-                              assign variant_image = variant.featured_image
-                            else
-                              assign variant_image = card_product.featured_image
-                            endif
-                          -%}
-                          {{
-                            variant_image
-                            | image_url: width: variant_image.width
-                            | image_tag:
-                              width: variant_image.width,
-                              height: variant_image.height,
-                              alt: variant_image.alt,
-                              class: 'data-variant-image'
-                          }}
-                        {%- endif -%}
-                      </span>
-                      {%- break -%}
-                    {%- endif -%}
-                  {%- endfor -%}
-                {%- endfor -%}
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {% endif %}
-
-      </div>
-    </div>
+    {%- if card_product.available == false -%}
+      <span class="product-card__tag product-card__tag--sold-out">{{ 'product.sold_out' | t }}</span>
+    {%- elsif on_sale -%}
+      <span class="product-card__tag">{{ 'product.on_sale' | t }}</span>
+    {%- endif -%}
   </div>
+
+  <div class="product-card__body">
+    {%- if show_vendor and card_product.vendor != blank -%}
+      <p class="product-card__vendor" data-verify-mask>{{ card_product.vendor | escape }}</p>
+    {%- endif -%}
+
+    <h3 class="product-card__title">
+      <a href="{{ card_product.url }}" class="product-card__link" data-verify-mask>{{ card_product.title | escape }}</a>
+    </h3>
+
+    <p class="product-card__price">
+      {%- if on_sale -%}
+        <span class="visually-hidden">{{ 'price.sale' | t }}</span>
+        <span data-verify-mask>{{ price_now }}</span>
+        <span class="visually-hidden">{{ 'price.regular' | t }}</span>
+        <s class="product-card__price-was" data-verify-mask>{{ price_was }}</s>
+      {%- else -%}
+        <span data-verify-mask>{{ price_now }}</span>
+      {%- endif -%}
+    </p>
+
+    {%- if unit_amount != blank -%}
+      <p class="product-card__unit" data-verify-mask>
+        {{- price_unit }}
+        {{ 'price.unit_separator' | t }}
+        {{ unit_amount -}}
+      </p>
+    {%- endif -%}
+  </div>
+
+  {%- if quick_add -%}
+    <div class="product-card__foot">
+      {%- if card_product.available == false -%}
+        <button type="button" class="product-card__action button button--outline button--small" disabled>
+          {{- 'product.sold_out' | t -}}
+          <span class="visually-hidden">: {{ card_product.title | escape }}</span>
+        </button>
+      {%- elsif needs_options -%}
+        {%- comment -%}
+          A real link to the product, so it works with scripts off; with them
+          the shared dialog opens instead (overlay-dialog stops the navigation).
+        {%- endcomment -%}
+        <a
+          href="{{ card_product.url }}"
+          class="product-card__action button button--outline button--small"
+          aria-haspopup="dialog"
+          data-dialog-open="#QuickAddDialog"
+          data-dialog-label="{{ 'product.choose_options_named' | t: product_name: card_product.title }}"
+          data-product-url="{{ card_product.url }}"
+        >
+          {{- 'product.choose_options' | t -}}
+          <span class="visually-hidden">: {{ card_product.title | escape }}</span>
+        </a>
+      {%- else -%}
+        {%- form 'product', card_product, id: product_form_id, class: 'product-card__form', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ card_variant.id }}">
+          <button type="submit" name="add" class="product-card__action button button--outline button--small">
+            {{- 'product.add_to_cart' | t -}}
+            <span class="visually-hidden">: {{ card_product.title | escape }}</span>
+          </button>
+          {%- comment -%}
+            Why Shopify refused the add (no more in stock), written and
+            emptied by cart.js.
+          {%- endcomment -%}
+          <p class="form-error product-card__error" role="alert"></p>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
 </product-card>

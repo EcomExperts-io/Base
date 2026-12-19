@@ -13,7 +13,9 @@ paths:
 - Every section and block has a `type`; `settings` and `blocks` are optional
 - A section's `type` is its filename in `sections/`, named by function
   (`product`, `collection`) and never with a `main-` prefix (`naming-conventions.md`)
-- Alternate templates: `product.alternate.json`
+- Alternate templates: `product.alternate.json`. Base also ships one
+  `page.<section>.json` per marketing section, so a fork sees each one
+  on its own page; a client's own pages are alternate templates too
 
 ```json
 {

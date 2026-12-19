@@ -1,0 +1,230 @@
+{%- comment -%}
+  Columns: two to four across on desktop, each a picture, a big figure, a
+  name, a few words and a link, any of them left out. For figures ("0
+  proprietary blends"), numbered steps, or pictures with words, on any page.
+  The columns are private Column blocks (blocks/_column.liquid), which read
+  this section's picture shape and black and white.
+
+  One column to a line on a phone, or two for short figures; two across
+  from 750px, the "Columns on desktop" count from 990px. "Column style"
+  draws a line above each column's words, or sets the whole column in a
+  tinted box. "Image size" sets the pictures across the column, or small
+  as icons above the words. With no column the storefront gets nothing
+  and the theme editor a line saying what to add.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-columns.css' | asset_url | stylesheet_tag }}
+
+{%- capture columns_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  case section.settings.image_shape
+    when 'square'
+      assign picture_ratio = '1 / 1'
+    when 'portrait'
+      assign picture_ratio = '3 / 4'
+    else
+      assign picture_ratio = '4 / 3'
+  endcase
+
+  assign columns_check = columns_markup | strip
+-%}
+
+{%- if columns_check != blank or request.design_mode -%}
+  <div
+    class="columns columns--{{ section.settings.column_style }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      --columns-desktop: {{ section.settings.columns_desktop }};
+      --columns-mobile: {{ section.settings.columns_mobile }};
+      --columns-picture-ratio: {{ picture_ratio }};
+    "
+  >
+    <div class="columns__inner container">
+      {%- if section.settings.heading != blank or section.settings.text != blank -%}
+        <div class="columns__intro">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="columns__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="columns__text text-block text-block--large">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if columns_check != blank -%}
+        <div class="columns__grid">
+          {{ columns_markup }}
+        </div>
+      {%- else -%}
+        <p class="columns__empty">{{ 'editor.columns_empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.columns",
+  "tag": "section",
+  "max_blocks": 8,
+  "blocks": [{ "type": "_column" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:sections.columns.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "3",
+      "label": "t:settings.columns_on_desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        { "value": "1", "label": "t:options.1_column" },
+        { "value": "2", "label": "t:options.2_columns" }
+      ],
+      "default": "1",
+      "label": "t:settings.columns_on_mobile",
+      "info": "t:sections.columns.columns_on_mobile_info"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        { "value": "landscape", "label": "t:options.landscape" },
+        { "value": "square", "label": "t:options.square" },
+        { "value": "portrait", "label": "t:options.portrait" }
+      ],
+      "default": "landscape",
+      "label": "t:settings.image_shape"
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "options": [
+        { "value": "full", "label": "t:options.full_width" },
+        { "value": "icon", "label": "t:options.icon" }
+      ],
+      "default": "full",
+      "label": "t:sections.columns.image_size",
+      "info": "t:sections.columns.image_size_info"
+    },
+    {
+      "type": "select",
+      "id": "column_style",
+      "options": [
+        { "value": "line", "label": "t:options.line_above" },
+        { "value": "box", "label": "t:options.box" }
+      ],
+      "default": "line",
+      "label": "t:sections.columns.column_style"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "default": false,
+      "label": "t:settings.show_images_in_black_and_white"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.columns",
+      "blocks": [
+        {
+          "type": "_column",
+          "settings": {
+            "heading": "t:sections.columns.preset_heading_1",
+            "text": "t:sections.columns.preset_text_1"
+          }
+        },
+        {
+          "type": "_column",
+          "settings": {
+            "heading": "t:sections.columns.preset_heading_2",
+            "text": "t:sections.columns.preset_text_2"
+          }
+        },
+        {
+          "type": "_column",
+          "settings": {
+            "heading": "t:sections.columns.preset_heading_3",
+            "text": "t:sections.columns.preset_text_3"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

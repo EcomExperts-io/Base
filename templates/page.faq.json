@@ -7,68 +7,179 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "faq_F6YWwR": {
-      "type": "faq",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "faq_item_BatHny": {
-          "type": "faq_item",
+        "label_1_text_1": {
+          "type": "text",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "text": "<p>Questions in topics</p>",
+            "style": "label"
           }
         },
-        "faq_item_zyTkXj": {
-          "type": "faq_item",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
-          }
-        },
-        "faq_item_ybRyND": {
-          "type": "faq_item",
-          "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
-          }
-        },
-        "faq_item_YqCwMf": {
-          "type": "faq_item",
-          "settings": {
-            "question": "Add Question here",
-            "answer": "<p>Add your answer here.</p>"
+            "text": "<p>Setting: Show topics, on. Each topic is a heading block; the rows after it belong to it.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "faq_item_BatHny",
-        "faq_item_zyTkXj",
-        "faq_item_ybRyND",
-        "faq_item_YqCwMf"
-      ],
-      "name": "FAQ",
-      "settings": {
-        "title": "FREQUENTLY ASKED QUESTIONS",
-        "color_scheme": "scheme-1",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
     },
-    "link_readme_faq_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "variant_1": {
+      "type": "faq",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/faq.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "heading": "Frequently asked questions",
+        "show_topics": true
+      },
+      "blocks": {
+        "variant_1_faq_topic_1": {
+          "type": "_faq-topic",
+          "settings": {
+            "heading": "Shipping"
+          }
+        },
+        "variant_1_collapsible_row_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How long does shipping take?",
+            "content": "<p>Two to five working days.</p>"
+          }
+        },
+        "variant_1_collapsible_row_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Do you ship abroad?",
+            "content": "<p>Yes, to 40 countries.</p>"
+          }
+        },
+        "variant_1_faq_topic_4": {
+          "type": "_faq-topic",
+          "settings": {
+            "heading": "Returns"
+          }
+        },
+        "variant_1_collapsible_row_5": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I return an order?",
+            "content": "<p>Start a return from your account within 30 days.</p>"
+          }
+        },
+        "variant_1_collapsible_row_6": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Are returns free?",
+            "content": "<p>Yes, in the same country.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_faq_topic_1",
+        "variant_1_collapsible_row_2",
+        "variant_1_collapsible_row_3",
+        "variant_1_faq_topic_4",
+        "variant_1_collapsible_row_5",
+        "variant_1_collapsible_row_6"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Without topics</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Show topics, off.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "faq",
+      "settings": {
+        "heading": "Quick answers",
+        "show_topics": false,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_collapsible_row_1": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How long does shipping take?",
+            "content": "<p>Two to five working days.</p>"
+          }
+        },
+        "variant_2_collapsible_row_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Do you ship abroad?",
+            "content": "<p>Yes, to 40 countries.</p>"
+          }
+        },
+        "variant_2_collapsible_row_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I return an order?",
+            "content": "<p>Start a return from your account within 30 days.</p>"
+          }
+        },
+        "variant_2_collapsible_row_4": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Are returns free?",
+            "content": "<p>Yes, in the same country.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_collapsible_row_1",
+        "variant_2_collapsible_row_2",
+        "variant_2_collapsible_row_3",
+        "variant_2_collapsible_row_4"
+      ]
     }
   },
   "order": [
-    "faq_F6YWwR",
-    "link_readme_faq_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

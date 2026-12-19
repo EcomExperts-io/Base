@@ -1,0 +1,146 @@
+{%- comment -%}
+  Words beside a grid of cards that turn over: a picture and a label on
+  the front, a few lines on the back. For a product landing page or the
+  home page, to show what each part of a product does.
+
+  The cards are private Flip card blocks (blocks/_flip-card.liquid), each
+  between `<!--flip-card-->` marks: the section sets them two across in
+  their own column and keeps the heading, text and button blocks in the
+  words column, in the order the merchant put them. The footnote sits
+  under the words.
+
+  The words come first in the markup; from 750px the two are columns.
+  With nothing to show the storefront gets nothing.
+{%- endcomment -%}
+
+{{ 'section-flip-cards.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign cards_html = ''
+  assign words_html = ''
+  assign pieces = blocks_html | split: '<!--flip-card-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/flip-card-->'
+    assign cards_html = cards_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+  endfor
+  assign cards_html = cards_html | strip
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+-%}
+
+{%- if copy_html != blank or actions_html != blank or cards_html != blank -%}
+  <div
+    class="flip-cards palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="flip-cards__inner container">
+      {%- if copy_html != blank or actions_html != blank or section.settings.footnote != blank -%}
+        <div class="flip-cards__words">
+          {{ copy_html }}
+          {%- if actions_html != blank -%}
+            <div class="flip-cards__actions">{{ actions_html }}</div>
+          {%- endif -%}
+          {%- if section.settings.footnote != blank -%}
+            <div class="flip-cards__footnote">{{ section.settings.footnote }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if cards_html != blank -%}
+        <ul class="flip-cards__grid" role="list">{{ cards_html }}</ul>
+        <script src="{{ 'section-flip-cards.js' | asset_url }}" type="module"></script>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.flip_cards",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_flip-card" }],
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "t:sections.flip_cards.footnote"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.flip_cards",
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "t:sections.flip_cards.preset_heading" } },
+        { "type": "text", "settings": { "text": "t:sections.flip_cards.preset_text" } },
+        { "type": "_flip-card" },
+        { "type": "_flip-card" },
+        { "type": "_flip-card" },
+        { "type": "_flip-card" }
+      ]
+    }
+  ]
+}
+{% endschema %}

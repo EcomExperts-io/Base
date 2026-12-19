@@ -46,7 +46,20 @@ exposes `padding_top`, `padding_bottom`, `padding_top_mobile`,
 `{% schema %}`, not the CSS: the failure is spacing and colour hardcoded in
 `assets/section-*.css` with no setting behind them. Mobile padding as
 `padding_top | times: 0.75` is a miss. `color_scheme` may be omitted only with
-a Liquid comment saying why.
+a Liquid comment saying why. Then read the wrapper: the settings reach the
+page through `section-spacing` and the four `--section-padding-*` properties
+on its `style` attribute, and the scheme through
+`palette-{{ section.settings.color_scheme }}`. A setting that is in the schema
+and never reaches the wrapper is a control that does nothing.
+
+**Foundation names** (`css-standards.md`, `css-in-markup.md`) — a colour
+token is used bare (`var(--color-text)`) with `color-mix()` for alpha;
+`rgb(var(--color-…))` paints nothing (`css-color-triplet`). The global tokens
+are the ones in the `css-standards.md` table and the global classes the ones
+in `css-in-markup.md`; a name from the foundation Base replaced
+(`legacy-foundation-class` lists the classes) resolves to nothing, so the
+element renders unstyled. A client fork that predates this foundation keeps
+its own (`code-review-policy.md`).
 
 **Hardcoded English** (`localization.md`) — markup text without `| t`;
 schema `label`, `content`, `info`, preset and block `name` without a `t:`

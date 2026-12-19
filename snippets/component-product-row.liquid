@@ -1,0 +1,138 @@
+{% doc %}
+  A product as one compact row: a small picture, the name, a line under it
+  and a bar that adds it to the cart. For a short list of products beside
+  something else ("Pairs well with"), where a full label card is too much.
+  The rows go in an element with the class `product-rows`, which is their
+  frame. The caller loads assets/component-product-row.css,
+  assets/component-picture.css and assets/component-product-card.js (the
+  <product-card> element marks the bar busy while the cart answers), and
+  renders 'component-quick-add' once for the "Choose" bar.
+
+  From 750px the line is the product type and the price is in the bar; on a
+  phone the price is the line and the bar is the action alone.
+
+  @param {product} row_product - The product
+  @param {string} section_id - Id of the section rendering the row, used to keep form ids unique
+
+  @example
+  {% render 'component-product-row', row_product: product, section_id: section.id %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: one variant (adds to the cart), several variants ("Choose",
+  opens quick add), sold out (mute bar), on sale (struck price), no picture
+  (the blank label's rule), no product type, a name of eight words (wraps),
+  an add Shopify refuses (the reason shows on a line under the row).
+{%- endcomment -%}
+
+{%- liquid
+  if row_product == blank
+    break
+  endif
+
+  assign row_variant = row_product.selected_or_first_available_variant
+  assign product_form_id = 'ProductRowForm-' | append: section_id | append: '-' | append: row_product.id
+
+  # Cannot go straight to the cart: options to choose, a rule about how many, or a subscription that must be picked.
+  assign needs_options = false
+  if row_product.variants_count > 1 or row_product.requires_selling_plan
+    assign needs_options = true
+  elsif row_variant.quantity_rule.min > 1 or row_variant.quantity_rule.max != null or row_variant.quantity_rule.increment > 1
+    assign needs_options = true
+  endif
+
+  # The price shown is the lowest one, and its "was" price is that same variant's.
+  assign price_variant = row_variant
+  if row_product.price_varies
+    assign price_variant = row_product.variants | sort: 'price' | first
+  endif
+  assign on_sale = false
+  if price_variant.compare_at_price > price_variant.price
+    assign on_sale = true
+  endif
+
+  if settings.show_currency_code
+    assign price_now = row_product.price_min | money_with_currency
+    assign price_was = price_variant.compare_at_price | money_with_currency
+  else
+    assign price_now = row_product.price_min | money
+    assign price_was = price_variant.compare_at_price | money
+  endif
+  if row_product.price_varies
+    assign price_now = 'price.from_html' | t: price: price_now
+  endif
+-%}
+
+{%- capture row_price -%}
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'price.regular' | t }} </span>
+    <s class="product-row__price-was" data-verify-mask>{{ price_was }}</s>
+    <span class="visually-hidden">{{ 'price.sale' | t }} </span>
+  {%- endif -%}
+  <span data-verify-mask>{{ price_now }}</span>
+{%- endcapture -%}
+
+<product-card class="product-row" data-product-id="{{ row_product.id }}">
+  {%- comment -%} The name links to the same place: one stop per product. {%- endcomment -%}
+  <a href="{{ row_product.url }}" class="product-row__picture" tabindex="-1" aria-hidden="true">
+    {% render 'component-picture',
+      image: row_product.featured_image,
+      fit: 'whole',
+      small: true,
+      rules: true,
+      alt: '',
+      sizes: '88px'
+    %}
+  </a>
+
+  <div class="product-row__text">
+    <h3 class="product-row__title">
+      <a href="{{ row_product.url }}" class="product-row__link" data-verify-mask>{{ row_product.title | escape }}</a>
+    </h3>
+    {%- if row_product.type != blank -%}
+      <p class="product-row__line product-row__line--type" data-verify-mask>{{ row_product.type | escape }}</p>
+    {%- endif -%}
+    <p class="product-row__line product-row__line--price">{{ row_price }}</p>
+  </div>
+
+  {%- if row_product.available == false -%}
+    <button type="button" class="product-row__bar button button--split" disabled>
+      <span>
+        {{- 'product.sold_out' | t -}}
+        <span class="visually-hidden">: {{ row_product.title | escape }}</span>
+      </span>
+      <span class="product-row__bar-price">{{ row_price }}</span>
+    </button>
+  {%- elsif needs_options -%}
+    <a
+      href="{{ row_product.url }}"
+      class="product-row__bar button button--split"
+      aria-haspopup="dialog"
+      data-dialog-open="#QuickAddDialog"
+      data-dialog-label="{{ 'product.choose_options_named' | t: product_name: row_product.title }}"
+      data-product-url="{{ row_product.url }}"
+    >
+      <span>
+        {{- 'product.choose_short' | t -}}
+        <span class="visually-hidden">: {{ row_product.title | escape }}</span>
+      </span>
+      <span class="product-row__bar-price">{{ row_price }}</span>
+    </a>
+  {%- else -%}
+    {%- form 'product', row_product, id: product_form_id, class: 'product-row__form', novalidate: 'novalidate' -%}
+      <input type="hidden" name="id" value="{{ row_variant.id }}">
+      <button type="submit" name="add" class="product-row__bar button button--split">
+        <span>
+          {{- 'product.add_short' | t -}}
+          <span class="visually-hidden">: {{ row_product.title | escape }}</span>
+        </span>
+        <span class="product-row__bar-price">{{ row_price }}</span>
+      </button>
+      {%- comment -%}
+        Why Shopify refused the add (no more in stock), written and emptied by
+        cart.js. It takes a line of its own under the row.
+      {%- endcomment -%}
+      <p class="form-error product-row__error" role="alert"></p>
+    {%- endform -%}
+  {%- endif -%}
+</product-card>

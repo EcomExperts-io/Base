@@ -9,8 +9,8 @@ paths:
 
 ## General Principles
 
-- **Zero external dependencies** — native browser APIs (Alpine and Swiper are
-  the only runtime libraries, loaded from `layout/theme.liquid`)
+- **Zero external dependencies** — native browser APIs. The theme loads
+  no runtime library
 - **`const` over `let`** unless reassignment is needed
 - **`for (const item of items)`** over `items.forEach()`
 - **New lines before `{` and after `}` blocks**
@@ -23,7 +23,6 @@ paths:
 if (!customElements.get('product-info')) {
   class ProductInfo extends HTMLElement {
     abortController = undefined;
-    swiper = null;
 
     constructor() {
       super();
@@ -32,13 +31,10 @@ if (!customElements.get('product-info')) {
 
     connectedCallback() {
       this.setupEventListeners();
-      // initSwiper() is shown under "External Libraries"
-      if (window.Swiper) this.initSwiper();
     }
 
     disconnectedCallback() {
       this.abortController?.abort();
-      this.swiper?.destroy();
     }
 
     setupEventListeners() {
@@ -75,7 +71,13 @@ if (!customElements.get('product-info')) {
 <product-info
   data-url="{{ product.url }}"
   data-section="{{ section.id }}"
-  class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding"
+  class="palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
 >
   <variant-selector id="variant-selector-{{ section.id }}">…</variant-selector>
 </product-info>
@@ -154,14 +156,30 @@ Cart.refresh(); // re-fetch state and section HTML after an external change
 - `window.Cart.state` is the current cart.
 - A `fetch` to `/cart/add`, `/cart/change` or `/cart/clear` anywhere else is an
   error the gate reports: it skips the queue, the section render and
-  `cart:change`, so nothing else re-renders. The one exception is a form that
-  does its own `/cart/update` and then calls `Cart.refresh()`, as the discount
-  form does.
+  `cart:change`, so nothing else re-renders. The discount code field
+  sends its codes through `Cart.update({ discount })` like any other change
+  (`assets/component-cart-discount.js`).
 - `Cart.state` is seeded from `{{ cart | json }}` in `layout/theme.liquid` and
   replaced by a `/cart.js` response after the first mutation or `Cart.refresh()`.
   Liquid's cart JSON has no `discount_codes` and no `token`; anything that needs
   them reads `/cart.js` first.
 - A test of a cart mutation awaits `cart:change`, never a fixed sleep.
+- **A refused change may still have changed the cart.** Asked for more
+  than the stock, Shopify sets the line to what it has and answers 422.
+  `cart.js` reports `cart:error` and renders nothing, so whatever shows
+  the cart calls `Cart.refresh()` on a refused change and writes the
+  reason on the fresh line (`showRefusedChange`, `assets/cart-view.js`).
+- **A region that is drawn again names its controls.** Each control in
+  the cart carries `data-cart-focus` ("2-plus", "code", "checkout");
+  `swapCartContent` puts focus back on the same name, then on the same
+  part of the line before it, then on `[data-cart-focus-fallback]`. A
+  position among the focusable elements is not a name: one new row moves
+  it. A typed value survives with `data-cart-preserve`, an element
+  another script set up (Shopify's express buttons) with
+  `data-cart-keep`, and the status line sits outside the region.
+- **A control that waits is `aria-disabled`, not `disabled`.** A disabled
+  button drops the keyboard focus to the page, and a render that follows
+  cannot put it back. Ignore the press while busy instead.
 
 Guard page-specific behaviour on the path:
 
@@ -172,52 +190,31 @@ updateURL(variantId) {
 }
 ```
 
-## External Libraries
+## No external library; a row that moves is scroll snap
 
-`layout/theme.liquid` loads Swiper in `<head>` with `defer`, and only on the
-`collection`, `product`, `index`, `page` and `search` templates. The script
-tag has no `id`:
+The theme loads no third-party script. The carousel library it started
+with served two places and both are native now: a row of slides is a
+flex row with `scroll-snap-type`, so a finger swipes it with no script,
+and a custom element adds the buttons (`scrollTo` on the row) and reads
+the current slide with an `IntersectionObserver` rooted on the row
+(`assets/component-product-media-gallery.js`). Cards that swipe on a phone
+need no script at all (`product-card-row`,
+`assets/component-product-card.css`).
 
-```liquid
-<script src="{{ 'swiper7.4.1.min.js' | asset_url }}" defer="defer"></script>
-```
-
-Load the section's own script with `type="module"`. A module script runs
-after every `defer` script that comes before it in the document, so
-`window.Swiper` is already set when `connectedCallback` runs. Do not wait for
-a `load` event and do not look the script tag up by id.
+Load a section's own script with `type="module"`.
 
 ```liquid
 <script src="{{ 'section-featured-products.js' | asset_url }}" type="module"></script>
 ```
 
-```javascript
-connectedCallback() {
-  if (window.Swiper) this.initSwiper();
-}
-
-initSwiper() {
-  this.swiper = new Swiper(this.querySelector('.swiper'), {
-    pagination: { el: this.querySelector('.swiper-pagination') },
-    navigation: {
-      prevEl: this.querySelector('.swiper-button-prev'),
-      nextEl: this.querySelector('.swiper-button-next'),
-    },
-  });
-}
-
-disconnectedCallback() {
-  this.swiper?.destroy();
-  this.swiper = null;
-}
-```
-
-- Pass elements found with `this.querySelector`, never a global selector
-  string such as `'.swiper'`: a string matches every instance on the page, so
-  two sections would share one carousel.
-- On any other template `window.Swiper` is `undefined`. The `if` guard skips
-  the carousel there; the markup must still be usable without it.
-- Destroy the instance in `disconnectedCallback`.
+- Find elements with `this.querySelector`, never a page-wide selector: two
+  instances of a section would otherwise share one row.
+- Disconnect observers in `disconnectedCallback`.
+- **An element that waits to be seen must be displayed.** An
+  `IntersectionObserver` never reports an element that is `display: none`,
+  and a jump straight past an element (the End key) crosses nothing: give
+  the observer a tall top margin so "scrolled past" counts as seen
+  (`assets/product-recommendations.js`).
 
 ## Input Validation
 
@@ -352,3 +349,30 @@ const updateProductDisplay = async (product, container) => {
   // …
 };
 ```
+
+## With scripts off
+
+What a shopper
+needs to find and buy a product works before any script has run.
+
+- **A control that only a script can make work is a link or a submit
+  first.** The cart cell and the search cell are links (`/cart`,
+  `/search`) that the script turns into openers; the quantity steps in
+  the cart are `/cart/change` links; the filters have a real "Apply".
+- **A choice a script would copy into a hidden field needs a field of
+  its own without scripts.** The product form carries a `<noscript>`
+  list of variants named `id` after its hidden `id`: Shopify takes the
+  last value a form sends (`blocks/_product-buy-buttons.liquid`).
+- **What cannot work without scripts is not shown without them.**
+  `@media (scripting: none)` hides it or shows the plain version: the
+  pills that cannot choose, the code field, "Show more" (its values all
+  show), the button of a drawer nothing can open (the filters stand in
+  the page instead).
+- **What lives in a closed `<dialog>` gets a `<noscript>` twin.** The
+  Menu cell is a `<details>` inside `<noscript>` that opens the same menu
+  under the header (`sections/header.liquid`); the button that opens
+  the drawer hides under `(scripting: none)`. Shopify's testing page
+  asks for this: "verify that navigation elements and the product form
+  work without JavaScript".
+- Known gap: the filters when the merchant picks the drawer layout.
+- Test with `page-probe.py <url> <w> <h> scripts:off goto:<url> …`.

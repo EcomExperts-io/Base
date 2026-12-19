@@ -1,0 +1,141 @@
+/* =============================================================================
+   Banner with collections
+   ============================================================================= */
+
+/**
+ * A large banner with a box of words at its lower corner, beside one or two
+ * collection cards. Markup is sections/banner-with-collections.liquid and
+ * blocks/_collection-card.liquid; a card is assets/component-collection-card.css.
+ *
+ * Below 750px the picture is a 4:3 frame and the box sits under it; from
+ * 750px the box sits on the picture's lower corner. Below 990px the cards
+ * are two across under the banner; from 990px they stack beside it and
+ * the banner takes two thirds of the row.
+ */
+.banner-with-collections {
+  --banner-with-collections-gap: 1.6rem;
+  --banner-with-collections-height: 56rem;
+  --banner-with-collections-ratio: 4 / 3;
+  --banner-with-collections-space: 3.2rem;
+  --banner-with-collections-box: 56rem;
+  --banner-with-collections-box-padding: 2rem;
+  --banner-with-collections-box-gap: 1.4rem;
+  --banner-with-collections-actions-gap: 1.2rem;
+  --collection-card-picture-ratio: 4 / 3;
+
+  @media screen and (min-width: 750px) {
+    --banner-with-collections-gap: 2.4rem;
+    --banner-with-collections-box-padding: 3.2rem;
+    --banner-with-collections-box-gap: 1.6rem;
+  }
+}
+
+.banner-with-collections__inner {
+  display: grid;
+  gap: var(--banner-with-collections-gap);
+}
+
+.banner-with-collections--cards .banner-with-collections__inner {
+  @media screen and (min-width: 990px) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.banner-with-collections__banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+
+  @media screen and (min-width: 750px) {
+    justify-content: flex-end;
+    min-block-size: var(--banner-with-collections-height);
+    padding: var(--banner-with-collections-space);
+  }
+}
+
+.banner-with-collections__banner--box-right {
+  @media screen and (min-width: 750px) {
+    align-items: flex-end;
+  }
+}
+
+.banner-with-collections__picture {
+  display: grid;
+  aspect-ratio: var(--banner-with-collections-ratio);
+
+  @media screen and (min-width: 750px) {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+}
+
+.banner-with-collections__picture > .picture {
+  block-size: 100%;
+}
+
+/* With no picture, Shopify's lifestyle placeholder fills the frame on the picture's own ground. */
+.banner-with-collections__placeholder {
+  display: flex;
+  overflow: hidden;
+  background: var(--color-tint);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+}
+
+.banner-with-collections__placeholder-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+}
+
+/* The box is a panel in the section's colours, so the words read on any picture. On a phone it is the band under the picture, in line with the page. */
+.banner-with-collections__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--banner-with-collections-box-gap);
+  padding-block: var(--banner-with-collections-box-padding);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    align-items: flex-start;
+    max-inline-size: var(--banner-with-collections-box);
+    padding-inline: var(--banner-with-collections-box-padding);
+    border-radius: var(--radius);
+  }
+}
+
+.banner-with-collections__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--banner-with-collections-actions-gap);
+  inline-size: 100%;
+}
+
+.banner-with-collections__actions > * {
+  flex: 1 1 100%;
+}
+
+.banner-with-collections__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
+  }
+}
+
+.banner-with-collections__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--banner-with-collections-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (min-width: 990px) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+  }
+}

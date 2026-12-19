@@ -1,0 +1,115 @@
+{% doc %}
+  The "send as a gift" part of a gift card's buy form: a checkbox, and when it
+  is ticked, the recipient's email, name, a message and the day to send it.
+  Shopify emails the gift card to the recipient instead of the buyer.
+
+  A framed box; the fields are the theme's shared `.field`
+  (assets/critical.css). Render it inside the product form. The field names are Shopify's own line
+  item properties and must stay exactly as they are. The fields start
+  disabled, so nothing is sent with the form until the box is ticked;
+  <gift-card-recipient> (component-gift-card-recipient.js) turns them on and
+  off, fills in the buyer's time zone, limits the date to the 90 days
+  Shopify allows, and marks the field Shopify rejected. The message itself is
+  Shopify's and is shown by the form's own error line.
+
+  @param {string} id - Makes the field ids unique: the section id and the block id
+  @param {object} form - The product form. The fields print `form.email`,
+    `form.name` and `form.message`, what Shopify hands back when it refuses
+    the form; the Theme Store requires all three (requirements, section 7)
+
+  @example
+  {% render 'component-gift-card-recipient', id: recipient_id, form: form %}
+{% enddoc %}
+
+{{ 'component-gift-card-recipient.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-gift-card-recipient.js' | asset_url }}" type="module"></script>
+
+<gift-card-recipient class="gift-card-recipient">
+  <div class="gift-card-recipient__toggle">
+    <input
+      id="RecipientToggle-{{ id }}"
+      class="gift-card-recipient__checkbox"
+      type="checkbox"
+      name="properties[__shopify_send_gift_card_to_recipient]"
+      value="true"
+      data-recipient-toggle
+    >
+    <label for="RecipientToggle-{{ id }}">{{ 'product.recipient_send_as_gift' | t }}</label>
+  </div>
+
+  <fieldset class="gift-card-recipient__fields" data-recipient-fields disabled hidden>
+    <legend class="visually-hidden">{{ 'product.recipient_details' | t }}</legend>
+
+    <div class="field">
+      <label for="RecipientEmail-{{ id }}" class="field__label">
+        {{- 'product.recipient_email' | t -}}
+      </label>
+      <input
+        id="RecipientEmail-{{ id }}"
+        class="field__input"
+        type="email"
+        name="properties[Recipient email]"
+        value="{{ form.email | escape }}"
+        data-recipient-field="email"
+        autocomplete="off"
+        autocapitalize="off"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="RecipientName-{{ id }}" class="field__label">
+        {{- 'product.recipient_name' | t -}}
+      </label>
+      <input
+        id="RecipientName-{{ id }}"
+        class="field__input"
+        type="text"
+        name="properties[Recipient name]"
+        value="{{ form.name | escape }}"
+        data-recipient-field="name"
+        autocomplete="off"
+        maxlength="255"
+      >
+    </div>
+
+    <div class="field">
+      <label for="RecipientMessage-{{ id }}" class="field__label">
+        {{- 'product.recipient_message' | t -}}
+      </label>
+      <textarea
+        id="RecipientMessage-{{ id }}"
+        class="field__input field__input--multiline"
+        name="properties[Message]"
+        data-recipient-field="message"
+        rows="3"
+        maxlength="200"
+        aria-describedby="RecipientMessageHint-{{ id }}"
+      >{{ form.message | escape }}</textarea>
+      <p id="RecipientMessageHint-{{ id }}" class="gift-card-recipient__hint">
+        {{- 'product.recipient_message_limit' | t: count: 200 -}}
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="RecipientSendOn-{{ id }}" class="field__label">
+        {{- 'product.recipient_send_on' | t -}}
+      </label>
+      <input
+        id="RecipientSendOn-{{ id }}"
+        class="field__input"
+        type="date"
+        name="properties[Send on]"
+        data-recipient-field="send_on"
+        autocomplete="off"
+        aria-describedby="RecipientSendOnHint-{{ id }}"
+        data-recipient-date
+      >
+      <p id="RecipientSendOnHint-{{ id }}" class="gift-card-recipient__hint">
+        {{- 'product.recipient_send_on_hint' | t -}}
+      </p>
+    </div>
+
+    <input type="hidden" name="properties[__shopify_offset]" data-recipient-offset>
+  </fieldset>
+</gift-card-recipient>

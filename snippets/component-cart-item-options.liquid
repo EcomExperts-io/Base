@@ -1,0 +1,69 @@
+{% doc %}
+  What tells one cart line from another: the variant's options, anything the
+  shopper added to the line (a note, an engraving, an uploaded file) and the
+  subscription plan, each on a line of its own. Rendered by
+  component-cart-item, for the cart page and the cart drawer.
+
+  A property whose name starts with an underscore belongs to the store or an
+  app and is never shown. The rows are captured first and the list is
+  rendered only when there is one; testing `line_item.properties.size`
+  instead hid the properties of a product with no variant options. A property that holds an uploaded file is shown as
+  a link to the file.
+
+  @param {line_item} line_item - The cart line
+
+  @example
+  {% render 'component-cart-item-options', line_item: line_item %}
+{% enddoc %}
+
+{%- liquid
+  assign show_variant_options = true
+  if line_item.product.has_only_default_variant
+    assign show_variant_options = false
+  endif
+-%}
+
+{%- capture option_rows -%}
+  {%- if show_variant_options -%}
+    {%- for option in line_item.options_with_values -%}
+      <div class="cart-item__option">
+        <dt data-verify-mask>{{ option.name | escape }}:</dt>
+        <dd data-verify-mask>{{ option.value | escape }}</dd>
+      </div>
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- for property in line_item.properties -%}
+    {%- liquid
+      assign property_name = property.first
+      assign property_value = property.last
+      assign first_character = property_name | slice: 0
+      if property_value == blank or first_character == '_'
+        continue
+      endif
+    -%}
+    <div class="cart-item__option">
+      <dt>{{ property_name | escape }}:</dt>
+      <dd>
+        {%- if property_value contains '/uploads/' -%}
+          <a href="{{ property_value | escape }}" target="_blank" rel="noopener">
+            {{- property_value | split: '/' | last | escape -}}
+            <span class="visually-hidden">({{ 'accessibility.new_window' | t }})</span>
+          </a>
+        {%- else -%}
+          {{ property_value | escape }}
+        {%- endif -%}
+      </dd>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if option_rows != blank -%}
+  <dl class="cart-item__options">
+    {{ option_rows }}
+  </dl>
+{%- endif -%}
+
+{%- if line_item.selling_plan_allocation -%}
+  <p class="cart-item__option" data-verify-mask>{{ line_item.selling_plan_allocation.selling_plan.name | escape }}</p>
+{%- endif -%}

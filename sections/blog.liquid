@@ -1,123 +1,277 @@
+{%- comment -%}
+  The blog page: the intro band with the blog's name, a bar with the count
+  and the blog's tags as pills, the articles as cards (the first of each
+  page large) and the page links. Custom Liquid and app blocks sit between
+  the bar and the cards.
+
+  No `presets`: main section for the `blog` template. A merchant places it by
+  choosing the template, not by adding it in the theme editor.
+{%- endcomment -%}
+
+{{ 'component-intro-band.css' | asset_url | stylesheet_tag }}
+{{ 'component-collection-info.css' | asset_url | stylesheet_tag }}
+{{ 'component-pill.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
 {{ 'component-article-card.css' | asset_url | stylesheet_tag }}
-{{ 'section-blog.css' | asset_url | stylesheet_tag }}
 {{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+{{ 'section-blog.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- liquid
+  assign columns = section.settings.columns | plus: 0
 
-  @media screen and (min-width: 769px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+  # A page is two full rows (three at two columns), and one more article when the first is large: every page but the last ends on a full row.
+  assign page_size = columns | times: 2
+  if columns == 2
+    assign page_size = 6
+  endif
+  if section.settings.highlight_first
+    assign page_size = page_size | plus: 1
+  endif
+-%}
 
-{%- paginate blog.articles by 6 -%}
-  <div class="color-{{ section.settings.color_scheme }}">
-    <div class="main-blog page-width section-{{ section.id }}-padding">
-    <h1 class="blog-title">
-      {{ blog.title | escape }}
-    </h1>
+{% render 'component-intro-band',
+  title: blog.title,
+  scheme: section.settings.intro_color_scheme,
+  text: section.settings.description
+%}
 
-    <div class="blog-articles {% if section.settings.layout == 'collage' %}blog-articles--collage{% endif %}">
-      {%- for article in blog.articles -%}
-        <div class="blog-articles__article article">
-          {%- render 'component-article-card',
-            article: article,
-            show_image: section.settings.show_image,
-            show_date: section.settings.show_date,
-            show_author: section.settings.show_author,
-            show_excerpt: true
-          -%}
+{%- paginate blog.articles by page_size -%}
+  <div class="blog palette-{{ section.settings.color_scheme }}">
+    {%- if paginate.items > 0 -%}
+      <div class="results-bar container" id="Results-{{ section.id }}">
+        <div class="results-bar__inner">
+          <p class="results-bar__count" data-verify-mask>
+            {%- if paginate.pages == 1 -%}
+              {{- 'blog.articles_count' | t: count: paginate.items -}}
+            {%- elsif paginate.current_page == 1 -%}
+              {{- 'blog.showing_count' | t: count: blog.articles.size, total: paginate.items -}}
+            {%- else -%}
+              {%- liquid
+                assign showing_from = paginate.current_offset | plus: 1
+                assign showing_to = paginate.current_offset | plus: blog.articles.size
+              -%}
+              {%- if showing_from == showing_to -%}
+                {{- 'blog.showing_one' | t: number: showing_to, total: paginate.items -}}
+              {%- else -%}
+                {{- 'blog.showing_range' | t: from: showing_from, to: showing_to, total: paginate.items -}}
+              {%- endif -%}
+            {%- endif -%}
+          </p>
+
+          {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
+            <nav class="blog__topics" aria-label="{{ 'blog.tags_label' | t }}">
+              <ul class="pill-set" role="list">
+                <li>
+                  <a class="pill" href="{{ blog.url }}" {% if current_tags == blank %}aria-current="true"{% endif %}>
+                    {{- 'blog.all_tags' | t -}}
+                  </a>
+                </li>
+                {%- for tag in blog.all_tags -%}
+                  <li>
+                    <a
+                      class="pill"
+                      href="{{ blog.url }}/tagged/{{ tag | handleize }}"
+                      {% if current_tags contains tag %}
+                        aria-current="true"
+                      {% endif %}
+                      data-verify-mask
+                    >
+                      {{- tag | escape -}}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </nav>
+          {%- endif -%}
         </div>
-      {%- endfor -%}
-    </div>
-
-    {%- if paginate.pages > 1 -%}
-      {%- render 'component-pagination', paginate: paginate -%}
+      </div>
     {%- endif -%}
+
+    <div
+      class="blog__list section-spacing"
+      style="
+        --section-padding-top: {{ section.settings.padding_top }}px;
+        --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+        --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+        --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+        --blog-columns: {{ columns }};
+      "
+    >
+      <div class="blog__inner container">
+        {%- comment -%} A block with nothing in it renders nothing, so the list keeps its place under the bar. {%- endcomment -%}
+        {%- capture blocks_markup -%}
+          {% content_for 'blocks' %}
+        {%- endcapture -%}
+        {%- assign blocks_check = blocks_markup | strip -%}
+        {%- if blocks_check != blank -%}
+          <div class="blog__blocks">
+            {{ blocks_markup }}
+          </div>
+        {%- endif -%}
+
+        {%- if paginate.items == 0 -%}
+          <p class="blog__empty">{{ 'blog.empty' | t }}</p>
+        {%- else -%}
+          <ul class="blog__grid" role="list">
+            {%- for article in blog.articles -%}
+              {%- liquid
+                assign card_layout = ''
+                if section.settings.highlight_first and forloop.first
+                  assign card_layout = 'wide'
+                endif
+              -%}
+              {% render 'component-article-card',
+                article: article,
+                layout: card_layout,
+                show_image: section.settings.show_image,
+                show_date: section.settings.show_date,
+                show_author: section.settings.show_author,
+                show_comment_count: section.settings.show_comment_count,
+                mono: section.settings.black_and_white,
+                index: forloop.index,
+                columns: columns
+              %}
+            {%- endfor -%}
+          </ul>
+
+          {% render 'component-pagination', paginate: paginate %}
+        {%- endif -%}
+      </div>
     </div>
   </div>
 {%- endpaginate -%}
 
 {% schema %}
 {
-  "name": "t:sections.main-blog.name",
+  "name": "t:names.blog_page",
   "tag": "section",
-  "class": "section",
+  "blocks": [{ "type": "custom-liquid" }, { "type": "@app" }],
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "type": "select",
+      "id": "columns",
+      "label": "t:settings.columns_on_desktop",
+      "options": [
+        { "value": "2", "label": "t:options.2_columns" },
+        { "value": "3", "label": "t:options.3_columns" },
+        { "value": "4", "label": "t:options.4_columns" }
+      ],
+      "default": "3"
     },
     {
-      "type": "select",
-      "id": "layout",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:sections.main-blog.settings.layout.options__1.label"
-        },
-        {
-          "value": "collage",
-          "label": "t:sections.main-blog.settings.layout.options__2.label"
-        }
-      ],
-      "default": "collage",
-      "label": "t:sections.main-blog.settings.layout.label",
-      "info": "t:sections.main-blog.settings.layout.info"
+      "type": "checkbox",
+      "id": "highlight_first",
+      "label": "t:sections.blog.enable_large_first_post",
+      "info": "t:sections.blog.large_first_post_info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.blog.show_tags",
+      "info": "t:sections.blog.show_tags_info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.blog.post_card"
     },
     {
       "type": "checkbox",
       "id": "show_image",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_image.label"
+      "label": "t:settings.show_image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:settings.show_images_in_black_and_white",
+      "default": false,
+      "visible_if": "{{ section.settings.show_image }}"
     },
     {
       "type": "checkbox",
       "id": "show_date",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_date.label"
+      "label": "t:settings.show_date",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "show_author",
-      "default": false,
-      "label": "t:sections.main-blog.settings.show_author.label"
+      "label": "t:settings.show_author",
+      "default": true
     },
     {
-      "type": "paragraph",
-      "content": "t:sections.main-blog.settings.paragraph.content"
+      "type": "checkbox",
+      "id": "show_comment_count",
+      "label": "t:settings.show_comment_count",
+      "default": true
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.intro"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:settings.description",
+      "info": "t:sections.blog.description_info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "intro_color_scheme",
+      "label": "t:settings.intro_color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
     }
   ]
 }

@@ -1,195 +1,152 @@
-{{ 'customer.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  The classic login page (customers/login): the email and password form,
+  with Sign in with Shop over it when the store has it on, the link to
+  create an account and, when the store allows guest checkout, a way on
+  as a guest. "Forgot your password?" opens the reset form in its place
+  (#recover): CSS `:target`, no script. When Shopify sends the reset form
+  back with an error it stays open; when it worked, the login form says
+  an email is on its way.
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+  No `presets`: main section for the customers/login template.
+{%- endcomment -%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{{ 'component-form.css' | asset_url | stylesheet_tag }}
+{{ 'component-account.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'component-form-outcome.js' | asset_url }}" type="module"></script>
 
-{%- if section.settings.enable_shop_login_button == false -%}
-  {%- assign hide_shop_login_button = true -%}
-{%- endif -%}
+{%- liquid
+  assign recover_email_id = 'RecoverEmail-' | append: section.id
+  assign email_id = 'LoginEmail-' | append: section.id
+  assign password_id = 'LoginPassword-' | append: section.id
+  assign email_label = 'customer.email' | t
+  assign password_label = 'customer.password' | t
+  assign hide_shop_button = true
+  if section.settings.show_shop_login
+    assign hide_shop_button = false
+  endif
+-%}
 
-<div class="color-{{ section.settings.color_scheme }}">
-  <div class="customer login section-{{ section.id }}-padding page-width">
-  <h1 id="recover" tabindex="-1">
-    {{ 'customer.recover_password.title' | t }}
-  </h1>
-  <div>
-    <p>
-      {{ 'customer.recover_password.subtext' | t }}
-    </p>
-
-    {%- form 'recover_customer_password' -%}
-      {% assign recover_success = form.posted_successfully? %}
-      <div class="field">
-        <input
-          type="email"
-          value=""
-          name="email"
-          id="RecoverEmail"
-          autocorrect="off"
-          autocapitalize="off"
-          autocomplete="email"
-          {% if form.errors %}
-            aria-invalid="true"
-            aria-describedby="RecoverEmail-email-error"
-            autofocus
-          {% endif %}
-          placeholder="{{ 'customer.login_page.email' | t }}"
-        >
-        <label for="RecoverEmail">
-          {{ 'customer.login_page.email' | t }}
-        </label>
-      </div>
-      {%- if form.errors -%}
-        <small id="RecoverEmail-email-error" class="form__message">
-          <span class="svg-wrapper">
-            {{- 'icon-error.svg' | inline_asset_content -}}
-          </span>
-          {{ form.errors.messages.form }}
-        </small>
-      {%- endif -%}
-
-      <button>
-        {{ 'customer.login_page.submit' | t }}
-      </button>
-
-      <a href="#login">
-        {{ 'customer.login_page.cancel' | t }}
-      </a>
-    {%- endform -%}
-  </div>
-
-  <h1 id="login" tabindex="-1">
-    {{ 'customer.login_page.title' | t }}
-  </h1>
-  <div>
-    {%- if recover_success == true -%}
-      <h3 class="form__message" tabindex="-1" autofocus>
-        <span class="svg-wrapper">
-          {{- 'icon-success.svg' | inline_asset_content -}}
-        </span>
-        {{ 'customer.recover_password.success' | t }}
-      </h3>
-    {%- endif -%}
-    {%- form 'customer_login', novalidate: 'novalidate' -%}
-      {%- if form.errors -%}
-        <h2 class="form__message" tabindex="-1" autofocus>
-          <span class="visually-hidden">{{ 'accessibility.error' | t }} </span>
-          <span class="svg-wrapper">
-            {{- 'icon-error.svg' | inline_asset_content -}}
-          </span>
-          {{ 'templates.contact.form.error_heading' | t }}
-        </h2>
-        {{ form.errors | default_errors }}
-      {%- endif -%}
-
-      {%- if shop.features.login_with_shop_classic_customer_accounts? -%}
-        <section name="sign-in-with-shop-provider">
-          {{ shop | login_button: hide_button: hide_shop_login_button }}
-
-          {%- unless hide_shop_login_button -%}
-            <p>
-              {{ 'customer.login_page.alternate_provider_separator' | t }}
-            </p>
-          {%- endunless -%}
-        </section>
-      {%- endif -%}
-
-      <div class="field">
-        <input
-          type="email"
-          name="customer[email]"
-          id="CustomerEmail"
-          autocomplete="email"
-          autocorrect="off"
-          autocapitalize="off"
-          {% if form.errors contains 'form' %}
-            aria-invalid="true"
-          {% endif %}
-          placeholder="{{ 'customer.login_page.email' | t }}"
-        >
-        <label for="CustomerEmail">
-          {{ 'customer.login_page.email' | t }}
-        </label>
-      </div>
-
-      {%- if form.password_needed -%}
-        <div class="field">
-          <input
-            type="password"
-            value=""
-            name="customer[password]"
-            id="CustomerPassword"
-            autocomplete="current-password"
-            {% if form.errors contains 'form' %}
-              aria-invalid="true"
-            {% endif %}
-            placeholder="{{ 'customer.login_page.password' | t }}"
-          >
-          <label for="CustomerPassword">
-            {{ 'customer.login_page.password' | t }}
-          </label>
-        </div>
-
-        <a href="#recover">
-          {{ 'customer.login_page.forgot_password' | t }}
-        </a>
-      {%- endif -%}
-
-      <button>
-        {{ 'customer.login_page.sign_in' | t }}
-      </button>
-
-      <a href="{{ routes.account_register_url }}">
-        {{ 'customer.login_page.create_account' | t }}
-      </a>
-    {%- endform -%}
-  </div>
-
-  {%- if shop.checkout.guest_login -%}
-    <div>
-      <hr>
-      <h2>{{ 'customer.login_page.guest_title' | t }}</h2>
-
-      {%- form 'guest_login' -%}
-        <button>
-          {{ 'customer.login_page.guest_continue' | t }}
-        </button>
-      {%- endform -%}
+{%- capture recover_form -%}
+  {%- form 'recover_customer_password', class: 'account-form' -%}
+    {%- liquid
+      assign recover_success = form.posted_successfully?
+      if form.errors
+        assign recover_failed = true
+      endif
+    -%}
+    {% render 'component-account-errors', errors: form.errors %}
+    {% render 'component-field',
+      id: recover_email_id,
+      name: 'email',
+      label: email_label,
+      type: 'email',
+      required: true,
+      autocomplete: 'email'
+    %}
+    <div class="account-form__buttons">
+      <button type="submit" class="button">{{ 'customer.recover.submit' | t }}</button>
     </div>
-  {%- endif -%}
+  {%- endform -%}
+{%- endcapture -%}
+
+<div
+  class="account-page palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="account-page__inner container">
+    <div
+      class="account-page__narrow account-page__recover{% if recover_failed %} account-page__recover--open{% endif %}"
+      id="recover"
+    >
+      <div class="account-page__titles">
+        <h1 class="account-page__title">{{ 'customer.recover.title' | t }}</h1>
+        <p class="account-page__lead">{{ 'customer.recover.text' | t }}</p>
+      </div>
+      {{ recover_form }}
+      <p class="account-page__links">
+        <a class="account-page__link" href="#login">{{ 'customer.recover.cancel' | t }}</a>
+      </p>
+    </div>
+
+    <div class="account-page__narrow account-page__login" id="login">
+      <h1 class="account-page__title">{{ 'customer.login.title' | t }}</h1>
+
+      {%- if recover_success -%}
+        {%- assign posted_message = 'customer.recover.success' | t -%}
+        {% render 'component-form-posted', message: posted_message %}
+      {%- endif -%}
+
+      {%- if shop.features.login_with_shop_classic_customer_accounts? and section.settings.show_shop_login -%}
+        {{ shop | login_button: hide_button: hide_shop_button }}
+        <p class="account-page__or">{{ 'customer.login.or' | t }}</p>
+      {%- endif -%}
+
+      {%- form 'customer_login', class: 'account-form', novalidate: 'novalidate' -%}
+        {% render 'component-account-errors', errors: form.errors %}
+        {% render 'component-field',
+          id: email_id,
+          name: 'customer[email]',
+          label: email_label,
+          type: 'email',
+          required: true,
+          autocomplete: 'email'
+        %}
+        {%- if form.password_needed -%}
+          {% render 'component-field',
+            id: password_id,
+            name: 'customer[password]',
+            label: password_label,
+            type: 'password',
+            required: true,
+            autocomplete: 'current-password'
+          %}
+        {%- endif -%}
+        <div class="account-form__buttons">
+          <button type="submit" class="button">{{ 'customer.login.submit' | t }}</button>
+        </div>
+      {%- endform -%}
+
+      <p class="account-page__links">
+        <a class="account-page__link" href="#recover">{{ 'customer.login.forgot' | t }}</a>
+        <a class="account-page__link" href="{{ routes.account_register_url }}">{{ 'customer.login.create' | t }}</a>
+      </p>
+
+      {%- if shop.checkout.guest_login -%}
+        <hr class="account-page__rule">
+        <h2 class="account-page__subtitle">{{ 'customer.login.guest_title' | t }}</h2>
+        {%- form 'guest_login' -%}
+          <button type="submit" class="button button--secondary">{{ 'customer.login.guest_submit' | t }}</button>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
   </div>
 </div>
 
 {% schema %}
 {
-  "name": "t:sections.main-login.name",
+  "name": "t:names.login",
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
       "type": "checkbox",
-      "id": "enable_shop_login_button",
-      "label": "t:sections.main-login.shop_login_button.enable",
+      "id": "show_shop_login",
+      "label": "t:sections.login.show_shop_login",
+      "info": "t:sections.login.show_shop_login_info",
       "default": true
     },
     {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
@@ -198,8 +155,8 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "label": "t:settings.top_padding",
+      "default": 48
     },
     {
       "type": "range",
@@ -208,8 +165,28 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "label": "t:settings.bottom_padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 56
     }
   ]
 }

@@ -1,0 +1,260 @@
+{% doc %}
+  The product's form: the "send as a gift" fields of a gift card, the
+  quantity, the add to cart button, Shopify's dynamic checkout button and
+  pickup availability. The variant picker and the subscription choice join
+  this form through their `form` attribute.
+  A section holds one of these: a second form would share its id.
+
+  The button and what the variant's quantity rule allows are re-rendered when
+  the variant changes (`data-variant-part`).
+
+  @example
+  {% content_for 'block', type: '_product-buy-buttons', id: 'product-buy-buttons' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign selected_variant = block_product.selected_or_first_available_variant
+  assign product_form_id = 'product-form-' | append: section.id
+  assign part_id = section.id | append: '-' | append: block.id
+-%}
+
+{%- if block_product != blank -%}
+  <div class="product-form" {{ block.shopify_attributes }}>
+    {%- form 'product', block_product, id: product_form_id, class: 'product-form__form', novalidate: 'novalidate' -%}
+      <input type="hidden" name="id" value="{{ selected_variant.id }}" data-selected-variant-id>
+
+      {%- unless block_product.has_only_default_variant -%}
+        {%- comment -%}
+          Without scripts nothing updates the hidden field above, so the pills would choose nothing. This list
+          is the form's own choice then: it is a second `id`, after the first, and Shopify takes the last one a
+          form sends. The pills are hidden by the stylesheet in that case (assets/section-product.css).
+        {%- endcomment -%}
+        <noscript>
+          <div class="product-option product-form__fallback">
+            <label class="product-option__legend" for="Variant-{{ part_id }}">
+              <span class="product-option__name">{{ 'product.choose_options' | t }}</span>
+            </label>
+            <select class="product-option__select" name="id" id="Variant-{{ part_id }}">
+              {%- for variant in block_product.variants limit: 250 -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant.id == selected_variant.id %}
+                    selected
+                  {% endif %}
+                  {% unless variant.available %}
+                    disabled
+                  {% endunless %}
+                >
+                  {%- if variant.available -%}
+                    {{ variant.title | escape }}, {{ variant.price | money }}
+                  {%- else -%}
+                    {{ 'product.value_sold_out' | t: value: variant.title | escape }}
+                  {%- endif -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        </noscript>
+      {%- endunless -%}
+
+      {%- if block_product.gift_card? and block.settings.show_gift_card_recipient -%}
+        {% render 'component-gift-card-recipient', id: part_id, form: form %}
+      {%- endif -%}
+
+      <div class="form-error product-form__error" role="alert"></div>
+
+      <div class="product-form__row">
+        {%- if block.settings.show_quantity -%}
+          {{ 'component-quantity.css' | asset_url | stylesheet_tag }}
+          <div class="product-form__quantity">
+            <label class="product-form__label" for="Quantity-{{ part_id }}">{{ 'product.quantity' | t }}</label>
+            <quantity-selector class="quantity">
+              <button class="quantity__button" name="minus" type="button" aria-label="{{ 'product.decrease_quantity' | t }}">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10"/></svg>
+              </button>
+              <input
+                class="quantity__input"
+                id="Quantity-{{ part_id }}"
+                type="number"
+                name="quantity"
+                inputmode="numeric"
+                data-cart-quantity="{{ cart | item_count_for_variant: selected_variant.id }}"
+                min="{{ selected_variant.quantity_rule.min }}"
+                {% if selected_variant.quantity_rule.max != null %}
+                  max="{{ selected_variant.quantity_rule.max }}"
+                {% endif %}
+                step="{{ selected_variant.quantity_rule.increment }}"
+                value="{{ selected_variant.quantity_rule.min | default: 1 }}"
+                aria-describedby="QuantityRules-{{ part_id }}"
+              >
+              <button class="quantity__button" name="plus" type="button" aria-label="{{ 'product.increase_quantity' | t }}">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M7 2v10"/></svg>
+              </button>
+            </quantity-selector>
+          </div>
+        {%- endif -%}
+
+        <div class="product-form__add" id="AddToCartContainer-{{ part_id }}" data-variant-part>
+          <button
+            id="AddToCart-{{ part_id }}"
+            type="submit"
+            name="add"
+            class="button button--full product-form__submit"
+            {% if selected_variant == null or selected_variant.available == false %}
+              disabled
+            {% endif %}
+          >
+            <span>
+              {%- if selected_variant == null -%}
+                {{ 'product.unavailable' | t }}
+              {%- elsif selected_variant.available == false -%}
+                {{ 'product.sold_out' | t }}
+              {%- else -%}
+                {{ 'product.add_to_cart' | t }}
+              {%- endif -%}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {%- if block.settings.show_quantity -%}
+        {%- comment -%}
+          What the variant's quantity rule and volume pricing allow (B2B
+          catalogs set them). Both belong to the variant, so this part is
+          re-rendered when the variant changes; it stays in the page when
+          empty so the quantity field's description always exists.
+        {%- endcomment -%}
+        <div id="QuantityRules-{{ part_id }}" class="product-form__rules" data-variant-part>
+          {%- liquid
+            assign quantity_rule = selected_variant.quantity_rule
+            assign rule_price = selected_variant.price | money
+            if settings.show_currency_code
+              assign rule_price = selected_variant.price | money_with_currency
+            endif
+          -%}
+
+          {%- capture quantity_rule_items -%}
+            {%- if quantity_rule.increment > 1 -%}
+              <li>{{ 'product.quantity_multiples_of' | t: quantity: quantity_rule.increment }}</li>
+            {%- endif -%}
+            {%- if quantity_rule.min > 1 -%}
+              <li>{{ 'product.quantity_minimum_of' | t: quantity: quantity_rule.min }}</li>
+            {%- endif -%}
+            {%- if quantity_rule.max != null -%}
+              <li>{{ 'product.quantity_maximum_of' | t: quantity: quantity_rule.max }}</li>
+            {%- endif -%}
+          {%- endcapture -%}
+
+          {%- if quantity_rule_items != blank -%}
+            <ul class="product-form__rule-list" role="list">
+              {{ quantity_rule_items }}
+            </ul>
+          {%- endif -%}
+
+          {%- capture price_break_items -%}
+            {%- for price_break in selected_variant.quantity_price_breaks -%}
+              {%- liquid
+                assign break_price = price_break.price | money
+                if settings.show_currency_code
+                  assign break_price = price_break.price | money_with_currency
+                endif
+              -%}
+              <li>
+                {{- 'product.volume_pricing_row' | t: quantity: price_break.minimum_quantity, price: break_price -}}
+              </li>
+            {%- endfor -%}
+          {%- endcapture -%}
+
+          {%- if price_break_items != blank -%}
+            <p class="product-form__rule-heading">{{ 'product.volume_pricing' | t }}</p>
+            <ul class="product-form__rule-list" role="list">
+              <li>{{- 'product.volume_pricing_row' | t: quantity: quantity_rule.min, price: rule_price -}}</li>
+              {{ price_break_items }}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if block.settings.show_dynamic_checkout -%}
+        <div class="product-form__express">{{ form | payment_button }}</div>
+      {%- endif -%}
+    {%- endform -%}
+
+    {%- if block.settings.show_pickup_availability -%}
+      {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
+
+      {%- assign pick_up_availabilities = selected_variant.store_availabilities
+        | where: 'pick_up_enabled', true
+      -%}
+
+      <pickup-availability
+        class="product__pickup-availabilities quick-add-hidden"
+        {% if selected_variant.available and pick_up_availabilities.size > 0 %}
+          available
+        {% endif %}
+        data-root-url="{{ routes.root_url }}"
+        data-variant-id="{{ selected_variant.id }}"
+      >
+        <template>
+          <div class="pickup-availability__summary">
+            <span class="pickup-availability__icon">
+              {{- 'icon-unavailable.svg' | inline_asset_content -}}
+            </span>
+            <div class="pickup-availability__text">
+              <p class="pickup-availability__status">
+                {{ 'pickup.unavailable' | t }}
+              </p>
+              <button type="button" class="pickup-availability__link" data-pickup-refresh>
+                {{ 'pickup.refresh' | t }}
+              </button>
+            </div>
+          </div>
+        </template>
+      </pickup-availability>
+
+      <script src="{{ 'component-pickup-availability.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.buy_buttons",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "default": true,
+      "label": "t:blocks.product_buy_buttons.show_quantity"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "default": true,
+      "label": "t:sections.product.show_dynamic_checkout_buttons",
+      "info": "t:sections.product.lets_customers_skip_the_cart_and_pay_with_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_card_recipient",
+      "default": true,
+      "label": "t:sections.product.enable_gift_card_recipient",
+      "info": "t:sections.product.collect_recipient_details_for_gift_cards_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pickup_availability",
+      "default": true,
+      "label": "t:sections.product.show_pickup_availability",
+      "info": "t:sections.product.shown_when_the_selected_variant_can_be_picked_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.buy_buttons"
+    }
+  ]
+}
+{% endschema %}

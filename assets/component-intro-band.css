@@ -1,0 +1,187 @@
+/* =============================================================================
+   Intro band
+   ============================================================================= */
+
+/**
+ * The band that opens a page: breadcrumb, the page's title, an optional
+ * line of text and an optional picture. It carries its own palette. On a
+ * phone a picture sits under the words; from 750px it sits beside them.
+ * A band with a label in place of the breadcrumb (search results) has more
+ * room above it and a form under the title.
+ * Markup is snippets/component-intro-band.liquid.
+ */
+.intro-band {
+  --intro-band-gap: 1.6rem;
+  --intro-band-column-gap: 4.8rem;
+  --intro-band-top: 1.2rem;
+  --intro-band-bottom: 2.4rem;
+  --intro-band-lead-width: 72rem;
+  --intro-band-picture-width: 52rem;
+  --intro-band-crumb-gap: 0.8rem;
+  --intro-band-column: 52rem;
+  --intro-band-picture-column: 38rem;
+
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --intro-band-gap: 2.4rem;
+    --intro-band-top: 2rem;
+    --intro-band-bottom: 3.2rem;
+  }
+}
+
+.intro-band__inner {
+  display: grid;
+  gap: var(--intro-band-gap);
+  padding-block: var(--intro-band-top) var(--intro-band-bottom);
+}
+
+.intro-band__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--intro-band-crumb-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
+
+/* Never under the 24px a pointer target needs. */
+.intro-band__crumb-link {
+  --intro-band-crumb-target: 2.4rem;
+
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--intro-band-crumb-target);
+  color: var(--color-link);
+}
+
+/* A label in place of the breadcrumb: the band opens lower, as drawn for search. */
+.intro-band--labelled {
+  --intro-band-top: 2.4rem;
+
+  @media screen and (min-width: 750px) {
+    --intro-band-gap: 2rem;
+    --intro-band-top: 4rem;
+  }
+}
+
+.intro-band__label {
+  margin: 0;
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
+
+.intro-band__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--intro-band-gap) var(--intro-band-column-gap);
+}
+
+.intro-band__text {
+  display: grid;
+  flex: 1 1 var(--intro-band-column);
+  gap: var(--intro-band-gap);
+  min-inline-size: 0;
+}
+
+/* The page's title at the title step. A word too long for the column sets the title smaller (<fit-text>), down to the small title step; past that it breaks before it leaves the band. */
+.intro-band__title {
+  --fit-text-floor: var(--type-size-title-small);
+
+  margin: 0;
+  font-size: var(--type-size-title);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+/* A title that is a sentence ('Results for "shirt"'): the same step; a long word breaks before it leaves the band. */
+.intro-band__title--statement {
+  overflow-wrap: anywhere;
+}
+
+/* An article's title runs to several lines, in a column that keeps the lines short. */
+.intro-band__title--headline {
+  max-inline-size: var(--intro-band-lead-width);
+}
+
+/* One line over the title: an article's tag as a black label, its date, its author. */
+.intro-band__meta {
+  --intro-band-meta-gap: 0.8rem 1.2rem;
+  --intro-band-meta-size: var(--type-size-small);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--intro-band-meta-gap);
+  margin: 0;
+  font-size: var(--intro-band-meta-size);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.intro-band__meta-tag {
+  overflow-wrap: anywhere;
+}
+
+.intro-band__content {
+  --intro-band-content-width: 76rem;
+
+  max-inline-size: var(--intro-band-content-width);
+}
+
+.intro-band__lead {
+  --intro-band-lead-gap: 1.2rem;
+
+  max-inline-size: var(--intro-band-lead-width);
+  margin: 0;
+  font-size: var(--type-size-body);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* The line is the merchant's own text (a collection's description, a section's): its paragraphs keep some room between them and a link takes the band's link colour, not the browser's blue. */
+.intro-band__lead > * {
+  margin-block: 0;
+}
+
+.intro-band__lead > * + * {
+  margin-block-start: var(--intro-band-lead-gap);
+}
+
+.intro-band__lead a {
+  color: var(--color-link);
+}
+
+.intro-band__picture {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+
+  @media screen and (min-width: 750px) {
+    flex: 1 1 var(--intro-band-picture-column);
+    max-inline-size: var(--intro-band-picture-width);
+  }
+}
+
+/* A band that is a whole section (the 404 page): the section's four padding settings space it, through `.section-spacing` on the band itself, in place of the band's own. */
+.intro-band--spaced .intro-band__inner {
+  padding-block: 0;
+}
+
+.intro-band--pictured .intro-band__body {
+  row-gap: var(--intro-band-gap);
+}
+
+/* On a phone the picture is wide and low, 16:9; from 750px it takes its own shape. */
+.intro-band__picture .picture {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+
+  @media screen and (min-width: 750px) {
+    aspect-ratio: var(--picture-ratio);
+  }
+}

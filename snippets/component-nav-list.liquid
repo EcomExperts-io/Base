@@ -1,0 +1,94 @@
+{% doc %}
+  The menu as a list that opens in place, three levels deep: the drawer's
+  navigation, and the header's menu when scripts are off. A link with
+  children is a native <details>. The third level is closed by a "View
+  all" link that leads to the second-level link.
+
+  <disclosure-group> (component-disclosure-group.js) keeps one open at a time
+  on each level. The styles are in assets/component-nav-drawer.css.
+
+  @param {linklist} menu - The menu to render
+
+  @example
+  {% render 'component-nav-list', menu: section.settings.menu %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: a link with no children at each level; a forty-character
+  name (wraps beside the sign).
+{%- endcomment -%}
+
+<disclosure-group class="disclosure-group" data-exclusive>
+  <ul class="nav-list" role="list">
+    {%- for link in menu.links -%}
+      <li class="nav-list__item">
+        {%- if link.links == blank -%}
+          <a
+            href="{{ link.url }}"
+            class="nav-list__top"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span>{{ link.title | escape }}</span>
+            
+          </a>
+        {%- else -%}
+          <details class="nav-list__branch">
+            <summary class="nav-list__top">
+              <span>{{ link.title | escape }}</span>
+              <span class="nav-list__sign" aria-hidden="true"></span>
+            </summary>
+
+            <ul class="nav-list__groups" role="list">
+              {%- for child in link.links -%}
+                <li>
+                  {%- if child.links == blank -%}
+                    <a
+                      href="{{ child.url }}"
+                      class="nav-list__group"
+                      {% if child.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      <span>{{ child.title | escape }}</span>
+                    </a>
+                  {%- else -%}
+                    <details class="nav-list__branch">
+                      <summary class="nav-list__group">
+                        <span>{{ child.title | escape }}</span>
+                        <span class="nav-list__sign" aria-hidden="true"></span>
+                      </summary>
+                      <ul class="nav-list__rows" role="list">
+                        {%- for grandchild in child.links -%}
+                          <li>
+                            <a
+                              href="{{ grandchild.url }}"
+                              class="nav-list__row"
+                              {% if grandchild.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              <span class="nav-list__name">{{ grandchild.title | escape }}</span>
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                      <a
+                        href="{{ child.url }}"
+                        class="nav-list__row nav-list__row--all"
+                        aria-label="{{ 'menu.view_all_named' | t: name: child.title }}"
+                      >
+                        {{- 'menu.view_all' | t -}}
+                      </a>
+                    </details>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </details>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</disclosure-group>

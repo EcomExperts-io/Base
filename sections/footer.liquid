@@ -1,290 +1,236 @@
-{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{%- comment -%}
+  The footer. Its upper part is theme blocks the merchant arranges: email
+  signup (a band across the page), brand information, menu columns, social
+  links, Custom Liquid, apps. Under them the section's own bar: country and
+  language pickers, Shopify's Follow on Shop button, payment icons; then the
+  copyright line, policy links and a disclaimer.
+
+  The padding defaults are the footer's own, as drawn, not the 40px of a
+  content section.
+{%- endcomment -%}
+
 {{ 'section-footer.css' | asset_url | stylesheet_tag }}
 
-<style>
-  #shopify-section-{{ section.id }} {
-    background-color: rgb(243, 243, 243);
-    z-index: 1;
-    position: relative;
-  }
-</style>
+{%- liquid
+  assign show_selectors = false
+  if section.settings.enable_country_selector and localization.available_countries.size > 1
+    assign show_selectors = true
+  endif
+  if section.settings.enable_language_selector and localization.available_languages.size > 1
+    assign show_selectors = true
+  endif
 
-<footer class="footer color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding">
-  {%- liquid
-    assign has_social_icons = true
-    if settings.social_facebook_link == blank and settings.social_instagram_link == blank and settings.social_youtube_link == blank and settings.social_tiktok_link == blank and settings.social_twitter_link == blank and settings.social_pinterest_link == blank and settings.social_snapchat_link == blank and settings.social_tumblr_link == blank and settings.social_vimeo_link == blank
-      assign has_social_icons = false
-    endif
+  assign follow_button = ''
+  if section.settings.show_follow_on_shop
+    capture follow_button
+      echo shop | login_button: action: 'follow'
+    endcapture
+    assign follow_button = follow_button | strip
+  endif
 
-    if settings.brand_image == blank and settings.brand_headline == blank and settings.brand_description == blank
-      assign brand_empty = true
-    endif
+  assign show_payments = false
+  if section.settings.payment_enable and shop.enabled_payment_types.size > 0
+    assign show_payments = true
+  endif
 
-    if section.blocks.size == 1 and section.blocks[0].type == 'brand_information' and brand_empty and has_social_icons == false
-      assign only_empty_brand = true
-    endif
-  -%}
-  {%- if section.blocks.size > 0 or section.settings.show_social and has_social_icons == true -%}
-    {%- unless only_empty_brand -%}
-      <div class="footer__content-top page-width">
-        <div class="footer__blocks-wrapper">
-          {%- for block in section.blocks -%}
-            <div class="footer-block grid__item" {{ block.shopify_attributes }}>
-              {%- case block.type -%}
-                {%- when 'text' -%}
-                  <h2 class="footer-block__heading">{{ block.settings.heading }}</h2>
-                  <div class="footer-block__details-content">{{ block.settings.subtext }}</div>
-                {%- when 'link_list' -%}
-                  {%- if block.settings.menu != blank -%}
-                    <h2 class="footer-block__heading">{{ block.settings.heading }}</h2>
-                    <ul class="footer-block__details-content">
-                      {%- for link in block.settings.menu.links -%}
-                        <li>
-                          <a
-                            href="{{ link.url }}"
-                            class="list-menu__item--link{% if link.active %} list-menu__item--active{% endif %}"
-                          >
-                            {{- link.title | escape -}}
-                          </a>
-                        </li>
-                      {%- endfor -%}
-                    </ul>
-                  {%- endif -%}
-                {%- when 'social_icons' -%}
-                  <h2 class="footer-block__heading">Follow Us</h2>
-                  <div class="footer-block__details-content footer-block-social-icons">
-                    {%- render 'component-social-icons', class: 'footer__list-social' -%}
-                  </div>
-                {%- when 'brand_information' -%}
-                  <div class="footer-block__brand-info">
-                    {%- if settings.brand_image != blank -%}
-                      {%- assign brand_image_height = settings.brand_image_width
-                        | divided_by: settings.brand_image.aspect_ratio
-                      -%}
-                      <div
-                        class="footer-block__image-wrapper"
-                        style="max-width: min(100%, {{ settings.brand_image_width }}px);"
-                      >
-                        {{
-                          settings.brand_image
-                          | image_url: width: 1100
-                          | image_tag:
-                            loading: 'lazy',
-                            widths: '50, 100, 150, 200, 300, 400, 550, 800, 1100',
-                            height: brand_image_height,
-                            width: settings.brand_image_width
-                        }}
-                      </div>
-                    {%- endif -%}
-                    {%- if settings.brand_headline != blank -%}
-                      <h2 class="footer-block__heading">{{ settings.brand_headline }}</h2>
-                    {%- endif -%}
-                    {%- if settings.brand_description != blank -%}
-                      <div>{{ settings.brand_description }}</div>
-                    {%- endif -%}
-                    {%- if block.settings.show_social and has_social_icons -%}
-                      {%- render 'component-social-icons', class: 'footer__list-social' -%}
-                    {%- endif -%}
-                  </div>
-              {%- endcase -%}
-            </div>
-          {%- endfor -%}
-        </div>
+  comment
+    On a scheme darker than its text (the ink scheme), a field is filled with the text colour, as drawn.
+  endcomment
+  assign scheme = section.settings.color_scheme
+  assign ground_brightness = scheme.settings.background | color_brightness
+  assign text_brightness = scheme.settings.text | color_brightness
+  assign dark_class = ''
+  if ground_brightness < text_brightness
+    assign dark_class = ' footer--dark'
+  endif
+-%}
+
+<footer
+  class="footer palette-{{ scheme }}{{ dark_class }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="container">
+    {%- if section.blocks.size > 0 -%}
+      <div class="footer__blocks">
+        {% content_for 'blocks' %}
       </div>
-    {%- endunless -%}
-  {%- endif -%}
+    {%- endif -%}
 
-  <div
-    class="footer__content-bottom{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    {% if settings.animations_reveal_on_scroll %}
-      data-cascade
-    {% endif %}
-  >
-    <div class="footer__content-bottom-wrapper">
-      <div class="footer__column footer__localization">
-        {%- render 'component-localization-form',
-          enable_country_selector: section.settings.enable_country_selector,
-          enable_language_selector: section.settings.enable_language_selector,
-          menu_color_scheme: section.settings.color_scheme
-        -%}
-      </div>
-      <div class="footer__column footer__column--info">
-        {%- if section.settings.payment_enable -%}
-          <div class="footer__payment">
-            <ul class="list-payment" role="list">
-              {%- for type in shop.enabled_payment_types -%}
-                <li class="list-payment__item">
-                  {{ type | payment_type_svg_tag: class: 'icon' }}
-                </li>
-              {%- endfor -%}
-            </ul>
+    {%- if show_selectors or follow_button != blank or show_payments -%}
+      <div class="footer__bar">
+        {%- if show_selectors -%}
+          <div class="footer__selectors">
+            {%- render 'component-localization-form',
+              enable_country_selector: section.settings.enable_country_selector,
+              enable_language_selector: section.settings.enable_language_selector,
+              menu_color_scheme: section.settings.color_scheme,
+              context: 'footer'
+            -%}
           </div>
         {%- endif -%}
-      </div>
-    </div>
-    <div class="footer__content-bottom-wrapper{% if section.settings.enable_country_selector == false and section.settings.enable_language_selector == false %} footer__content-bottom-wrapper--center{% endif %}">
-      <div class="footer__copyright">
-        <small class="copyright__content" >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }} - {{ powered_by_link }} </small>
-        {%- if section.settings.show_policy -%}
-          <ul class="policies">
-            {%- for policy in shop.policies -%}
-              {%- if policy != blank -%}
-                <li>
-                  <small class="copyright__content"
-                    ><a href="{{ policy.url }}">{{ policy.title | escape }}</a></small
-                  >
-                </li>
-              {%- endif -%}
+
+        {%- comment -%} Shopify draws this button; its colours are Shopify's and are not restyled. {%- endcomment -%}
+        {%- if follow_button != blank -%}
+          <div class="footer__follow">{{ follow_button }}</div>
+        {%- endif -%}
+
+        {%- if show_payments -%}
+          <ul class="footer__payments" role="list" aria-label="{{ 'footer.payment_methods' | t }}">
+            {%- for type in shop.enabled_payment_types -%}
+              <li class="footer__payment">{{ type | payment_type_svg_tag }}</li>
             {%- endfor -%}
           </ul>
         {%- endif -%}
       </div>
+    {%- endif -%}
+
+    <div class="footer__legal">
+      <div class="footer__legal-row">
+        <p class="footer__copyright">
+          &copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}
+          <span class="footer__powered">{{ powered_by_link }}</span>
+        </p>
+
+        {%- if section.settings.show_policy and shop.policies.size > 0 -%}
+          <ul class="footer__policies" role="list">
+            {%- for policy in shop.policies -%}
+              <li>
+                <a href="{{ policy.url }}" class="footer__policy">{{ policy.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.disclaimer != blank -%}
+        <p class="footer__disclaimer">{{ section.settings.disclaimer | escape | newline_to_br }}</p>
+      {%- endif -%}
     </div>
   </div>
 </footer>
 
 {% schema %}
 {
-  "name": "t:sections.footer.name",
+  "name": "t:names.footer",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
   "blocks": [
-    {
-      "type": "@app"
-    },
-    {
-      "type": "link_list",
-      "name": "t:sections.footer.blocks.link_list.name",
-      "settings": [
-        {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.footer.blocks.link_list.settings.heading.default",
-          "label": "t:sections.footer.blocks.link_list.settings.heading.label"
-        },
-        {
-          "type": "link_list",
-          "id": "menu",
-          "default": "footer",
-          "label": "t:sections.footer.blocks.link_list.settings.menu.label",
-          "info": "t:sections.footer.blocks.link_list.settings.menu.info"
-        }
-      ]
-    },
-    {
-      "type": "brand_information",
-      "name": "t:sections.footer.blocks.brand_information.name",
-      "settings": [
-        {
-          "type": "paragraph",
-          "content": "t:sections.footer.blocks.brand_information.settings.paragraph.content"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.footer.blocks.brand_information.settings.header__1.content"
-        },
-        {
-          "type": "checkbox",
-          "id": "show_social",
-          "default": true,
-          "label": "t:sections.footer.blocks.brand_information.settings.show_social.label",
-          "info": "t:sections.footer.blocks.brand_information.settings.show_social.info"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "name": "t:sections.footer.blocks.text.name",
-      "settings": [
-        {
-          "type": "inline_richtext",
-          "id": "heading",
-          "default": "t:sections.footer.blocks.text.settings.heading.default",
-          "label": "t:sections.footer.blocks.text.settings.heading.label"
-        },
-        {
-          "type": "richtext",
-          "id": "subtext",
-          "default": "t:sections.footer.blocks.text.settings.subtext.default",
-          "label": "t:sections.footer.blocks.text.settings.subtext.label"
-        }
-      ]
-    }
+    { "type": "newsletter" },
+    { "type": "brand" },
+    { "type": "menu" },
+    { "type": "social-links" },
+    { "type": "custom-liquid" },
+    { "type": "@app" }
   ],
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
       "type": "header",
-      "content": "t:sections.footer.settings.header__3.content",
-      "info": "t:sections.footer.settings.header__4.info"
+      "content": "t:sections.footer.country_and_language",
+      "info": "t:sections.footer.to_add_a_country_or_region_go_to_info"
     },
     {
       "type": "checkbox",
       "id": "enable_country_selector",
-      "default": true,
-      "label": "t:sections.footer.settings.enable_country_selector.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.footer.settings.header__5.content",
-      "info": "t:sections.footer.settings.header__6.info"
+      "label": "t:settings.show_country_region_selector",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "enable_language_selector",
-      "default": true,
-      "label": "t:sections.footer.settings.enable_language_selector.label"
+      "label": "t:settings.show_language_selector",
+      "default": true
     },
     {
       "type": "header",
-      "content": "t:sections.footer.settings.header__7.content"
+      "content": "t:sections.footer.footer_bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow_on_shop",
+      "label": "t:sections.footer.show_follow_on_shop",
+      "info": "t:sections.footer.customers_follow_your_store_in_the_shop_app_info",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "payment_enable",
-      "default": true,
-      "label": "t:sections.footer.settings.payment_enable.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.footer.settings.header__8.content",
-      "info": "t:sections.footer.settings.header__8.info"
+      "label": "t:sections.footer.show_payment_icons",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "show_policy",
-      "default": true,
-      "label": "t:sections.footer.settings.show_policy.label"
+      "label": "t:sections.footer.show_policy_links",
+      "info": "t:sections.footer.to_add_store_policies_go_to_your_policy_info",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "t:sections.footer.disclaimer",
+      "info": "t:sections.footer.a_legal_line_under_the_copyright_info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-2"
     },
     {
       "type": "header",
-      "content": "t:sections.all.spacing"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
-      "id": "margin_top",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.footer.settings.margin_top.label",
-      "default": 0
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     }
   ],
   "presets": [
     {
-      "name": "t:sections.footer.name",
-      "blocks": [
-        {
-          "type": "link_list"
-        },
-        {
-          "type": "text"
-        }
-      ]
+      "name": "t:names.footer",
+      "blocks": [{ "type": "newsletter" }, { "type": "brand" }, { "type": "menu" }]
     }
   ]
 }

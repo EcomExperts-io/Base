@@ -1,6 +1,6 @@
 # Scroll-carousel pitfalls
 
-Traps in a CSS scroll-snap `<scroll-carousel>` (snippet plus custom element) and in measuring one. Base uses Swiper from `layout/theme.liquid`; this applies to a theme that built its own.
+Traps in a CSS scroll-snap `<scroll-carousel>` (snippet plus custom element) and in measuring one. The product gallery (`assets/component-product-media-gallery.js`) and the card row that swipes are the theme's two; it loads no carousel library.
 
 ## 1. `ResizeObserver` on the track does not fire when images load
 

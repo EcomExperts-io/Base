@@ -1,0 +1,135 @@
+{% doc %}
+  An email signup: a heading and a line of text beside a one-field form
+  that adds the shopper to the store's customer list as a subscriber. It is
+  Shopify's own customer form, so it needs no app and works with scripts
+  off. After a submit, the outcome takes focus (component-form-outcome.js),
+  so it is the first thing read out.
+
+  Given a wide row the text and the form sit side by side; in a column they
+  stack. The field uses the theme's field classes (assets/critical.css) and
+  not the field snippet, because the button shares the input's row.
+
+  The stylesheet tag sits inside the block's root, not before it: a section
+  that lays its blocks out with sibling selectors (first, last, next to)
+  needs the blocks to be each other's neighbours.
+
+  @example
+  {% content_for 'block', type: 'newsletter', id: 'newsletter' %}
+{% enddoc %}
+
+<div class="newsletter-block" {{ block.shopify_attributes }}>
+  {{ 'block-newsletter.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'component-form-outcome.js' | asset_url }}" type="module"></script>
+
+  {%- if block.settings.heading != blank or block.settings.text != blank -%}
+    <div class="newsletter-block__intro">
+      {%- if block.settings.heading != blank -%}
+        <h2 class="newsletter-block__heading">{{ block.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if block.settings.text != blank -%}
+        <div class="newsletter-block__text">{{ block.settings.text }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- assign form_id = 'NewsletterForm-' | append: block.id -%}
+  {%- form 'customer', id: form_id, class: 'newsletter-block__form' -%}
+    <input type="hidden" name="contact[tags]" value="newsletter">
+
+    {%- liquid
+      # A contact form on the same page is the same kind of Shopify form and
+      # shares this one's field names, so after either is sent back, both see
+      # the same values and errors. A message is what only the contact form
+      # sends: this form reacts only when none came back.
+      # `returned` is this form coming back unsent. `rejected` is Shopify
+      # sending it back with no error at all, which it does for an address
+      # such as "a@b".
+      assign returned = false
+      assign rejected = false
+      if form.body == blank
+        if form.errors
+          assign returned = true
+        elsif form.email != blank
+          assign returned = true
+          assign rejected = true
+        endif
+      endif
+    -%}
+
+    {%- if form.posted_successfully? -%}
+      <form-outcome class="newsletter-block__message" role="status" tabindex="-1">
+        {{ 'newsletter.success' | t }}
+      </form-outcome>
+    {%- else -%}
+      <div class="field">
+        <label for="NewsletterEmail-{{ block.id }}" class="field__label">{{ 'newsletter.label' | t }}</label>
+        <div class="newsletter-block__row">
+          <input
+            id="NewsletterEmail-{{ block.id }}"
+            class="field__input newsletter-block__input"
+            type="email"
+            name="contact[email]"
+            value="{% if returned %}{{ form.email }}{% endif %}"
+            placeholder="{{ 'newsletter.placeholder' | t }}"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            required
+            aria-describedby="NewsletterNote-{{ block.id }}{% if returned %} NewsletterError-{{ block.id }}{% endif %}"
+            {% if returned %}
+              aria-invalid="true"
+            {% endif %}
+          >
+          <button type="submit" class="button newsletter-block__button">{{ 'newsletter.button' | t }}</button>
+        </div>
+
+        {%- if returned -%}
+          <form-outcome
+            id="NewsletterError-{{ block.id }}"
+            class="newsletter-block__message field__error"
+            role="alert"
+            tabindex="-1"
+          >
+            {%- if rejected -%}
+              {%- assign error_text = 'newsletter.error_email' | t -%}
+            {%- else -%}
+              {%- capture error_text -%}
+                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+              {%- endcapture -%}
+            {%- endif -%}
+            {{ 'errors.field' | t: message: error_text }}
+          </form-outcome>
+        {%- endif -%}
+
+        <p class="newsletter-block__note" id="NewsletterNote-{{ block.id }}">{{ 'newsletter.note' | t }}</p>
+      </div>
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.email_signup",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.newsletter.default_join_our_email_list"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.newsletter.default_be_the_first_to"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.newsletter.signups_add_customer_profiles_with_email_marketing_consent_info"
+    }
+  ],
+  "presets": [{ "name": "t:names.email_signup" }]
+}
+{% endschema %}

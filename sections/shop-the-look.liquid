@@ -1,538 +1,152 @@
-{% comment %} /sections/shop-the-look.liquid {% endcomment %}
+{%- comment -%}
+  Looks a customer can buy: each a large picture with numbered dots on it,
+  beside the cards of the products in it. For the home page or a lookbook
+  page.
 
+  The heading, text and button blocks sit above the looks. Each look is a
+  private Look block (blocks/_look.liquid) holding its Product blocks
+  (blocks/_look-product.liquid). With more than one look they make a row
+  that swipes sideways, one look at a time, with back and next buttons
+  (assets/component-scroll-row.css and .js); without scripts the row still
+  scrolls. A dot and its card carry the same number.
+
+  With nothing to show the storefront gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-scroll-row.css' | asset_url | stylesheet_tag }}
 {{ 'section-shop-the-look.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'section-shop-the-look.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'component-scroll-row.js' | asset_url }}" type="module"></script>
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- liquid
+  assign looks_html = ''
+  assign words_html = ''
+  assign look_count = 0
+  assign pieces = blocks_html | split: '<!--look-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/look-->'
+    assign looks_html = looks_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+    assign look_count = look_count | plus: 1
+  endfor
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+  assign track_id = 'ShopTheLook-' | append: section.id
+-%}
 
-<div class="shop-the-look color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding">
-  <shop-the-look data-section-id="{{ section.id }}">
-    <div class="page-width">
-      {% if section.settings.heading != blank %}
-        <div class="shop-the-look__header">
-          <h2 class="shop-the-look__heading">{{ section.settings.heading }}</h2>
-          {% if section.settings.view_all_url != blank and section.settings.view_all_text != blank %}
-            <a href="{{ section.settings.view_all_url }}" class="shop-the-look__view-all">
-              {{ section.settings.view_all_text }}
-            </a>
-          {% endif %}
+{%- if copy_html != blank or actions_html != blank or look_count > 0 -%}
+  <div
+    class="shop-the-look palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="shop-the-look__inner container">
+      {%- if copy_html != blank or actions_html != blank -%}
+        <div class="shop-the-look__head">
+          <div class="shop-the-look__words">{{ copy_html }}</div>
+          {%- if actions_html != blank -%}
+            <div class="shop-the-look__actions">{{ actions_html }}</div>
+          {%- endif -%}
         </div>
-      {% endif %}
-
-      <div
-        id="shop-the-look-{{ section.id }}"
-        class="shop-the-look__slider swiper"
-      >
-        <div class="swiper-wrapper">
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'slide' -%}
-              <div class="swiper-slide" {{ block.shopify_attributes }}>
-                <div class="shop-the-look__slide">
-                  <div class="shop-the-look__image-container">
-                    {% if block.settings.image != blank %}
-                      <img
-                        srcset="
-                          {%- if block.settings.image.width >= 400 -%}{{ block.settings.image | image_url: width: 400 }} 400w,{%- endif -%}
-                          {%- if block.settings.image.width >= 600 -%}{{ block.settings.image | image_url: width: 600 }} 600w,{%- endif -%}
-                          {%- if block.settings.image.width >= 800 -%}{{ block.settings.image | image_url: width: 800 }} 800w,{%- endif -%}
-                          {{ block.settings.image | image_url }} {{ block.settings.image.width }}w
-                        "
-                        src="{{ block.settings.image | image_url: width: 800 }}"
-                        sizes="(min-width: 990px) 50vw, 100vw"
-                        alt="{{ block.settings.image.alt | default: section.settings.heading | escape }}"
-                        loading="lazy"
-                        width="{{ block.settings.image.width }}"
-                        height="{{ block.settings.image.height }}"
-                        class="shop-the-look__image"
-                      >
-                    {% else %}
-                      <div class="shop-the-look__image-placeholder">
-                        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-                      </div>
-                    {% endif %}
-
-                    {%- comment -%} Hotspots {%- endcomment -%}
-                    {%- liquid
-                      assign hotspot_1_enabled = block.settings.hotspot_1_enabled
-                      assign hotspot_2_enabled = block.settings.hotspot_2_enabled
-                      assign hotspot_3_enabled = block.settings.hotspot_3_enabled
-                      assign hotspot_4_enabled = block.settings.hotspot_4_enabled
-
-                      assign has_hotspots = false
-                      if hotspot_1_enabled or hotspot_2_enabled or hotspot_3_enabled or hotspot_4_enabled
-                        assign has_hotspots = true
-                      endif
-                    -%}
-
-                    {%- if has_hotspots -%}
-                      <div class="shop-the-look__hotspots">
-                        {% render 'component-hotspot',
-                          enabled: hotspot_1_enabled,
-                          text: block.settings.hotspot_1_text,
-                          horizontal: block.settings.hotspot_1_horizontal,
-                          vertical: block.settings.hotspot_1_vertical,
-                          index: 1
-                        %}
-
-                        {% render 'component-hotspot',
-                          enabled: hotspot_2_enabled,
-                          text: block.settings.hotspot_2_text,
-                          horizontal: block.settings.hotspot_2_horizontal,
-                          vertical: block.settings.hotspot_2_vertical,
-                          index: 2
-                        %}
-
-                        {% render 'component-hotspot',
-                          enabled: hotspot_3_enabled,
-                          text: block.settings.hotspot_3_text,
-                          horizontal: block.settings.hotspot_3_horizontal,
-                          vertical: block.settings.hotspot_3_vertical,
-                          index: 3
-                        %}
-
-                        {% render 'component-hotspot',
-                          enabled: hotspot_4_enabled,
-                          text: block.settings.hotspot_4_text,
-                          horizontal: block.settings.hotspot_4_horizontal,
-                          vertical: block.settings.hotspot_4_vertical,
-                          index: 4
-                        %}
-                      </div>
-                    {%- endif -%}
-                  </div>
-
-                  <div class="shop-the-look__products">
-                    {%- liquid
-                      assign product_1 = block.settings.product_1
-                      assign product_2 = block.settings.product_2
-                      assign product_3 = block.settings.product_3
-                      assign product_4 = block.settings.product_4
-                    -%}
-
-                    {%- if product_1 != blank -%}
-                      <div class="shop-the-look__product-card">
-                        {% render 'component-product-card',
-                          card_product: product_1,
-                          show_vendor: section.settings.show_vendor,
-                          section_id: section.id,
-                          quick_add: 'standard'
-                        %}
-                      </div>
-                    {%- else -%}
-                      <div class="shop-the-look__product-card">
-                        <div class="product-card-child">
-                          <div class="card-media">
-                            <div class="card-media-child card-media-no-image">
-                              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                            </div>
-                          </div>
-                          <div class="card-information">
-                            <h2 class="card-heading product-grid-heading">
-                              <span>Product 1</span>
-                            </h2>
-                            <div class="card-pricing">
-                              <div class="price__regular">
-                                <span class="price-item price-item--regular">{{ 1999 | money }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    {%- endif -%}
-
-                    {%- if product_2 != blank -%}
-                      <div class="shop-the-look__product-card">
-                        {% render 'component-product-card',
-                          card_product: product_2,
-                          show_vendor: section.settings.show_vendor,
-                          media_aspect_ratio: section.settings.image_ratio,
-                          section_id: section.id,
-                          quick_add: 'standard'
-                        %}
-                      </div>
-                    {%- else -%}
-                      <div class="shop-the-look__product-card">
-                        <div class="product-card-child">
-                          <div class="card-media">
-                            <div class="card-media-child card-media-no-image">
-                              {{ 'product-2' | placeholder_svg_tag: 'placeholder-svg' }}
-                            </div>
-                          </div>
-                          <div class="card-information">
-                            <h2 class="card-heading product-grid-heading">
-                              <span>Product 2</span>
-                            </h2>
-                            <div class="card-pricing">
-                              <div class="price__regular">
-                                <span class="price-item price-item--regular">{{ 1999 | money }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    {%- endif -%}
-
-                    {%- if product_3 != blank -%}
-                      <div class="shop-the-look__product-card">
-                        {% render 'component-product-card',
-                          card_product: product_3,
-                          show_vendor: section.settings.show_vendor,
-                          media_aspect_ratio: section.settings.image_ratio,
-                          section_id: section.id,
-                          quick_add: 'standard'
-                        %}
-                      </div>
-                    {%- else -%}
-                      <div class="shop-the-look__product-card">
-                        <div class="product-card-child">
-                          <div class="card-media">
-                            <div class="card-media-child card-media-no-image">
-                              {{ 'product-3' | placeholder_svg_tag: 'placeholder-svg' }}
-                            </div>
-                          </div>
-                          <div class="card-information">
-                            <h2 class="card-heading product-grid-heading">
-                              <span>Product 3</span>
-                            </h2>
-                            <div class="card-pricing">
-                              <div class="price__regular">
-                                <span class="price-item price-item--regular">{{ 1999 | money }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    {%- endif -%}
-
-                    {%- if product_4 != blank -%}
-                      <div class="shop-the-look__product-card">
-                        {% render 'component-product-card',
-                          card_product: product_4,
-                          show_vendor: section.settings.show_vendor,
-                          media_aspect_ratio: section.settings.image_ratio,
-                          section_id: section.id,
-                          quick_add: 'standard'
-                        %}
-                      </div>
-                    {%- else -%}
-                      <div class="shop-the-look__product-card">
-                        <div class="product-card-child">
-                          <div class="card-media">
-                            <div class="card-media-child card-media-no-image">
-                              {{ 'product-4' | placeholder_svg_tag: 'placeholder-svg' }}
-                            </div>
-                          </div>
-                          <div class="card-information">
-                            <h2 class="card-heading product-grid-heading">
-                              <span>Product 4</span>
-                            </h2>
-                            <div class="card-pricing">
-                              <div class="price__regular">
-                                <span class="price-item price-item--regular">{{ 1999 | money }}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    {%- endif -%}
-                  </div>
-                </div>
-              </div>
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-
-        {%- if section.blocks.size > 1 -%}
-          <div class="shop-the-look__controls">
-            <div class="shop-the-look__progress-bar">
-              <div class="shop-the-look__progress-fill"></div>
-            </div>
-            <div class="shop-the-look__navigation">
-              <button type="button" class="shop-the-look__nav-button shop-the-look__nav-button--prev" aria-label="Previous slide">
-                {{ 'icon-arrow-prev.svg' | inline_asset_content }}
-              </button>
-              <button type="button" class="shop-the-look__nav-button shop-the-look__nav-button--next" aria-label="Next slide">
-                {{ 'icon-arrow-next.svg' | inline_asset_content }}
-              </button>
-            </div>
-          </div>
-        {%- endif -%}
-      </div>
+      {%- endif -%}
+      {%- if look_count > 0 -%}
+        <scroll-row class="scroll-row shop-the-look__row" data-desktop="row" style="--scroll-row-columns: 1; --scroll-row-item-width: 100%;">
+          <ul class="scroll-row__track" id="{{ track_id }}" role="list" tabindex="0" aria-label="{{ 'sections.shop_the_look.looks' | t }}">
+            {{ looks_html }}
+          </ul>
+          {%- if look_count > 1 -%}
+            {% render 'component-scroll-row-buttons', track_id: track_id %}
+          {%- endif -%}
+        </scroll-row>
+      {%- endif -%}
     </div>
-  </shop-the-look>
-</div>
+  </div>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "t:names.shop_the_look",
   "tag": "section",
-  "class": "section-shop-the-look",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_look" }],
   "settings": [
     {
-      "type": "header",
-      "content": "t:headers.section_settings"
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:settings.show_vendor",
+      "default": false
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
+      "label": "t:settings.colors",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:headers.section_padding"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "default": 48
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "t:general.heading",
-      "default": "Shop The Look"
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     },
     {
-      "type": "url",
-      "id": "view_all_url",
-      "label": "t:labels.view_all_link"
-    },
-    {
-      "type": "text",
-      "id": "view_all_text",
-      "label": "t:labels.view_all_text",
-      "default": "VIEW ALL"
-    },
-    {
-      "type": "header",
-      "content": "t:headers.product_card_settings"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_vendor",
-      "label": "t:labels.show_vendor",
-      "default": false
-    }
-  ],
-  "blocks": [
-    {
-      "type": "slide",
-      "name": "t:names.slide",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "t:labels.image"
-        },
-        {
-          "type": "header",
-          "content": "t:headers.products"
-        },
-        {
-          "type": "product",
-          "id": "product_1",
-          "label": "t:labels.product_1"
-        },
-        {
-          "type": "product",
-          "id": "product_2",
-          "label": "t:labels.product_2"
-        },
-        {
-          "type": "product",
-          "id": "product_3",
-          "label": "t:labels.product_3"
-        },
-        {
-          "type": "product",
-          "id": "product_4",
-          "label": "t:labels.product_4"
-        },
-        {
-          "type": "header",
-          "content": "t:headers.hotspot_1"
-        },
-        {
-          "type": "checkbox",
-          "id": "hotspot_1_enabled",
-          "label": "t:labels.enable_hotspot_1",
-          "default": false
-        },
-        {
-          "type": "textarea",
-          "id": "hotspot_1_text",
-          "label": "t:labels.tooltip_content",
-          "info": "t:info.text_to_display_when_hotspot_is_clicked"
-        },
-        {
-          "type": "range",
-          "id": "hotspot_1_horizontal",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.horizontal_position",
-          "default": 30
-        },
-        {
-          "type": "range",
-          "id": "hotspot_1_vertical",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.vertical_position",
-          "default": 30
-        },
-        {
-          "type": "header",
-          "content": "t:headers.hotspot_2"
-        },
-        {
-          "type": "checkbox",
-          "id": "hotspot_2_enabled",
-          "label": "t:labels.enable_hotspot_2",
-          "default": false
-        },
-        {
-          "type": "textarea",
-          "id": "hotspot_2_text",
-          "label": "t:labels.tooltip_content",
-          "info": "t:info.text_to_display_when_hotspot_is_clicked"
-        },
-        {
-          "type": "range",
-          "id": "hotspot_2_horizontal",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.horizontal_position",
-          "default": 50
-        },
-        {
-          "type": "range",
-          "id": "hotspot_2_vertical",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.vertical_position",
-          "default": 50
-        },
-        {
-          "type": "header",
-          "content": "t:headers.hotspot_3"
-        },
-        {
-          "type": "checkbox",
-          "id": "hotspot_3_enabled",
-          "label": "t:labels.enable_hotspot_3",
-          "default": false
-        },
-        {
-          "type": "textarea",
-          "id": "hotspot_3_text",
-          "label": "t:labels.tooltip_content",
-          "info": "t:info.text_to_display_when_hotspot_is_clicked"
-        },
-        {
-          "type": "range",
-          "id": "hotspot_3_horizontal",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.horizontal_position",
-          "default": 70
-        },
-        {
-          "type": "range",
-          "id": "hotspot_3_vertical",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.vertical_position",
-          "default": 40
-        },
-        {
-          "type": "header",
-          "content": "t:headers.hotspot_4"
-        },
-        {
-          "type": "checkbox",
-          "id": "hotspot_4_enabled",
-          "label": "t:labels.enable_hotspot_4",
-          "default": false
-        },
-        {
-          "type": "textarea",
-          "id": "hotspot_4_text",
-          "label": "t:labels.tooltip_content",
-          "info": "t:info.text_to_display_when_hotspot_is_clicked"
-        },
-        {
-          "type": "range",
-          "id": "hotspot_4_horizontal",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.horizontal_position",
-          "default": 60
-        },
-        {
-          "type": "range",
-          "id": "hotspot_4_vertical",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.vertical_position",
-          "default": 70
-        }
-      ]
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     }
   ],
   "presets": [
     {
       "name": "t:names.shop_the_look",
       "blocks": [
-        {
-          "type": "slide"
-        },
-        {
-          "type": "slide"
-        }
+        { "type": "heading", "settings": { "heading": "t:sections.shop_the_look.preset_heading" } },
+        { "type": "_look" }
       ]
     }
   ]

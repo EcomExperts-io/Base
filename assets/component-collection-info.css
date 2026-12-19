@@ -1,0 +1,285 @@
+/* =============================================================================
+   Collection info
+   The list of a collection page and of the search page: the bar with the
+   count and the sort field, the filters beside the cards or in the bar, the
+   empty state.
+   Markup is sections/collection.liquid and sections/search.liquid; behaviour
+   is assets/component-collection-info.js. The filters themselves are
+   assets/component-filters.css.
+   ============================================================================= */
+
+.collection-info {
+  --collection-info-filters: 26rem;
+  --collection-info-gap: 1.6rem;
+  --collection-info-column-gap: 4.8rem;
+
+  display: block; /* <collection-info> is a custom element. */
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --collection-info-gap: 2.4rem;
+  }
+}
+
+/* Bar
+   The button that opens the drawer, the filters in the horizontal layout,
+   the count and the sort field, between two thin lines.
+   ========================================================================== */
+.results-bar {
+  --results-bar-space: 1.2rem;
+  --results-bar-gap: 1.2rem;
+  --results-bar-badge: 1.8rem;
+}
+
+.results-bar__inner {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--results-bar-gap);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--results-bar-space);
+  border-block: var(--rule-thin) solid var(--color-line);
+}
+
+.results-bar__open {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  padding-inline: 1.4rem;
+  border: var(--rule-thin) solid var(--color-text);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
+  }
+}
+
+.results-bar__open:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* How many filters are chosen: a small filled circle. */
+.results-bar__badge {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--results-bar-badge);
+  block-size: var(--results-bar-badge);
+  padding-inline: 0.4rem;
+  border-radius: calc(var(--results-bar-badge) / 2);
+  font-size: var(--type-size-note);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.results-bar__count {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--type-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* Focus lands here after a page change or a removed filter. It is not a control, so the ring is drawn close. */
+.results-bar__count:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--rule-focus);
+}
+
+.results-bar__sort:empty {
+  display: none;
+}
+
+/* Horizontal layout: "Filter" and the dropdowns lead the bar. */
+.results-bar__filters {
+  display: none;
+}
+
+@media screen and (min-width: 990px) {
+  .results-bar__filters {
+    display: flex;
+    flex: 1;
+    gap: 1.2rem;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /* With the dropdowns in front, the count follows them and the sort field closes the row. */
+  .collection-info--horizontal .results-bar__count {
+    margin-inline-start: 0;
+  }
+}
+
+.results-bar__filters-label {
+  flex: none;
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
+
+.results-bar__groups {
+  display: block; /* <disclosure-group> is a custom element. */
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Sidebar and horizontal layouts: below 990px the filters and the sort field are in the drawer, and the button opens it. */
+.collection-info--sidebar .results-bar__sort,
+.collection-info--horizontal .results-bar__sort {
+  display: none;
+
+  @media screen and (min-width: 990px) {
+    display: block;
+  }
+}
+
+.collection-info--sidebar .results-bar__open,
+.collection-info--horizontal .results-bar__open {
+  @media screen and (min-width: 990px) {
+    display: none;
+  }
+}
+
+/* Drawer layout: the sort field is in the drawer at every width. */
+.collection-info--drawer .results-bar__sort {
+  display: none;
+}
+
+/* Scripts off: nothing can open the drawer, so the sidebar and horizontal layouts show their filters and their sort field in the page at every width, and the button that would open the drawer goes. The drawer layout keeps its button: its form is inside the closed drawer. */
+@media (scripting: none) {
+  .collection-info--sidebar .results-bar__open,
+  .collection-info--horizontal .results-bar__open {
+    display: none;
+  }
+
+  .collection-info--sidebar .results-bar__sort,
+  .collection-info--sidebar .collection-info__filters,
+  .collection-info--horizontal .results-bar__sort {
+    display: block;
+  }
+
+  .collection-info--horizontal .results-bar__filters {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* Body
+   The filters beside the cards from 990px.
+   ========================================================================== */
+.collection-info__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--collection-info-gap);
+  /* A flex wrapper cancels the container's stretch: say its width. */
+  inline-size: 100%;
+
+  @media screen and (min-width: 990px) {
+    flex-direction: row;
+    gap: var(--collection-info-column-gap);
+    align-items: flex-start;
+  }
+}
+
+.collection-info__filters {
+  display: none;
+
+  @media screen and (min-width: 990px) {
+    display: block;
+    flex: 0 0 var(--collection-info-filters);
+    min-inline-size: 0;
+  }
+}
+
+.collection-info__filters-heading {
+  margin: 0;
+  padding-block-end: 1.2rem;
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--type-size-small);
+  font-weight: var(--type-label-weight);
+  line-height: 1.2;
+}
+
+.collection-info__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--collection-info-gap);
+  min-inline-size: 0;
+}
+
+/* The tags of the chosen filters show from 750px; on a phone the drawer holds the choices. */
+.collection-info__tags {
+  display: none;
+
+  @media screen and (min-width: 750px) {
+    display: block;
+  }
+}
+
+.collection-info__tags:not(:has(.filter-tags)) {
+  display: none;
+}
+
+/* While a change loads, the list is dimmed and says it is busy. */
+.collection-info__results[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+/* Empty state
+   ========================================================================== */
+.results-empty {
+  --results-empty-padding: 2.4rem;
+  --results-empty-gap: 1.6rem;
+  --results-empty-text: var(--type-size-body);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--results-empty-gap);
+  align-items: flex-start;
+  padding: var(--results-empty-padding);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+
+  @media screen and (min-width: 750px) {
+    --results-empty-padding: 3.2rem;
+  }
+}
+
+.results-empty__heading {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1.2;
+}
+
+.results-empty__text {
+  margin: 0;
+  font-size: var(--results-empty-text);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* Infinite scroll
+   The link to the next page, which <infinite-scroll> follows by itself.
+   ========================================================================== */
+.infinite-scroll {
+  --infinite-scroll-space: 2.4rem;
+
+  display: flex; /* <infinite-scroll> is a custom element. */
+  justify-content: center;
+  margin-block-start: var(--infinite-scroll-space);
+}
+
+.infinite-scroll:empty {
+  display: none;
+}

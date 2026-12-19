@@ -1,0 +1,53 @@
+{% doc %}
+  Links to the store's social profiles, one icon in a square each, for
+  every network that has a URL in the theme's Social media settings. Renders
+  nothing when none is set.
+
+  Adding a network takes three things with the same handle: a
+  `social_<handle>` theme setting, an `icon-<handle>.svg` asset and a
+  `social.<handle>` translation.
+
+
+  @example
+  {% render 'component-social-links' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no network set (nothing), one, all nine (the squares wrap).
+{%- endcomment -%}
+
+{%- liquid
+  assign networks = 'facebook,instagram,youtube,tiktok,twitter,pinterest,snapchat,tumblr,vimeo' | split: ','
+  assign has_links = false
+
+  for network in networks
+    assign setting_id = 'social_' | append: network
+    if settings[setting_id] != blank
+      assign has_links = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_links -%}
+  {{ 'component-social-links.css' | asset_url | stylesheet_tag }}
+
+  <ul class="social-links" role="list">
+    {%- for network in networks -%}
+      {%- liquid
+        assign setting_id = 'social_' | append: network
+        assign profile_url = settings[setting_id]
+        assign icon_file = 'icon-' | append: network | append: '.svg'
+        assign name_key = 'social.' | append: network
+      -%}
+      {%- if profile_url != blank -%}
+        <li class="social-links__item">
+          <a href="{{ profile_url | escape }}" class="social-links__link" rel="noopener">
+            {{- icon_file | inline_asset_content -}}
+            <span class="visually-hidden">{{ name_key | t }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

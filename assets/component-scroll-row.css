@@ -1,0 +1,132 @@
+/* =============================================================================
+   Scroll row
+   ============================================================================= */
+
+/**
+ * A row of items that swipes sideways and stops at each item's start. On a
+ * phone it runs to the screen's edges; from 750px it either becomes a grid
+ * (data-desktop="grid") or stays a row that shows --scroll-row-columns items
+ * at a time, with back and next buttons (data-desktop="row"). The buttons
+ * show only while the row overflows. Markup is snippets/component-scroll-row-buttons.liquid
+ * inside the caller's <scroll-row>; behaviour is assets/component-scroll-row.js.
+ *
+ * The caller sets --scroll-row-columns (items across from 990px) and may
+ * set --scroll-row-item-width (an item's width on a phone).
+ */
+.scroll-row {
+  --scroll-row-gap: 1.6rem;
+  --scroll-row-item-width: 30rem;
+  --scroll-row-foot: 1.6rem;
+  --scroll-row-bleed: min(var(--container-gutter), 2.4rem);
+  --scroll-row-controls-gap: 0.8rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--scroll-row-controls-gap);
+
+  @media screen and (min-width: 750px) {
+    --scroll-row-gap: 2.4rem;
+  }
+}
+
+.scroll-row__track {
+  /* Holds the items' visually hidden text: positioned from outside, it would escape the clipping and widen the page. */
+  position: relative;
+  display: flex;
+  gap: var(--scroll-row-gap);
+  margin-block: 0;
+  margin-inline: calc(-1 * var(--scroll-row-bleed));
+  padding-block: 0 var(--scroll-row-foot);
+  padding-inline: var(--scroll-row-bleed);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--scroll-row-bleed);
+}
+
+/* Every child of the track is an item; the caller's own list items need no extra class. */
+.scroll-row__track > * {
+  flex: 0 0 min(var(--scroll-row-item-width), 100%);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media screen and (min-width: 750px) {
+  .scroll-row[data-desktop='grid'] .scroll-row__track {
+    display: grid;
+    grid-template-columns: repeat(min(var(--scroll-row-columns, 3), 2), minmax(0, 1fr));
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .scroll-row[data-desktop='row'] .scroll-row__track {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+
+  .scroll-row[data-desktop='row'] .scroll-row__track > * {
+    flex-basis: calc((100% - (min(var(--scroll-row-columns, 3), 3) - 1) * var(--scroll-row-gap)) / min(var(--scroll-row-columns, 3), 3));
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .scroll-row[data-desktop='grid'] .scroll-row__track {
+    grid-template-columns: repeat(var(--scroll-row-columns, 3), minmax(0, 1fr));
+  }
+
+  .scroll-row[data-desktop='row'] .scroll-row__track > * {
+    flex-basis: calc((100% - (var(--scroll-row-columns, 3) - 1) * var(--scroll-row-gap)) / var(--scroll-row-columns, 3));
+  }
+}
+
+/* The buttons sit under the row, at its end. Hidden until the script finds the row overflowing. */
+.scroll-row__controls {
+  display: none;
+  justify-content: flex-end;
+  gap: var(--scroll-row-controls-gap);
+}
+
+.scroll-row[data-overflow] .scroll-row__controls {
+  display: flex;
+}
+
+@media screen and (min-width: 750px) {
+  .scroll-row[data-desktop='grid'] .scroll-row__controls {
+    display: none;
+  }
+}
+
+.scroll-row__button {
+  --scroll-row-button-size: 4.4rem;
+
+  display: inline-grid;
+  place-items: center;
+  width: var(--scroll-row-button-size);
+  height: var(--scroll-row-button-size);
+  padding: 0;
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.scroll-row__button:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.scroll-row__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.scroll-row__icon {
+  --scroll-row-icon-size: 1.8rem;
+
+  width: var(--scroll-row-icon-size);
+  height: var(--scroll-row-icon-size);
+}

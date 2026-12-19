@@ -1,0 +1,239 @@
+{% doc %}
+  The filters of a collection or of search results, as one form: a group per
+  filter that opens and closes, each a list of tick boxes or the two price
+  fields. The filters and their values are Shopify's own (`results.filters`,
+  which the merchant sets up in Search & Discovery); nothing here names one.
+
+  The form is rendered once. `<collection-info>`
+  (assets/component-collection-info.js) applies a change with no page load,
+  re-renders the groups inside `[data-filters-groups]`, and, in the sidebar
+  and horizontal layouts, moves the form into the drawer below 990px. With
+  scripts off the "Apply" button sends the form as an ordinary request.
+
+  The first three groups start open, and so does any group with a chosen
+  value, unless `closed` is set: in the horizontal layout each group is a
+  dropdown, and a dropdown starts closed. A list longer than ten values
+  starts short inside `<show-more>`.
+  The caller loads assets/component-filters.css and
+  assets/component-show-more.js.
+
+  @param {object} results - `collection` or `search`: anything with `filters`
+  @param {string} section_id - The section's id, which scopes every id here
+  @param {string} action - Where the form is sent with scripts off: the collection's or the search page's address
+  @param {string} [terms] - The search terms, kept through a change on the search page
+  @param {string} [types] - The kinds of result the search asked for ('product,article,page'), kept the same way
+  @param {boolean} [closed] - Every group starts closed (the horizontal layout's dropdowns)
+
+  @example
+  {% render 'component-filters', results: collection, section_id: section.id, action: collection.url %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no filters (renders nothing), a list of two values, a list of
+  seventeen (show more), a value that matches nothing (mute, cannot be ticked),
+  a price range with and without a chosen end, a swatch filter with a colour
+  and with a picture, a filter with no values (left out), a label of forty
+  characters (wraps beside its count).
+{%- endcomment -%}
+
+{%- liquid
+  assign show_more_from = 10
+  assign more_text = 'actions.show_more' | t
+  assign less_text = 'actions.show_less' | t
+  assign group_number = 0
+-%}
+
+{%- if results.filters.size > 0 -%}
+  <form
+    id="FiltersForm-{{ section_id }}"
+    class="filters"
+    action="{{ action }}"
+    method="get"
+    data-filters-form
+  >
+    {%- if terms != blank -%}
+      <input type="hidden" name="q" value="{{ terms | escape }}">
+    {%- endif -%}
+    {%- if types != blank -%}
+      <input type="hidden" name="type" value="{{ types | escape }}">
+    {%- endif -%}
+
+    <div class="filters__groups" id="FiltersGroups-{{ section_id }}" data-filters-groups>
+      {%- for filter in results.filters -%}
+        {%- liquid
+          assign is_price = false
+          if filter.type == 'price_range'
+            assign is_price = true
+          endif
+          if is_price == false and filter.values.size == 0
+            continue
+          endif
+
+          assign group_number = group_number | plus: 1
+          assign chosen = filter.active_values.size
+          if is_price
+            assign chosen = 0
+            if filter.min_value.value != null or filter.max_value.value != null
+              assign chosen = 1
+            endif
+          endif
+        -%}
+        <details
+          class="filters__group"
+          data-filter-group="{{ filter.param_name | escape }}"
+          {% unless closed %}
+            {% if group_number <= 3 or chosen > 0 %}
+              open
+            {% endif %}
+          {% endunless %}
+        >
+          <summary class="filters__summary">
+            <span class="filters__label">
+              {{- filter.label | escape -}}
+              {%- if chosen > 0 and is_price == false -%}
+                <span class="visually-hidden">{{ 'filters.chosen_count' | t: count: chosen }}</span>
+              {%- endif -%}
+            </span>
+            {%- if chosen > 0 and is_price == false -%}
+              <span class="filters__chosen" aria-hidden="true" data-verify-mask>{{ chosen }}</span>
+            {%- endif -%}
+            <span class="filters__sign" aria-hidden="true"></span>
+          </summary>
+
+          {%- if is_price -%}
+            {%- liquid
+              assign price_max = filter.range_max | divided_by: 100.0 | ceil
+              assign price_highest = filter.range_max | money
+              # The address takes a price in the currency's whole units. A whole amount prints without ".0".
+              assign price_from = ''
+              if filter.min_value.value != null
+                assign price_from = filter.min_value.value | divided_by: 100.0
+                assign price_cents = filter.min_value.value | modulo: 100
+                if price_cents == 0
+                  assign price_from = filter.min_value.value | divided_by: 100
+                endif
+              endif
+              assign price_to = ''
+              if filter.max_value.value != null
+                assign price_to = filter.max_value.value | divided_by: 100.0
+                assign price_cents = filter.max_value.value | modulo: 100
+                if price_cents == 0
+                  assign price_to = filter.max_value.value | divided_by: 100
+                endif
+              endif
+              assign currency_symbol = cart.currency.symbol
+            -%}
+            <div class="filters__price">
+              <div class="filters__price-fields">
+                <div class="filters__price-field">
+                  <label class="filters__price-label" for="FilterPriceFrom-{{ section_id }}">
+                    {{- 'filters.price_from_currency' | t: currency: currency_symbol -}}
+                  </label>
+                  <input
+                    id="FilterPriceFrom-{{ section_id }}"
+                    class="filters__input"
+                    type="number"
+                    inputmode="decimal"
+                    name="{{ filter.min_value.param_name }}"
+                    min="0"
+                    max="{{ price_max }}"
+                    step="any"
+                    placeholder="0"
+                    {% if price_from != blank %}
+                      value="{{ price_from }}"
+                    {% endif %}
+                    data-filters-control
+                  >
+                </div>
+                <div class="filters__price-field">
+                  <label class="filters__price-label" for="FilterPriceTo-{{ section_id }}">
+                    {{- 'filters.price_to_currency' | t: currency: currency_symbol -}}
+                  </label>
+                  <input
+                    id="FilterPriceTo-{{ section_id }}"
+                    class="filters__input"
+                    type="number"
+                    inputmode="decimal"
+                    name="{{ filter.max_value.param_name }}"
+                    min="0"
+                    max="{{ price_max }}"
+                    step="any"
+                    placeholder="{{ price_max }}"
+                    {% if price_to != blank %}
+                      value="{{ price_to }}"
+                    {% endif %}
+                    data-filters-control
+                  >
+                </div>
+              </div>
+              <p class="filters__note" data-verify-mask>
+                {{- 'filters.price_highest' | t: price: price_highest -}}
+              </p>
+            </div>
+          {%- else -%}
+            <show-more
+              class="filters__values"
+              data-key="filter-{{ section_id }}-{{ filter.param_name | escape }}"
+              data-more-text="{{ more_text }}"
+              data-less-text="{{ less_text }}"
+            >
+              {%- for value in filter.values -%}
+                <label
+                  class="filters__value"
+                  {% if forloop.index > show_more_from %}
+                    data-show-more-item
+                  {% endif %}
+                >
+                  <input
+                    id="Filter-{{ section_id }}-{{ group_number }}-{{ forloop.index }}"
+                    class="filters__box"
+                    type="checkbox"
+                    name="{{ value.param_name }}"
+                    value="{{ value.value | escape }}"
+                    {% if value.active %}
+                      checked
+                    {% endif %}
+                    {% if value.count == 0 and value.active == false %}
+                      disabled
+                    {% endif %}
+                    data-filters-control
+                  >
+                  {%- if filter.presentation == 'swatch' and value.swatch != blank -%}
+                    <span
+                      class="filters__swatch"
+                      style="
+                        {%- if value.swatch.image != blank -%}
+                          --filters-swatch-image: url({{ value.swatch.image | image_url: width: 88 }});
+                        {%- elsif value.swatch.color != blank -%}
+                          --filters-swatch: {{ value.swatch.color }};
+                        {%- endif -%}
+                      "
+                    ></span>
+                  {%- elsif filter.presentation == 'image' and value.image != blank -%}
+                    <span
+                      class="filters__swatch"
+                      style="--filters-swatch-image: url({{ value.image | image_url: width: 88 }});"
+                    ></span>
+                  {%- endif -%}
+                  <span class="filters__name" data-verify-mask>{{ value.label | escape }}</span>
+                  <span class="filters__count" aria-hidden="true" data-verify-mask>{{ value.count }}</span>
+                  <span class="visually-hidden">{{ 'filters.results_count' | t: count: value.count }}</span>
+                </label>
+              {%- endfor -%}
+
+              {%- if filter.values.size > show_more_from -%}
+                <button type="button" class="filters__more" aria-expanded="false" data-show-more-toggle>
+                  <span data-show-more-label>{{ more_text }}</span>
+                </button>
+              {%- endif -%}
+            </show-more>
+          {%- endif -%}
+        </details>
+      {%- endfor -%}
+    </div>
+
+    <noscript>
+      <button type="submit" class="button button--full filters__apply">{{ 'filters.apply' | t }}</button>
+    </noscript>
+  </form>
+{%- endif -%}

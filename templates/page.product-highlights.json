@@ -7,65 +7,183 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "product_highlights_gUaG6E": {
-      "type": "product-highlights",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "feature_f8LrHp": {
-          "type": "feature",
+        "label_1_text_1": {
+          "type": "text",
           "settings": {
-            "text": "Feature text"
+            "text": "<p>Picture on the right</p>",
+            "style": "label"
           }
         },
-        "feature_R8xqLd": {
-          "type": "feature",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "text": "Feature text"
-          }
-        },
-        "feature_7naTQ3": {
-          "type": "feature",
-          "settings": {
-            "text": "Feature text"
-          }
-        },
-        "feature_fb6KKM": {
-          "type": "feature",
-          "settings": {
-            "text": "Feature text"
+            "text": "<p>Setting: Image position, right.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "feature_f8LrHp",
-        "feature_R8xqLd",
-        "feature_7naTQ3",
-        "feature_fb6KKM"
-      ],
-      "name": "Product Highlights",
-      "settings": {
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40,
-        "title": "Product Highlights Title",
-        "description": "Product Highlights description will appear here."
-      }
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
     },
-    "link_readme_product_highlights_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "variant_1": {
+      "type": "product-highlights",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/product-highlights.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6035.jpg",
+        "image_position": "right"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Why it lasts",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Four things we never cut corners on.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the collection",
+            "link": "shopify://collections/luxury-pret",
+            "style": "primary"
+          }
+        },
+        "variant_1_highlight_4": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Natural fibres"
+          }
+        },
+        "variant_1_highlight_5": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Reinforced seams"
+          }
+        },
+        "variant_1_highlight_6": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Made in small batches"
+          }
+        },
+        "variant_1_highlight_7": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Free repairs for a year"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_button_3",
+        "variant_1_highlight_4",
+        "variant_1_highlight_5",
+        "variant_1_highlight_6",
+        "variant_1_highlight_7"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, left.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "product-highlights",
+      "settings": {
+        "image": "shopify://shop_images/2014_10_25_Lana_Look1_0009.jpg",
+        "image_position": "left",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "In short",
+            "size": "medium"
+          }
+        },
+        "variant_2_highlight_2": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Easy fit"
+          }
+        },
+        "variant_2_highlight_3": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Machine washable"
+          }
+        },
+        "variant_2_highlight_4": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Ships in 2 days"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_highlight_2",
+        "variant_2_highlight_3",
+        "variant_2_highlight_4"
+      ]
     }
   },
   "order": [
-    "product_highlights_gUaG6E",
-     "link_readme_product_highlights_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

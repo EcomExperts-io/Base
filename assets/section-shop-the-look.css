@@ -1,405 +1,150 @@
-/* Shop The Look Section */
+/* =============================================================================
+   Shop the look
+   ============================================================================= */
 
+/**
+ * Words, then a row of looks: each a large picture with numbered dots on
+ * it, beside the cards of its products. Markup is
+ * sections/shop-the-look.liquid, blocks/_look.liquid and
+ * blocks/_look-product.liquid; the row is assets/component-scroll-row.css
+ * and a card assets/component-product-card.css.
+ *
+ * A dot and its card take the same number from two CSS counters that the
+ * look resets, so they match without markup. Below 750px the picture sits
+ * above two cards across; from 750px the picture and the cards are two
+ * columns.
+ */
 .shop-the-look {
-  overflow: hidden;
-}
+  --shop-the-look-gap: 2.4rem;
+  --shop-the-look-head-gap: 1.6rem;
+  --shop-the-look-stage-gap: 1.6rem;
+  --shop-the-look-products-gap: 1.6rem;
+  --shop-the-look-picture-ratio: 4 / 5;
+  --shop-the-look-dot: 2.8rem;
+  --shop-the-look-number: 2.4rem;
 
-.shop-the-look__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  gap: 1rem;
-}
-
-.shop-the-look__heading {
-  margin: 0;
-  font-size: 3.2rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.shop-the-look__view-all {
-  font-size: 1.6rem;
-  font-weight: 400;
-  color: rgb(var(--color-foreground));
-}
-
-
-
-/* Slider Container */
-.shop-the-look__slider {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-/* Hide slides before Swiper initializes */
-.shop-the-look__slider:not(.swiper-initialized) .swiper-slide:not(:first-child) {
-  display: none;
-}
-
-.shop-the-look__slide {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-@media screen and (min-width: 990px) {
-  .shop-the-look__slide {
-    grid-template-columns: 1fr 1fr;
-    gap: 1.6rem;
+  @media screen and (min-width: 750px) {
+    --shop-the-look-gap: 3.2rem;
+    --shop-the-look-stage-gap: 3.2rem;
+    --shop-the-look-products-gap: 2.4rem;
   }
-
 }
 
-/* Image Container with Hotspots */
-.shop-the-look__image-container {
-  position: relative;
-  width: 100%;
-  height: 75%;
-  overflow: hidden;
-  border-radius: 12px;
-  background-color: rgb(var(--color-background));
-}
-
-.shop-the-look__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.shop-the-look__image-placeholder {
-  width: 100%;
-  height: 100%;
+.shop-the-look__inner {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(var(--color-foreground), 0.1);
+  flex-direction: column;
+  gap: var(--shop-the-look-gap);
 }
 
+.shop-the-look__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--shop-the-look-head-gap);
+}
 
-/* Hotspots */
-.shop-the-look__hotspots {
+.shop-the-look__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shop-the-look-head-gap);
+  min-inline-size: 0;
+}
+
+.shop-the-look__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shop-the-look-head-gap);
+}
+
+/* <scroll-row> is a custom element; its own stylesheet sets its display. */
+.shop-the-look__look {
+  counter-reset: look-dot look-card;
+}
+
+.shop-the-look__stage {
+  display: grid;
+  gap: var(--shop-the-look-stage-gap);
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.shop-the-look__picture {
+  position: relative;
+  aspect-ratio: var(--shop-the-look-picture-ratio);
+}
+
+.shop-the-look__picture > .picture {
+  block-size: 100%;
+}
+
+.shop-the-look__dots {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   pointer-events: none;
 }
 
-.shop-the-look__hotspot {
+/* A numbered dot, centred on the point the merchant set. */
+.shop-the-look__dot {
   position: absolute;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
-  z-index: 2;
-}
-
-.shop-the-look__hotspot-trigger {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.shop-the-look__hotspot-dot {
-  position: absolute;
-  width: 1.8rem;
-  height: 1.8rem;
+  inset-inline-start: var(--dot-x, 50%);
+  inset-block-start: var(--dot-y, 50%);
+  display: grid;
+  place-items: center;
+  inline-size: var(--shop-the-look-dot);
+  block-size: var(--shop-the-look-dot);
+  border: var(--rule-control) solid var(--color-surface);
   border-radius: 50%;
-  background-color: rgb(var(--color-background));
-  z-index: 2;
-  transition: transform 0.3s ease;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+  translate: -50% -50%;
+  counter-increment: look-dot;
 }
 
-.shop-the-look__hotspot-pulse {
-  position: absolute;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background-color: rgb(var(--color-foreground));
-  opacity: 0.2;
-  animation: hotspot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.shop-the-look__dot::before {
+  content: counter(look-dot);
 }
 
-.shop-the-look__hotspot-icon {
-  position: absolute;
-  width: 1.4rem;
-  height: 1.4rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 3;
-  color: rgb(var(--color-foreground));
-}
-
-.card-media-no-image {
-  background-color: rgba(var(--color-foreground), 0.1);
-  border-radius: 12px;
-}
-
-@keyframes hotspot-pulse {
-
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.2;
-  }
-
-  50% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-}
-
-.shop-the-look__hotspot-trigger:hover .shop-the-look__hotspot-dot {
-  transform: scale(1.2);
-}
-
-.shop-the-look__hotspot-trigger:focus {
-  outline: 2px solid rgb(var(--color-foreground));
-  outline-offset: 2px;
-}
-
-/* Hotspot active state */
-.shop-the-look__hotspot.is-active .shop-the-look__hotspot-pulse {
-  animation: none;
-  opacity: 0;
-}
-
-.shop-the-look__hotspot.is-active .shop-the-look__hotspot-dot {
-  transform: scale(1.2);
-}
-
-/* Tooltip */
-.shop-the-look__hotspot-tooltip {
-  position: absolute;
-  top: calc(100% + 0.75rem);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 280px;
-  background-color: rgb(var(--color-background));
-  border: 1px solid rgba(var(--color-foreground), 0.15);
-  border-radius: 8px;
-  padding: 1rem 1.5rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  opacity: 0;
+/* A product with "Show dot" off still counts (display: none would not), so the cards after it match their dots. */
+.shop-the-look__dot--hidden {
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
-  transform: translateX(-50%) translateY(-0.5rem);
-  z-index: 10;
 }
 
-.shop-the-look__hotspot-tooltip::before {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-bottom: 8px solid rgb(var(--color-background));
-  filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.05));
-}
-
-.shop-the-look__hotspot.is-active .shop-the-look__hotspot-tooltip {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
-.shop-the-look__hotspot-content {
-  color: rgb(var(--color-foreground));
-  font-size: 0.875rem;
-  line-height: 1.6;
-  text-align: center;
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
-}
-
-/* Shop The Look – scoped overrides from product card */
-.shop-the-look .quick-add-modal__toggle {
-  display: none;
-}
-
-.shop-the-look .product-card .card-media-child {
-  border-radius: 12px;
-}
-
-.shop-the-look h2.card-heading.product-grid-heading,
-.card__heading {
-  font-size: 1.6rem;
-}
-
-.shop-the-look .price__regular {
-  font-size: 1.4rem;
-  color: rgba(var(--color-foreground), 0.6);
-}
-
-.shop-the-look .card-media::before {
-  padding-bottom: 130%;
-}
-
-
-/* Responsive tooltip positioning */
-@media screen and (max-width: 749px) {
-  .shop-the-look__hotspot-tooltip {
-    max-width: 240px;
-    padding: 0.875rem 1.25rem;
-  }
-
-  .shop-the-look__hotspot-content {
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-}
-
-/* Products Grid */
 .shop-the-look__products {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--shop-the-look-products-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media screen and (min-width: 750px) {
-  .shop-the-look__products {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-}
-
-.shop-the-look__product-card {
-  width: 100%;
-}
-
-/* Controls Container */
-.shop-the-look__controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 2rem;
-  gap: 2rem;
-}
-
-/* Progress Bar */
-.shop-the-look__progress-bar {
-  flex: 1;
-  height: 2px;
-  background-color: rgba(var(--color-foreground), 0.15);
-  border-radius: 2px;
-  overflow: hidden;
+/* The card's number, at its top right corner (the card's own badges sit at the left), matching its dot. */
+.shop-the-look__product {
   position: relative;
+  min-inline-size: 0;
+  counter-increment: look-card;
 }
 
-.shop-the-look__progress-fill {
-  height: 100%;
-  background-color: rgb(var(--color-foreground));
-  width: 0%;
-  transition: width 0.3s ease;
+.shop-the-look__product::before {
+  content: counter(look-card);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--shop-the-look-number);
+  block-size: var(--shop-the-look-number);
+  border-start-end-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
 }
-
-/* Navigation */
-.shop-the-look__navigation {
-  display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.shop-the-look__nav-button {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  border: none;
-  background-color: rgb(var(--color-background));
-  color: rgb(var(--color-foreground));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-
-.shop-the-look__nav-button:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.shop-the-look__nav-button svg {
-  width: 2rem;
-  height: 2rem;
-  
-}
-
-/* Mobile adjustments */
-@media screen and (max-width: 749px) {
-  .shop-the-look__controls {
-    margin-top: 1.5rem;
-    gap: 1rem;
-  }
-
-  .shop-the-look__nav-button {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .shop-the-look__nav-button svg {
-    width: 1rem;
-    height: 1rem;
-  }
-}
-
-/* Swiper Overrides */
-.shop-the-look__slider .swiper-wrapper {
-  align-items: stretch;
-}
-
-.shop-the-look__slider .swiper-slide {
-  height: auto;
-}
-
-/* Mobile Adjustments */
-@media screen and (max-width: 990px) {
-  .shop-the-look__heading {
-    font-size: 2.8rem;
-  }
-
-  .shop-the-look__slide {
-    gap: 1.5rem;
-  }
-
-  .shop-the-look__image-container {
-    aspect-ratio: 1;
-    height: 100%;
-  }
-
-  .shop-the-look__hotspot {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .shop-the-look__hotspot-dot {
-    width: 1.8rem;
-    height: 1.8rem;
-   
-  }
-
-  .shop-the-look__hotspot-pulse {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-}
-

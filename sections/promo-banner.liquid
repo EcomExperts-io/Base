@@ -1,218 +1,176 @@
-{% comment %} /sections/promo-banner.liquid {% endcomment %}
+{%- comment -%}
+  One product put forward: its title, its price, a few words and a link to
+  it, beside a large picture. For the home page or a landing page, when a
+  whole buy box (Featured product) is more than the moment needs.
 
+  The title, the price and the link come from the product; the words are
+  text blocks, in the order the merchant put them. The picture is the one
+  chosen in "Image", or else the product's own; "Image fit" crops it to the
+  frame or shows it whole.
+
+  The picture comes first in the markup, so a phone meets it first; from
+  750px "Image position" sets its side. With no product the theme editor
+  shows a line saying what to choose and the storefront shows nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-price.css' | asset_url | stylesheet_tag }}
 {{ 'section-promo-banner.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-
-  .section-{{ section.id }}-icon-size {
-    --selling-points-icon-size: {{ section.settings.icon_size }}px;
-  }
-{%- endstyle -%}
-
 {%- liquid
-  assign image_placement = section.settings.image_placement
-  assign image_height = section.settings.image_height
-  assign image_fit = section.settings.image_fit
-  assign image_position = section.settings.image_position
-  assign button_background_color = section.settings.button_background_color
-  assign button_text_color = section.settings.button_text_color
-  assign product = section.settings.product
-  assign custom_image = section.settings.custom_image
+  assign promo_product = section.settings.product
+  assign promo_image = section.settings.image | default: promo_product.featured_media.preview_image
+  assign promo_fit = 'fill'
+  if section.settings.image_fit == 'contain'
+    assign promo_fit = 'whole'
+  endif
 -%}
 
-{%- liquid
-  assign product_title = product.title
-  assign product_description = product.description | strip_html | truncatewords: 20
-  assign product_price = product.price_min | money
-  assign product_url = product.url
-  assign product_image = custom_image | default: product.featured_image
--%}
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- assign blocks_check = blocks_html | strip -%}
 
-<div
-  class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding"
-  style="
-    --promo-banner-image-placement: {{ image_placement }};
-    --promo-banner-image-height: {{ image_height }}px;
-    --promo-banner-image-fit: {{ image_fit }};
-    --promo-banner-image-position: {{ image_position }};
-    --promo-banner-button-color: {{ button_background_color }};
-    --promo-banner-button-text-color: {{ button_text_color }};
-  "
->
-  <div class="page-width">
-    <div class="promo-banner__container">
-      <div class="promo-banner__content">
-        {%- if product_title != blank -%}
-          <h3 class="promo-banner__title">{{ product_title | escape }}</h3>
-        {% else %}
-          <h3 class="promo-banner__title">Promo Product's Title</h3>
-        {%- endif -%}
-
-        {%- if product_description != blank -%}
-          <p class="promo-banner__description">{{ product_description }}</p>
-        {% else %}
-          <p class="promo-banner__description">Promo Product's Description</p>
-        {%- endif -%}
-
-        {%- if product_price != blank -%}
-          <div class="promo-banner__price">{{ product_price }}</div>
-        {% else %}
-          <div class="promo-banner__price">$69.00</div>
-        {%- endif -%}
-
-        {%- if product_url != blank -%}
-          <a href="{{ product_url }}" class="promo-banner__button-link">
-            <span class="promo-banner__button">SHOP NOW</span>
-          </a>
-        {% else %}
-          <a href="{{ product_url }}" class="promo-banner__button-link">
-            <span class="promo-banner__button">SHOP NOW</span>
-          </a>
-        {%- endif -%}
+{%- if promo_product != blank or request.design_mode -%}
+  <div
+    class="promo-banner promo-banner--picture-{{ section.settings.image_position }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="promo-banner__inner container">
+      <div class="promo-banner__picture">
+        {% render 'component-picture',
+          image: promo_image,
+          fit: promo_fit,
+          ratio: 'auto',
+          sizes: '(min-width: 750px) 50vw, 100vw'
+        %}
       </div>
-
-      <div class="promo-banner__image-wrapper {% if product_image == blank %}blank{% endif %}">
-        {%- if product_image != blank -%}
-          <img
-            srcset="
-              {%- if product_image.width >= 300 -%}{{ product_image | image_url: width: 300 }} 300w,{%- endif -%}
-              {%- if product_image.width >= 600 -%}{{ product_image | image_url: width: 600 }} 600w,{%- endif -%}
-              {%- if product_image.width >= 900 -%}{{ product_image | image_url: width: 900 }} 900w,{%- endif -%}
-              {{ product_image | image_url }} {{ product_image.width }}w
-            "
-            src="{{ product_image | image_url: width: 600 }}"
-            sizes="(min-width: 750px) 50vw, 100vw"
-            alt="{{ product_image.alt | default: product_title | escape }}"
-            loading="lazy"
-            width="{{ product_image.width }}"
-            height="{{ product_image.height }}"
-            class="promo-banner__image"
-          >
+      <div class="promo-banner__words">
+        {%- if promo_product != blank -%}
+          <h2 class="promo-banner__title">
+            <a class="promo-banner__title-link" href="{{ promo_product.url }}">{{ promo_product.title | escape }}</a>
+          </h2>
+          {% render 'component-product-price', product: promo_product, price_class: 'price--large' %}
         {%- else -%}
-          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          <p class="promo-banner__empty">{{ 'sections.promo_banner.empty' | t }}</p>
+        {%- endif -%}
+        {%- if blocks_check != blank -%}
+          {{ blocks_html }}
+        {%- endif -%}
+        {%- if promo_product != blank and section.settings.button_label != blank -%}
+          <a class="button promo-banner__button" href="{{ promo_product.url }}">
+            {{- section.settings.button_label | escape -}}
+          </a>
         {%- endif -%}
       </div>
     </div>
   </div>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "t:names.promo_banner",
   "tag": "section",
-  "class": "promo-banner",
+  "blocks": [{ "type": "text" }],
   "settings": [
-    {
-      "type": "header",
-      "content": "t:headers.color_settings"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "header",
-      "content": "t:headers.product_settings"
-    },
     {
       "type": "product",
       "id": "product",
-      "label": "t:general.product",
-      "info": "t:info.select_a_product_to_display_its_title_price"
-    },
-    {
-      "type": "header",
-      "content": "t:headers.image_settings"
+      "label": "t:names.product"
     },
     {
       "type": "image_picker",
-      "id": "custom_image",
-      "label": "t:labels.custom_image",
-      "info": "t:info.optional_override_the_products_featured_image_with_a"
-    },
-    {
-      "type": "select",
-      "id": "image_placement",
-      "label": "t:labels.image_placement_desktop",
-      "options": [
-        { "value": "row", "label": "t:options.alignment.right" },
-        { "value": "row-reverse", "label": "t:options.alignment.left" }
-      ],
-      "default": "row",
-      "info": "t:info.on_mobile_image_will_always_appear_below_the"
-    },
-    {
-      "type": "range",
-      "id": "image_height",
-      "label": "t:labels.image_height",
-      "unit": "px",
-      "min": 400,
-      "max": 800,
-      "step": 50,
-      "default": 500
-    },
-    {
-      "type": "select",
-      "id": "image_fit",
-      "label": "t:labels.image_fit",
-      "options": [
-        { "label": "t:options.cover", "value": "cover" },
-        { "label": "t:options.contain", "value": "contain" }
-      ],
-      "default": "cover"
+      "id": "image",
+      "label": "t:settings.image",
+      "info": "t:sections.promo_banner.image_info"
     },
     {
       "type": "select",
       "id": "image_position",
-      "label": "t:labels.image_position",
+      "label": "t:settings.image_position",
       "options": [
-        { "label": "t:options.top", "value": "top" },
-        { "label": "t:options.alignment.center", "value": "center" },
-        { "label": "t:options.bottom", "value": "bottom" }
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
       ],
-      "default": "center"
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "t:sections.promo_banner.image_fit",
+      "options": [
+        { "value": "cover", "label": "t:options.fill" },
+        { "value": "contain", "label": "t:options.whole" }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:settings.button_label",
+      "info": "t:sections.promo_banner.button_label_info",
+      "default": "t:sections.promo_banner.default_button_label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:headers.spacing_settings"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:labels.padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:labels.padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     }
   ],
   "presets": [
     {
-      "name": "t:names.promo_banner"
+      "name": "t:names.promo_banner",
+      "blocks": [{ "type": "text", "settings": { "text": "t:sections.promo_banner.preset_text" } }]
     }
   ]
 }

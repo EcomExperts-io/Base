@@ -1,0 +1,104 @@
+{% doc %}
+  A heading over a heavy rule and the links of one menu, as a list. Made for
+  footer columns. Renders nothing until a menu with links is chosen.
+
+  With "Collapse on mobile" on, the list folds under its heading on a phone:
+  it is a native <details>, which <menu-fold> (block-menu.js) closes on a
+  phone and holds open from 750px, where the heading is no longer a control.
+  Without the script the list is simply open at every width.
+
+  The stylesheet tag sits inside the block's root, not before it: a section
+  that lays its blocks out with sibling selectors (first, last, next to)
+  needs the blocks to be each other's neighbours.
+
+  @example
+  {% content_for 'block', type: 'menu', id: 'menu' %}
+{% enddoc %}
+
+{%- liquid
+  assign menu = block.settings.menu
+  assign heading = block.settings.heading
+  assign fold = false
+  if block.settings.collapse_on_mobile and heading != blank
+    assign fold = true
+  endif
+-%}
+
+{%- if menu.links.size > 0 -%}
+  <nav
+    class="menu-block{% if fold %} menu-block--fold{% endif %}"
+    {% if heading != blank %}
+      aria-labelledby="MenuHeading-{{ block.id }}"
+    {% else %}
+      aria-label="{{ menu.title | escape }}"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {{ 'block-menu.css' | asset_url | stylesheet_tag }}
+
+    {%- capture list -%}
+      <ul class="menu-block__list" role="list">
+        {%- for link in menu.links -%}
+          <li>
+            <a
+              href="{{ link.url }}"
+              class="menu-block__link"
+              {% if link.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- link.title | escape -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endcapture -%}
+
+    {%- if fold -%}
+      <menu-fold class="menu-block__fold">
+        <details class="menu-block__details" open>
+          <summary class="menu-block__summary">
+            <h2 id="MenuHeading-{{ block.id }}" class="menu-block__heading">{{ heading }}</h2>
+            <span class="menu-block__sign" aria-hidden="true"></span>
+          </summary>
+          {{ list }}
+        </details>
+        <script src="{{ 'block-menu.js' | asset_url }}" type="module"></script>
+      </menu-fold>
+    {%- else -%}
+      {%- if heading != blank -%}
+        <h2 id="MenuHeading-{{ block.id }}" class="menu-block__heading menu-block__heading--ruled">{{ heading }}</h2>
+      {%- endif -%}
+      {{ list }}
+    {%- endif -%}
+  </nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.menu",
+  "tag": null,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:settings.menu",
+      "default": "footer"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.menu.default_quick_links"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse_on_mobile",
+      "label": "t:blocks.menu.collapse_on_mobile",
+      "info": "t:blocks.menu.the_links_fold_under_the_heading_on_a_info",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "t:names.menu" }]
+}
+{% endschema %}

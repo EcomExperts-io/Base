@@ -1,0 +1,210 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Equal halves, panel on the right</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Layout, equal. Panel position, right.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "text-with-panel",
+      "settings": {
+        "layout": "equal",
+        "panel_position": "right"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Size and fit",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our sizes run true. If you are between two, take the larger.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_collapsible_row_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How to measure",
+            "content": "<p>Measure around the fullest part of the chest.</p>"
+          }
+        },
+        "variant_1_panel_4": {
+          "type": "panel",
+          "settings": {
+            "heading": "Need help?"
+          },
+          "blocks": {
+            "variant_1_panel_4_spec_row_1": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Sizes",
+                "value": "XS to XL"
+              }
+            },
+            "variant_1_panel_4_spec_row_2": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Fit",
+                "value": "True to size"
+              }
+            },
+            "variant_1_panel_4_button_3": {
+              "type": "button",
+              "settings": {
+                "label": "Contact us",
+                "link": "shopify://pages/contact",
+                "style": "secondary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_panel_4_spec_row_1",
+            "variant_1_panel_4_spec_row_2",
+            "variant_1_panel_4_button_3"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_collapsible_row_3",
+        "variant_1_panel_4"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wide text, panel on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Layout, wide. Panel position, left.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "text-with-panel",
+      "settings": {
+        "layout": "wide",
+        "panel_position": "left",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Care",
+            "size": "medium"
+          }
+        },
+        "variant_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wash cold, dry flat, and your pieces will last for years.</p>",
+            "style": "body"
+          }
+        },
+        "variant_2_panel_3": {
+          "type": "panel",
+          "settings": {
+            "heading": "Care at a glance"
+          },
+          "blocks": {
+            "variant_2_panel_3_spec_row_1": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Wash",
+                "value": "Cold"
+              }
+            },
+            "variant_2_panel_3_spec_row_2": {
+              "type": "spec-row",
+              "settings": {
+                "label": "Dry",
+                "value": "Flat"
+              }
+            }
+          },
+          "block_order": [
+            "variant_2_panel_3_spec_row_1",
+            "variant_2_panel_3_spec_row_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_text_2",
+        "variant_2_panel_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
+  ]
+}

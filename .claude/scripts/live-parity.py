@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""live-parity.py — compare a section (or a page) on LIVE against OURS, pixel for pixel, in headless Chrome.
+"""live-parity.py — compare a section (or a page) on a REFERENCE against OURS, pixel for pixel, in headless Chrome.
+
+The reference ("live" in the option names) is any URL or a local HTML file, such as a design in designs/.
 
 Usage: live-parity.py <subcommand> [options]   (`--help` on a subcommand lists its options; all write report.json/.md + PNGs to --out)
   section      section box, element inventory (boxes + computed styles, paired live<->ours), pixel diff per width
-  regress      `section`, but the "live" side is the QA-approved main theme (--main-theme <id>)
+  regress      `section`, but the reference side is another theme on the same store (--main-theme <id>)
   page         every top-level .shopify-section: top/height per side, first divergence, full-page diff
   states       replay steps (hover/click/scroll/wait/press/eval) on both sides, then compare the section
   hoverstyles  force :hover / :focus-visible / :active on every interactive element, compare the deltas
@@ -11,7 +13,8 @@ Usage: live-parity.py <subcommand> [options]   (`--help` on a subcommand lists i
 
 Notes:
 - One Chrome pair per run (own --user-data-dir each side), widths in sequence, at most LIVE_PARITY_SLOTS (default 2) runs; closed on exit, Ctrl-C, SIGTERM.
-- Viewport via Emulation.setDeviceMetricsOverride (a width the page does not report back is refused); each side's theme is asserted from Shopify.theme.
+- Viewport via Emulation.setDeviceMetricsOverride (a width the page does not report back is refused); a Shopify side's theme is asserted from
+  Shopify.theme. A local file or localhost reference is not asserted (--live-theme defaults to `any` there).
 - Lazy media forced, overlays hidden (--keep-fixed), motion frozen (--freeze), tops aligned (--align-fraction); each side is captured twice and self-diffed.
 """
 
@@ -1647,7 +1650,7 @@ def section_at_width(live, ours, width, args, out_dir, steps=None):
     img_o.save(paths["ours"])
     heat = heatmap(img_l, img_o, mask)
     heat.save(paths["diff"])
-    side_by_side([img_l, img_o, heat], [f"LIVE {width}px", f"OURS {width}px",
+    side_by_side([img_l, img_o, heat], [f"REFERENCE {width}px", f"OURS {width}px",
                                         f"diff {st['diff_pct']}% (|dR|+|dG|+|dB|>{args.threshold})"]).save(paths["side_by_side"])
     rec["files"] = paths
 
@@ -1773,14 +1776,14 @@ def md_escape(s):
 
 
 def write_section_report(out_dir, meta, results, errors, cmd):
-    rep = {"tool": "lp-parity.py", "command": cmd, "generated": datetime.datetime.now().isoformat(timespec="seconds"),
+    rep = {"tool": "live-parity.py", "command": cmd, "generated": datetime.datetime.now().isoformat(timespec="seconds"),
            "meta": meta, "widths": results, "errors": errors}
     with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=1, default=str)
     L = []
     L.append(f"# live-parity {meta['mode']} — {meta.get('title', '')}")
     L.append("")
-    L.append(f"- live: `{meta['live_url']}` `{meta['live_sel']}` — theme {meta.get('live_theme')}")
+    L.append(f"- reference: `{meta['live_url']}` `{meta['live_sel']}` — theme {meta.get('live_theme')}")
     L.append(f"- ours: `{meta['ours_url']}` `{meta['ours_sel']}` — theme {meta.get('ours_theme')}")
     L.append(f"- threshold: a pixel counts when |dR|+|dG|+|dB| > {meta['threshold']}; box tolerance {meta['box_tol']}px; "
              f"scale {meta['scale']}; viewport height {meta['height']}; mobile emulation below {meta['mobile_below']}px")
@@ -2013,7 +2016,7 @@ def cmd_page(args):
                         heat.save(files["diff"])
                         k = min(1.0, 720.0 / w)
                         sm = [im.resize((max(1, int(im.width * k)), max(1, int(im.height * k)))) for im in (il, io_, heat)]
-                        side_by_side(sm, [f"LIVE {w}", f"OURS {w}", f"diff {st['diff_pct']}%"]).save(files["side_by_side"])
+                        side_by_side(sm, [f"REFERENCE {w}", f"OURS {w}", f"diff {st['diff_pct']}%"]).save(files["side_by_side"])
                         rec["files"] = files
                         results.append(rec)
                         log(f"{slug} {w}px: page diff {st['diff_pct']}%  first top divergence: {first_top}  first height "
@@ -2033,7 +2036,7 @@ def cmd_page(args):
 
 def write_page_report(out_dir, args, results, errors):
     with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
-        json.dump({"tool": "lp-parity.py page", "command": " ".join(sys.argv), "results": results, "errors": errors}, f, indent=1, default=str)
+        json.dump({"tool": "live-parity.py page", "command": " ".join(sys.argv), "results": results, "errors": errors}, f, indent=1, default=str)
     L = [f"# live-parity page", ""]
     for r in results:
         L.append(f"## {r['slug']} @ {r['width']}px")
@@ -2183,7 +2186,7 @@ def cmd_hoverstyles(args):
                 if sd:
                     sd.close()
     with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
-        json.dump({"tool": "lp-parity.py hoverstyles", "command": " ".join(sys.argv), "states": states, "results": results,
+        json.dump({"tool": "live-parity.py hoverstyles", "command": " ".join(sys.argv), "states": states, "results": results,
                    "errors": errors}, f, indent=1, default=str)
     L = ["# live-parity hoverstyles", "", f"- live `{args.live_url}` `{args.live_sel}`", f"- ours `{args.ours_url}` `{args.ours_sel}`",
          f"- states forced with CSS.forcePseudoState: {states} (focus-visible also forces :focus; active also :hover); transitions "
@@ -2427,7 +2430,7 @@ def cmd_motion(args):
                 if sd:
                     sd.close()
     with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
-        json.dump({"tool": "lp-parity.py motion", "command": " ".join(sys.argv), "results": results, "errors": errors}, f, indent=1, default=str)
+        json.dump({"tool": "live-parity.py motion", "command": " ".join(sys.argv), "results": results, "errors": errors}, f, indent=1, default=str)
     L = ["# live-parity motion", "", f"- live `{args.live_url}` `{args.live_sel}` trigger `{tl}`",
          f"- ours `{args.ours_url}` `{args.ours_sel}` trigger `{to_}`",
          f"- sampled with requestAnimationFrame every ≥{args.interval_ms}ms for {args.duration_ms}ms; times are ms after the trigger. "
@@ -2568,7 +2571,7 @@ def load_steps(spec):
 
 
 def add_common(p, need_pair=True):
-    p.add_argument("--live-url", required=need_pair, help="live page URL (the reference side)")
+    p.add_argument("--live-url", required=need_pair, help="the reference: a URL, or a path to a local HTML file (a design in designs/)")
     p.add_argument("--ours-url", required=need_pair, help="our preview URL (…?preview_theme_id=THEME&view=zzt-x)")
     p.add_argument("--live-sel", help="CSS selector for live's section, e.g. '[id$=\"__slidersection_QrQG3X\"]'")
     p.add_argument("--ours-sel", help="CSS selector for our section, e.g. '[id$=\"slidersection_QrQG3X\"]'")
@@ -2598,7 +2601,8 @@ def add_common(p, need_pair=True):
     p.add_argument("--allow-overflow-x", action="store_true", help="capture beyond the viewport width")
     p.add_argument("--include-overflow", action="store_true", help="extend the capture over content painted outside the "
                                                                   "section box (up to 400px, top/bottom)")
-    p.add_argument("--live-theme", default="main", help="expected theme on the live side: main | <id> | any")
+    p.add_argument("--live-theme", default=None, help="expected theme on the reference side: main | <id> | any "
+                                                        "(default: any for a local file or localhost, else main)")
     p.add_argument("--ours-theme", default=None, help="expected theme on our side: <id> | any "
                                                         "(default: the preview_theme_id in --ours-url, else any)")
     p.add_argument("--fail-on-diff", action="store_true", help="exit 1 when any width's diff exceeds --fail-on-diff-above")
@@ -2644,10 +2648,10 @@ def main(argv):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("section", help="compare one section live vs ours at many widths")
     add_common(p)
-    p = sub.add_parser("regress", help="section, with the live side = QA-approved Main theme")
+    p = sub.add_parser("regress", help="section, with the reference side = another theme on the same store")
     add_common(p, need_pair=False)
     p.add_argument("--url", help="page URL without preview param; builds both sides (Main vs dev theme)")
-    p.add_argument("--main-theme", default=None, help="the QA-approved main theme id (shopify theme list)")
+    p.add_argument("--main-theme", default=None, help="the reference theme id (shopify theme list)")
     p = sub.add_parser("states", help="replay steps on both sides, then compare the section")
     add_common(p)
     p.add_argument("--steps", required=True, help='JSON list or @file: [{"do":"click","sel":"summary"},{"do":"wait","ms":400}]')
@@ -2680,6 +2684,12 @@ def main(argv):
     p.set_defaults(widths="1440")
     args = ap.parse_args(argv)
     QUIET = getattr(args, "quiet", False)
+    ref = getattr(args, "live_url", None)
+    if ref and "://" not in ref and os.path.isfile(ref):
+        ref = args.live_url = "file://" + urllib.parse.quote(os.path.abspath(ref))
+    if hasattr(args, "live_theme") and args.live_theme is None:
+        local = bool(ref) and ref.startswith(("file://", "http://127.0.0.1", "http://localhost"))
+        args.live_theme = "any" if local else "main"
     global DEV_THEME_ID
     DEV_THEME_ID = args.ours_theme or preview_id(getattr(args, "ours_url", None)) or "any"
     args.ours_theme = DEV_THEME_ID
@@ -2688,7 +2698,7 @@ def main(argv):
     try:
         if args.cmd == "regress":
             if not args.main_theme:
-                raise Fatal("regress needs --main-theme <id> (the QA-approved theme, from `shopify theme list`)", EXIT_USAGE)
+                raise Fatal("regress needs --main-theme <id> (the reference theme, from `shopify theme list`)", EXIT_USAGE)
             if args.url:
                 if DEV_THEME_ID == "any":
                     raise Fatal("regress --url needs --ours-theme <dev theme id> to build our side's preview URL", EXIT_USAGE)

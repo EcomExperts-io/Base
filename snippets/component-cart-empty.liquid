@@ -1,0 +1,35 @@
+{% doc %}
+  The empty cart: one statement, a way to log in for a shopper who is not,
+  and a button back to the shop. The cart page renders it as its own band,
+  with the page's level 1 heading; the cart drawer renders the same words
+  under its own head. The caller gives it its colour scheme and loads
+  assets/component-cart.css.
+
+  @param {string} context - 'page' (the statement is the page's heading) or 'drawer'
+  @param {string} continue_url - Where "Continue shopping" leads
+
+  @example
+  {% render 'component-cart-empty', context: 'page', continue_url: routes.all_products_collection_url %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: logged out with customer accounts on (the log in line),
+  logged in or accounts off (no line), the drawer (a paragraph, not a second
+  level 1 heading).
+{%- endcomment -%}
+
+<div class="cart-empty cart-empty--{{ context }}">
+  {%- if context == 'page' -%}
+    <h1 class="cart-empty__title" tabindex="-1" data-cart-focus-fallback>{{ 'cart.empty' | t }}</h1>
+  {%- else -%}
+    <p class="cart-empty__title">{{ 'cart.empty' | t }}</p>
+  {%- endif -%}
+
+  {%- if shop.customer_accounts_enabled and customer == null -%}
+    <p class="cart-empty__text">{{ 'cart.login_html' | t: link: routes.account_login_url }}</p>
+  {%- endif -%}
+
+  <a class="button cart-empty__button" href="{{ continue_url }}" data-cart-focus="continue">
+    {{- 'actions.continue_shopping' | t -}}
+  </a>
+</div>

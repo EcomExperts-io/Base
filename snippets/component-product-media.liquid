@@ -1,47 +1,89 @@
 {% doc %}
-  Product media renderer.
+  One piece of a product's media, for the gallery and for the zoom.
 
-  @param {object} media - Product media object
-  @param {boolean} [loop] - Enable video looping
+  A picture is shown whole with air around it, or fills its frame at the
+  merchant's focal point. A video hosted by Shopify shows its first frame and
+  waits for the gallery's Play cell. A YouTube or Vimeo video shows its
+  preview picture and keeps its player in a <template> until it is asked for,
+  so the page loads no third-party frame by itself. A 3D model shows its
+  poster and loads when it is touched.
+
+  @param {media} media - The media
+  @param {string} [fit] - 'whole' (default) or 'fill', for pictures
+  @param {boolean} [loop] - Loop a video
+  @param {boolean} [thumbnail] - The preview picture only, small, for a row of small pictures
+  @param {string} [loading] - 'lazy' (default) or 'eager' for the picture the page opens on
+  @param {string} [sizes] - The `sizes` attribute for a picture
 
   @example
-  {% render 'component-product-media',
-    media: product.featured_media,
-    loop: true
-  %}
+  {% render 'component-product-media', media: product.featured_media, fit: 'whole', loading: 'eager' %}
 {% enddoc %}
 
-{% case media.media_type %}
-  {% when 'image' %}
+{%- liquid
+  assign fit = fit | default: 'whole'
+  assign loading = loading | default: 'lazy'
+  assign sizes = sizes | default: '(min-width: 990px) 55vw, 100vw'
+-%}
+
+{%- if thumbnail -%}
+  {{
+    media.preview_image
+    | image_url: width: 320
+    | image_tag:
+      class: 'product-media__image',
+      loading: 'lazy',
+      alt: '',
+      widths: '80, 160, 240, 320',
+      sizes: '(min-width: 990px) 160px, 20vw'
+  }}
+  {%- break -%}
+{%- endif -%}
+
+{%- case media.media_type -%}
+  {%- when 'image' -%}
     {{
       media
-      | image_url: width: media.width
+      | image_url: width: 2400
       | image_tag:
-        width: media.width,
-        height: media.height,
-        loading: 'eager',
+        class: 'product-media__image',
+        loading: loading,
         alt: media.alt,
-        data-media-id: media.id
+        widths: '375, 550, 750, 1100, 1500, 2000, 2400',
+        sizes: sizes,
+        data-verify-mask: ''
     }}
 
-  {% when 'external_video' %}
-    {{ media | external_video_tag }}
+  {%- when 'video' -%}
+    {%- comment -%}
+      video_tag puts the preview as an <img> with no alt inside the <video>, for browsers that cannot play it: it is decorative there.
+    {%- endcomment -%}
+    {%- capture video_markup -%}
+      {{
+        media
+        | video_tag:
+          class: 'product-media__video',
+          image_size: '1100x',
+          loop: loop,
+          controls: false,
+          playsinline: true,
+          preload: 'none'
+      }}
+    {%- endcapture -%}
+    {{ video_markup | replace: '<img ', '<img alt="" ' }}
 
-  {% when 'video' %}
+  {%- when 'external_video' -%}
     {{
-      media
-      | media_tag:
-        image_size: '2048x',
-        autoplay: true,
-        loop: loop,
-        controls: true,
-        preload: 'none',
-        data-media-id: media.id
+      media.preview_image
+      | image_url: width: 1100
+      | image_tag: class: 'product-media__image product-media__poster', loading: loading, alt: media.alt, sizes: sizes
     }}
+    <template>
+      {{ media | external_video_url: autoplay: true, loop: loop | external_video_tag: class: 'product-media__embed' }}
+    </template>
 
-  {% when 'model' %}
-    {{ media | model_viewer_tag }}
+  {%- when 'model' -%}
+    {{ media | model_viewer_tag: class: 'product-media__model', reveal: 'interaction', toggleable: true }}
 
-  {% else %}
-    {{ media | media_tag }}
-{% endcase %}
+  {%- else -%}
+    {{ media | media_tag: class: 'product-media__image' }}
+{%- endcase -%}

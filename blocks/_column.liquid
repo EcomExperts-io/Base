@@ -1,0 +1,108 @@
+{% doc %}
+  One column of the Columns section (sections/columns.liquid): a picture,
+  then a heavy rule with a big figure, a name, a few words and a link under
+  it. Every part is optional except the name; with no name the column is
+  not drawn. With no picture there is no frame: never a grey stand-in.
+
+  The picture's shape and black and white come from the section's settings,
+  which a block can read. The name is a level 3 heading under the section's
+  heading, a level 2 when the section has none. Its styles are the
+  section's own, assets/section-columns.css: the block is private and lives
+  in that one section.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign heading_tag = 'h3'
+  if section.settings.heading == blank
+    assign heading_tag = 'h2'
+  endif
+
+  assign desktop_columns = section.settings.columns_desktop | plus: 0
+  assign mobile_columns = section.settings.columns_mobile | plus: 0
+  assign desktop_width = 100 | divided_by: desktop_columns
+  assign mobile_width = 100 | divided_by: mobile_columns
+  assign picture_sizes = '(min-width: 990px) ' | append: desktop_width | append: 'vw, ' | append: mobile_width | append: 'vw'
+-%}
+
+{%- if block.settings.heading != blank -%}
+  <div class="column" {{ block.shopify_attributes }}>
+    {%- if block.settings.image != blank and section.settings.image_size == 'icon' -%}
+      {%- comment -%} An icon repeats the name under it, so its alt is empty. {%- endcomment -%}
+      {{
+        block.settings.image
+        | image_url: width: 192
+        | image_tag: class: 'column__icon', alt: '', width: 96, loading: 'lazy'
+      }}
+    {%- elsif block.settings.image != blank -%}
+      {% render 'component-picture',
+        image: block.settings.image,
+        ratio: 'var(--columns-picture-ratio, 4 / 3)',
+        mono: section.settings.black_and_white,
+        sizes: picture_sizes
+      %}
+    {%- endif -%}
+    <div class="column__body">
+      {%- if block.settings.figure != blank -%}
+        <p class="column__figure">{{ block.settings.figure | escape }}</p>
+      {%- endif -%}
+      <{{ heading_tag }} class="column__heading">{{ block.settings.heading | escape }}</{{ heading_tag }}>
+      {%- if block.settings.text != blank -%}
+        <div class="column__text text-block">{{ block.settings.text }}</div>
+      {%- endif -%}
+      {%- if block.settings.link_label != blank and block.settings.link != blank -%}
+        <a class="column__link" href="{{ block.settings.link }}">{{ block.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.column",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image",
+      "info": "t:blocks.column.image_info"
+    },
+    {
+      "type": "text",
+      "id": "figure",
+      "label": "t:blocks.column.figure",
+      "info": "t:blocks.column.figure_info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.column.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.column.default_text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:blocks.column.link_label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.column"
+    }
+  ]
+}
+{% endschema %}

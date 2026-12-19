@@ -1,0 +1,136 @@
+{% doc %}
+  The purchase options of a product with selling plans, in a framed box:
+  one-time purchase and each subscription plan, each a row with its price.
+  One box per variant; <selling-plans-widget> (component-selling-plans.js)
+  shows the selected variant's box and writes the chosen plan to the product
+  form. A product without selling plans draws nothing.
+
+  @example
+  {% content_for 'block', type: '_product-subscriptions', id: 'product-subscriptions' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign current_variant = block_product.selected_or_first_available_variant | default: block_product.variants.first
+-%}
+
+{%- if block_product.selling_plan_groups.size > 0 -%}
+  <div class="product__subscription" {{ block.shopify_attributes }}>
+    <script src="{{ 'component-selling-plans.js' | asset_url }}" type="module"></script>
+    <selling-plans-widget class="purchase-options" data-section-id="{{ section.id }}">
+      {%- for variant in block_product.variants -%}
+        {%- liquid
+          if variant.selling_plan_allocations.size == 0
+            continue
+          endif
+          assign variant_price = variant.price | money_with_currency | escape
+          assign variant_compared_at_price = variant.compare_at_price | money_with_currency | escape
+          assign shown_price = variant.price | money
+          if settings.show_currency_code
+            assign shown_price = variant.price | money_with_currency
+          endif
+        -%}
+        <div
+          data-variant-id="{{ variant.id }}"
+          class="selling_plan_theme_integration{% if variant.id != current_variant.id %} selling_plan_theme_integration--hidden{% endif %}"
+        >
+          <fieldset class="purchase-options__box">
+            {%- if block.settings.supporting_text_title != blank -%}
+              <legend class="purchase-options__legend">{{ block.settings.supporting_text_title | escape }}</legend>
+            {%- endif -%}
+
+            {%- unless block_product.requires_selling_plan -%}
+              <label class="purchase-options__row">
+                <input
+                  class="purchase-options__input"
+                  type="radio"
+                  name="purchaseOption_{{ section.id }}_{{ variant.id }}"
+                  {% if variant.available == false %}
+                    disabled
+                  {% endif %}
+                  data-radio-type="one_time_purchase"
+                  data-variant-id="{{ variant.id }}"
+                  data-variant-price="{{ variant_price }}"
+                  data-variant-compare-at-price="{{ variant_compared_at_price }}"
+                  data-price-cents="{{ variant.price }}"
+                  checked
+                >
+                <span class="purchase-options__name">{{ 'product.one_time_purchase' | t }}</span>
+                <span class="purchase-options__price" data-verify-mask>{{ shown_price }}</span>
+              </label>
+            {%- endunless -%}
+
+            {%- assign group_ids = variant.selling_plan_allocations | map: 'selling_plan_group_id' | uniq -%}
+            {%- for group_id in group_ids -%}
+              {%- liquid
+                assign group = block_product.selling_plan_groups | where: 'id', group_id | first
+                assign allocations = variant.selling_plan_allocations | where: 'selling_plan_group_id', group_id
+                assign first_group = forloop.first
+              -%}
+              {%- if group_ids.size > 1 -%}
+                <p class="purchase-options__group">{{ group.name | escape }}</p>
+              {%- endif -%}
+              {%- for allocation in allocations -%}
+                {%- liquid
+                  assign plan_checked = false
+                  if forloop.first and first_group and block_product.requires_selling_plan
+                    assign plan_checked = true
+                  endif
+                  assign allocation_price = allocation.price | money_with_currency | escape
+                  assign allocation_compared_at_price = allocation.compare_at_price | money_with_currency | escape
+                  assign shown_price = allocation.price | money
+                  if settings.show_currency_code
+                    assign shown_price = allocation.price | money_with_currency
+                  endif
+                -%}
+                <label class="purchase-options__row">
+                  <input
+                    class="purchase-options__input"
+                    type="radio"
+                    name="purchaseOption_{{ section.id }}_{{ variant.id }}"
+                    {% if variant.available == false %}
+                      disabled
+                    {% endif %}
+                    data-radio-type="selling_plan"
+                    data-selling-plan-id="{{ allocation.selling_plan.id }}"
+                    data-selling-plan-group-id="{{ section.id }}_{{ group_id }}_{{ variant.id }}"
+                    data-selling-plan-adjustment="{{ allocation.selling_plan.price_adjustments.size }}"
+                    data-variant-price="{{ allocation_price }}"
+                    data-variant-compare-at-price="{{ allocation_compared_at_price }}"
+                    data-price-cents="{{ allocation.price }}"
+                    {% if plan_checked %}
+                      checked
+                    {% endif %}
+                  >
+                  <span class="purchase-options__name">{{ allocation.selling_plan.name | escape }}</span>
+                  <span class="purchase-options__price" data-verify-mask>{{ shown_price }}</span>
+                </label>
+              {%- endfor -%}
+            {%- endfor -%}
+          </fieldset>
+        </div>
+      {%- endfor -%}
+    </selling-plans-widget>
+    <input name="selling_plan" class="selected-selling-plan-id" type="hidden">
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.subscriptions",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "supporting_text_title",
+      "label": "t:settings.heading",
+      "default": "t:sections.product.default_purchase_options"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.subscriptions"
+    }
+  ]
+}
+{% endschema %}

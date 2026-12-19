@@ -11,7 +11,7 @@ paths:
 
 This rule applies to **every string you write**, whatever the surrounding code
 looks like. A brand-new section with no `| t` calls in it is not evidence that
-translation does not apply; English copy in a Figma frame is a design artifact,
+translation does not apply; English copy in a design is a design artifact,
 not an instruction to hardcode it.
 
 ## What counts as a string
@@ -19,7 +19,7 @@ not an instruction to hardcode it.
 | Where | Example |
 |---|---|
 | Visible text | `<h2>{{ 'sections.faq.title' \| t }}</h2>` |
-| Schema labels and preset names | `"label": "t:sections.all.colors.label"` |
+| Schema labels and preset names | `"label": "t:settings.colors"` |
 | **Accessibility attributes** | `aria-label`, `alt`, `title` |
 | **Screen-reader-only text** | `.visually-hidden` spans |
 
@@ -62,10 +62,10 @@ output of `t`, not the argument.
 
 ```liquid
 <!-- Bad — double-encoded -->
-{{ 'blogs.article.back_to_blog' | t: title: blog.title | escape }}
+{{ 'blog.back_to_blog' | t: title: blog.title | escape }}
 
 <!-- Good -->
-{{ 'blogs.article.back_to_blog' | t: title: blog.title }}
+{{ 'blog.back_to_blog' | t: title: blog.title }}
 ```
 
 A key ending in `_html` is left unescaped on purpose so it can carry markup;
@@ -74,11 +74,18 @@ object in its own output tag: `{{ product.title | escape }}`.
 
 ## Translation with Variables
 
-Interpolate; never append strings together.
+Interpolate; never append strings together. **A value that needs a filter
+is assigned first**: a `|` after `t:` ends its arguments, so
+`t: price: product.price | money` hands `t` the bare number and then runs
+`money` on the finished sentence, which prints as a price of zero.
 
 ```liquid
-<p>{{ 'products.price_range' | t: min: product.price_min | money, max: product.price_max | money }}</p>
-<p>{{ 'general.pagination.page' | t: page: paginate.current_page, pages: paginate.pages }}</p>
+{%- liquid
+  assign price_min = product.price_min | money
+  assign price_max = product.price_max | money
+-%}
+<p>{{ 'products.price_range' | t: min: price_min, max: price_max }}</p>
+<p>{{ 'pagination.page' | t: page: paginate.current_page, pages: paginate.pages }}</p>
 ```
 
 ```json

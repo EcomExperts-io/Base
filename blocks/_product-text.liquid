@@ -1,0 +1,50 @@
+{% doc %}
+  A line of text in the product information: the brand over the name, a
+  note, a link to a size guide. The text can be connected to a product
+  field. An empty line is not drawn.
+
+  @example
+  {% content_for 'block', type: '_product-text', id: 'product-text' %}
+{% enddoc %}
+
+{%- if block.settings.text != blank -%}
+  <p class="product__text product__text--{{ block.settings.text_style }}" {{ block.shopify_attributes }}>
+    {{- block.settings.text -}}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "default": "t:sections.product.default_text",
+      "label": "t:settings.text"
+    },
+    {
+      "type": "select",
+      "id": "text_style",
+      "options": [
+        {
+          "value": "label",
+          "label": "t:options.label"
+        },
+        {
+          "value": "body",
+          "label": "t:options.body"
+        }
+      ],
+      "default": "label",
+      "label": "t:settings.style"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.text"
+    }
+  ]
+}
+{% endschema %}

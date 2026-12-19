@@ -1,0 +1,25 @@
+{% doc %}
+  The line that says a form was sent: a tick and one sentence on the accent
+  colour. It takes focus once the page has loaded (<form-outcome>), so it is
+  the first thing read out. The caller loads assets/component-form.css and
+  assets/component-form-outcome.js.
+
+  @param {string} message - The sentence, already translated
+
+  @example
+  {% render 'component-form-posted', message: posted_message %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: one sentence, a sentence of thirty words (wraps beside the
+  tick), no message (nothing is printed).
+{%- endcomment -%}
+
+{%- if message != blank -%}
+  <form-outcome class="form-posted" role="status" tabindex="-1">
+    <svg class="form-posted__icon" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 13l6 6L22 6"/>
+    </svg>
+    <span>{{ message }}</span>
+  </form-outcome>
+{%- endif -%}

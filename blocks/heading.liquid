@@ -1,0 +1,47 @@
+{% doc %}
+  A heading a merchant places in a section: the words, at one of four steps
+  of the type scale. It is a level 2 heading at every size; the page's level
+  1 belongs to the page itself (the logo on the home page, the title
+  elsewhere). Renders nothing without words. The look is the global
+  `.heading-block` class (assets/critical.css); the block has no stylesheet.
+
+  @example
+  {% content_for 'block', type: 'heading', id: 'heading' %}
+{% enddoc %}
+
+{%- if block.settings.heading != blank -%}
+  <h2
+    class="heading-block{% if block.settings.size != 'medium' %} heading-block--{{ block.settings.size }}{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {{- block.settings.heading | escape -}}
+  </h2>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.heading.default_heading"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:blocks.heading.size",
+      "options": [
+        { "value": "extra-large", "label": "t:options.extra_large" },
+        { "value": "large", "label": "t:options.large" },
+        { "value": "medium", "label": "t:options.medium" },
+        { "value": "small", "label": "t:options.small" }
+      ],
+      "default": "medium"
+    }
+  ],
+  "presets": [{ "name": "t:names.heading" }]
+}
+{% endschema %}

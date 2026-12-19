@@ -7,84 +7,185 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "shop_by_category_example": {
-      "type": "shop-by-category",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "collection_1": {
-          "type": "collection",
+        "label_1_text_1": {
+          "type": "text",
           "settings": {
-            "collection": "",
-            "custom_title": ""
+            "text": "<p>Picture on the left, outlined links</p>",
+            "style": "label"
           }
         },
-        "collection_2": {
-          "type": "collection",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_3": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_4": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_5": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_6": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
+            "text": "<p>Settings: Image position, left. Link style, outline.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "collection_1",
-        "collection_2",
-        "collection_3",
-        "collection_4",
-        "collection_5",
-        "collection_6"
-      ],
-      "settings": {
-        "color_scheme": "",
-        "heading": "",
-        "button_type": "button",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
     },
-    "link_readme_shop_by_category_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "variant_1": {
+      "type": "shop-by-category",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/shop-by-category.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "image": "shopify://shop_images/2015-03-15_Lana_Look_41_30411_13930.jpg",
+        "image_position": "left",
+        "link_style": "outline"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shop by category",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Find what you came for.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_category_link_3": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "luxury-pret"
+          }
+        },
+        "variant_1_category_link_4": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "mid-season"
+          }
+        },
+        "variant_1_category_link_5": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "summer"
+          }
+        },
+        "variant_1_category_link_6": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "winter"
+          }
+        },
+        "variant_1_category_link_7": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "spring"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_category_link_3",
+        "variant_1_category_link_4",
+        "variant_1_category_link_5",
+        "variant_1_category_link_6",
+        "variant_1_category_link_7"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the right, filled links</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Image position, right. Link style, primary.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "shop-by-category",
+      "settings": {
+        "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13907.jpg",
+        "image_position": "right",
+        "link_style": "primary"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Seasons",
+            "size": "medium"
+          }
+        },
+        "variant_2_category_link_2": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "mid-season",
+            "label": "Mid season"
+          }
+        },
+        "variant_2_category_link_3": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "summer",
+            "label": "Summer"
+          }
+        },
+        "variant_2_category_link_4": {
+          "type": "_category-link",
+          "settings": {
+            "collection": "winter",
+            "label": "Winter"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_category_link_2",
+        "variant_2_category_link_3",
+        "variant_2_category_link_4"
+      ]
     }
   },
   "order": [
-    "shop_by_category_example",
-    "link_readme_shop_by_category_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

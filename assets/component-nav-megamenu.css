@@ -1,0 +1,175 @@
+/* =============================================================================
+   Mega menu panel
+   What a header link with children opens when the desktop menu type is
+   "Mega menu": a column per second-level link, and a promo card. Markup is
+   snippets/component-nav-megamenu.liquid; the link that opens it is styled
+   in assets/section-header.css.
+   ============================================================================= */
+
+/**
+ * The panel hangs from the header, under its line, across the page. It
+ * carries its own palette (the menu colour scheme).
+ */
+.nav-megamenu__panel {
+  --nav-megamenu-gap: 2.4rem;
+  --nav-megamenu-space: 4rem;
+  --nav-megamenu-shadow: 0 1.6rem 3.2rem color-mix(in srgb, var(--color-shadow) 10%, transparent);
+
+  /* What a <details> holds sits outside the box-sizing reset; everything in the panel inherits this. */
+  box-sizing: border-box;
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  max-block-size: calc(100dvh - var(--header-height, 0px));
+  overflow-y: auto;
+  border-block: var(--rule-thin) solid var(--color-line);
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-body-weight);
+  font-size: var(--type-size-body);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--nav-megamenu-shadow);
+  cursor: auto;
+
+  @media screen and (min-width: 990px) {
+    --nav-megamenu-gap: 4rem;
+  }
+}
+
+.nav-megamenu__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--nav-megamenu-gap);
+  max-inline-size: calc(var(--container-max-width) + 2 * var(--container-gutter));
+  margin-inline: auto;
+  padding-block: var(--nav-megamenu-space);
+  padding-inline: var(--container-gutter);
+}
+
+.nav-megamenu__column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  min-inline-size: 0;
+}
+
+.nav-megamenu__heading {
+  margin: 0;
+  margin-block-end: 0.4rem;
+  font-weight: var(--type-heading-weight);
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.nav-megamenu__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-megamenu__row {
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      color: var(--color-text);
+    }
+  }
+}
+
+.nav-megamenu__row[aria-current='page'] {
+  text-decoration: underline;
+  color: var(--color-text);
+}
+
+/* Promo card
+   One product, in the last column of the panel.
+   ========================================================================== */
+.nav-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  grid-column: -2 / -1;
+  align-self: start;
+  min-inline-size: 0;
+}
+
+/* The picture's ground comes from the picture colour scheme on the element. */
+.nav-promo__picture {
+  --nav-promo-air: 8%;
+
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-block-end: 0.8rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.nav-promo__image {
+  position: absolute;
+  inset: var(--nav-promo-air);
+  inline-size: calc(100% - 2 * var(--nav-promo-air));
+  block-size: calc(100% - 2 * var(--nav-promo-air));
+  object-fit: contain;
+}
+
+.nav-promo__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nav-promo__label,
+.nav-promo__price {
+  margin: 0;
+  font-size: var(--type-size-note);
+  color: var(--color-muted);
+}
+
+.nav-promo__title {
+  margin: 0;
+  font-weight: var(--type-label-weight);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nav-promo__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--type-size-small);
+  font-weight: var(--type-label-weight);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  color: inherit;
+}
+
+.nav-promo__link .icon-arrow {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+/* In the theme editor only: a promo block with no product yet. */
+.nav-promo--empty {
+  padding: 1.6rem;
+  border: var(--rule-thin) dashed var(--color-line-strong);
+  border-radius: var(--radius);
+}
+
+.nav-promo__hint {
+  margin: 0;
+  font-size: var(--type-size-small);
+}

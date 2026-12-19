@@ -1,0 +1,58 @@
+{% doc %}
+  One collection card of the Banner with collections section
+  (sections/banner-with-collections.liquid): the collection's picture and
+  name, or the picture and heading chosen here instead. It is the theme's
+  collection card (snippets/component-collection-card.liquid). With no
+  collection nothing is drawn.
+
+  The card says what it is between `<!--collection-card-->` marks, so the
+  section can set the cards beside its banner.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.collection != blank -%}
+  <!--collection-card-->
+  {% render 'component-collection-card',
+    collection: block.settings.collection,
+    image: block.settings.image,
+    title: block.settings.heading,
+    attributes: block.shopify_attributes,
+    columns: 2,
+    index: 1,
+    heading_level: 3
+  %}
+  <!--/collection-card-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.collection",
+  "tag": null,
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:names.collection"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image",
+      "info": "t:blocks.collection_card.image_info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "info": "t:blocks.collection_card.heading_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.collection"
+    }
+  ]
+}
+{% endschema %}

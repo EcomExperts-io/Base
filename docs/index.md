@@ -14,7 +14,7 @@ hero:
       link: /snippets/component-product-card
     - theme: brand
       text: Assets
-      link: /assets/component-product-card
+      link: /assets/cart
     - theme: alt
       text: AI Workflow
       link: /ai-workflow/README
@@ -23,7 +23,7 @@ features:
   - title: Clean Architecture
     details: Organized, logical file structure with clear separation of concerns.
   - title: Minimal Dependencies
-    details: Only essential libraries like Alpine.js — cart functionality is a native engine built on Shopify APIs.
+    details: No third-party library. Interactive parts are custom elements on native HTML, and the cart is a native engine built on Shopify APIs.
   - title: Modern Development
     details: Built using Shopify CLI 3.0 and Online Store 2.0 features.
 
@@ -46,11 +46,8 @@ Base Theme is crafted for developers who appreciate clean, well-structured code 
 - **Performance First**: Lightweight base with no unnecessary JavaScript or CSS.
 - **Zero Build Tools**: Pure JavaScript and CSS - no complex build processes.
 
-## Third-Party Libraries
+## No third-party library
 
-We use a carefully selected set of libraries to provide essential functionality while maintaining performance:
-
-- **[Alpine.js](https://alpinejs.dev/)**: Lightweight framework for UI state management and interactivity.
-- **[Swiper](https://swiperjs.com/)**: Modern mobile touch slider for product image galleries.
+Since 3.0.0 Base ships no library and no framework: no Alpine.js and no Swiper. Every interactive part is a custom element on top of native HTML (`<details>`, `<dialog>`, `popover`), and a row that moves sideways is CSS scroll snap with the shared `<scroll-row>` element.
 
 Cart functionality is handled by a native cart engine (`assets/cart.js`) built on Shopify's Cart AJAX API and Section Rendering API. It exposes a `window.Cart` API and broadcasts `cart:change` / `cart:error` events that the cart components react to — no third-party cart library required.

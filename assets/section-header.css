@@ -1,0 +1,389 @@
+/* =============================================================================
+   Header
+   One row: wordmark or logo, the menu's links, then search, account and
+   cart as icons, over a thin line. Markup is sections/header.liquid; the
+   links and their lists or panels are snippets/component-nav-dropdown.liquid
+   and snippets/component-nav-megamenu.liquid. Behaviour is
+   assets/section-header.js.
+   ============================================================================= */
+
+/**
+ * The section's own wrapper. It sits above the page so a menu panel can hang
+ * over what follows, and it is the element that sticks: a sticky child could
+ * only travel inside the wrapper, which is no taller than the header.
+ */
+.section-header {
+  --header-layer: 9;
+  --header-slide: 0.2s;
+
+  z-index: var(--header-layer);
+}
+
+.section-header:has(.header[data-sticky='always'], .header[data-sticky='on-scroll-up']) {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+/* A sticky header covers the top of the page: keep what the keyboard or a link scrolls to clear of it. */
+:root:has(.header[data-sticky='always'], .header[data-sticky='on-scroll-up']) {
+  scroll-padding-block-start: var(--header-height, 0px);
+}
+
+/* On the way down the page the header slides out of view; <sticky-header> sets the attribute. */
+.section-header:has(.header[data-hidden]) {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-header:has(.header[data-sticky='on-scroll-up']) {
+    transition: translate var(--header-slide) ease;
+  }
+}
+
+.header {
+  /* <sticky-header> is a custom element: inline by default, so the panel would have nothing to hang from. */
+  position: relative;
+  display: block;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.header__bar {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.header__row {
+  --header-row-gap: 0.4rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--header-row-gap);
+  max-inline-size: calc(var(--container-max-width) + 2 * var(--container-gutter));
+  margin-inline: auto;
+  padding-block: var(--section-padding-top-mobile, 0px) var(--section-padding-bottom-mobile, 0px);
+  padding-inline: var(--container-gutter);
+
+  @media screen and (min-width: 750px) {
+    padding-block: var(--section-padding-top, 0px) var(--section-padding-bottom, 0px);
+  }
+
+  @media screen and (min-width: 990px) {
+    --header-row-gap: 3.2rem;
+  }
+}
+
+/* Cell: a link, a button or a summary in the row. 40px square or wider, so every one is easy to hit.
+   ========================================================================== */
+.header__cell {
+  --header-cell-size: 4rem;
+
+  /* A <summary> sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-inline-size: var(--header-cell-size);
+  min-block-size: var(--header-cell-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-label-weight);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-decoration: none;
+  list-style: none;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.header__cell .icon {
+  flex: none;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+}
+
+/* Menu: opens the drawer. Shown on a phone, and at every width when the menu type is "Drawer". */
+.header__cell--menu {
+  margin-inline-start: -0.9rem;
+
+  @media screen and (min-width: 990px) {
+    display: none;
+  }
+}
+
+.header--drawer .header__cell--menu {
+  @media screen and (min-width: 990px) {
+    display: flex;
+  }
+}
+
+/*
+ * Scripts off: nothing can open the drawer, so the Menu button is a
+ * <details> printed by <noscript>, and the menu opens under the header in place.
+ */
+/* Only without scripts: with them, <noscript> holds its markup as text, and showing it prints that text. */
+@media (scripting: none) {
+  .header__menu-noscript {
+    display: contents;
+  }
+}
+
+.header__menu-fallback {
+  display: flex;
+}
+
+.header__menu-fallback-panel {
+  --header-menu-fallback-layer: 4;
+  --header-menu-fallback-height: 70dvh;
+
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: var(--header-menu-fallback-layer);
+  max-block-size: var(--header-menu-fallback-height);
+  padding-inline: var(--container-gutter);
+  overflow-y: auto;
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+@media (scripting: none) {
+  .header__cell--menu[data-dialog-open] {
+    display: none;
+  }
+}
+
+/* Logo
+   ========================================================================== */
+.header__logo {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+
+  @media screen and (min-width: 990px) {
+    flex: none;
+  }
+}
+
+.header__cell--logo {
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+/* From the desktop width a long shop name has under a third of the row: <header-wordmark> sets it smaller to fit, and the links keep their room. A logo keeps its "Logo width". */
+.header__logo:has(.header__wordmark) {
+  --header-wordmark-share: 30%;
+
+  @media screen and (min-width: 990px) {
+    max-inline-size: var(--header-wordmark-share);
+  }
+}
+
+.header--drawer .header__logo {
+  @media screen and (min-width: 990px) {
+    flex: 1;
+    max-inline-size: none;
+  }
+}
+
+/* <header-wordmark> (section-header.js) sets it smaller when it would wrap; the floor is the smallest it goes. */
+.header__wordmark {
+  --header-wordmark-floor: var(--type-size-small);
+
+  display: block;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-card);
+  line-height: 1.2;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: anywhere;
+
+  /* One line only where the script measured that it fits; at zoom or with a longer name it refits, and under the floor it wraps. */
+  &[data-fit='measure'],
+  &[data-fit='line'] {
+    white-space: nowrap;
+  }
+
+  &[data-fit='line'] {
+    font-size: max(var(--header-wordmark-floor), var(--header-wordmark-fit));
+  }
+
+  &[data-fit='floor'] {
+    font-size: var(--header-wordmark-floor);
+  }
+}
+
+.header__logo-image {
+  inline-size: var(--header-logo-width);
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* Links
+   ========================================================================== */
+.header__nav {
+  display: none;
+
+  @media screen and (min-width: 990px) {
+    display: flex;
+    min-inline-size: 0;
+  }
+}
+
+.header__nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header__nav-item {
+  display: flex;
+}
+
+/* A link in the row is as wide as its words; the underline marks the page you are on and the list that is open. */
+.header__cell--nav {
+  --header-nav-underline: 0.6rem;
+
+  min-inline-size: 0;
+  border-radius: 0;
+  text-underline-offset: var(--header-nav-underline);
+  text-decoration-thickness: var(--rule-thin);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.header__cell--nav[aria-current='page'],
+details[open] > .header__cell--nav {
+  text-decoration: underline;
+}
+
+.header__cell--nav .icon-caret {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+details[open] > .header__cell--nav .icon-caret {
+  rotate: 180deg;
+}
+
+.nav-megamenu {
+  /* A <details> sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  display: flex;
+}
+
+/* Search, account, cart
+   ========================================================================== */
+.header__tools {
+  display: flex;
+  align-items: center;
+  margin-inline-end: -0.9rem;
+
+  @media screen and (min-width: 990px) {
+    gap: 0.4rem;
+    margin-inline-start: auto;
+  }
+}
+
+/* Country and language from the desktop width; on a phone they are at the foot of the drawer. */
+.header__localization {
+  display: none;
+
+  @media screen and (min-width: 990px) {
+    display: flex;
+  }
+}
+
+/* In the header a picker is as wide as its value and caret; it does not share out the row. */
+.header__localization .localization-form {
+  flex: none;
+}
+
+.header__app {
+  display: flex;
+  align-items: center;
+}
+
+/* Shopify's account button is drawn inside the component; these size it to the row's icons. */
+.header__cell--account {
+  --shopify-account-avatar-size: 2.2rem;
+  --shopify-account-signed-in-avatar-size: 2.4rem;
+}
+
+/* Focus lands on the button inside Shopify's component, where the page's own ring does not reach. */
+.header__cell--account::part(signed-out-avatar):focus-visible,
+.header__cell--account::part(signed-in-avatar):focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.header__account-icon {
+  display: flex;
+  cursor: pointer;
+}
+
+.header__cell--cart {
+  position: relative;
+}
+
+/* "Search" and "Cart" are read out, not printed: the icons stand for them. */
+.header__cell-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The number of items, on the bag's corner. An empty cart's count is read, not shown. */
+.header__count {
+  --header-count-size: 1.8rem;
+
+  position: absolute;
+  inset-block-start: 0.2rem;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--header-count-size);
+  block-size: var(--header-count-size);
+  padding-inline: 0.4rem;
+  border-radius: calc(var(--header-count-size) / 2);
+  font-size: var(--type-size-note);
+  font-weight: var(--type-label-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.header__count[data-empty] {
+  inline-size: 1px;
+  min-inline-size: 0;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

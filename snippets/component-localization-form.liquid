@@ -1,168 +1,133 @@
 {% doc %}
-  Renders country and/or language selectors using Shopify's localization form.
-  Provides toggleable lists with Alpine.js and writes selected codes to inputs.
+  The country and language pickers, on Shopify's localization form. Each is
+  a native <details> whose options are submit buttons, so choosing one
+  submits the form with no script. <disclosure-group>
+  (component-disclosure-group.js) closes the list on a click away or Escape.
+  A picker with one choice is not shown.
 
-  @param {boolean} [enable_country_selector] - If true, show country selector
-  @param {boolean} [enable_language_selector] - If true, show language selector
-  @param {string} menu_color_scheme - Color scheme for the dropdown list
+  The same pickers are drawn three ways: cells in the header, cells at the
+  foot of the menu drawer, and labelled boxes in the footer. The label is
+  printed in the footer and read out everywhere.
+
+  @param {boolean} [enable_country_selector] - Show the country picker (default: false)
+  @param {boolean} [enable_language_selector] - Show the language picker (default: false)
+  @param {string} menu_color_scheme - Colour scheme handle for the list that opens
+  @param {string} [context] - 'header' (cells, the list opens down), 'drawer' (cells, opens up) or 'footer' (labelled boxes, opens up; the default). Also keeps the ids apart, the forms' own included, when the snippet is on the page more than once
 
   @example
   {% render 'component-localization-form',
     enable_country_selector: true,
     enable_language_selector: true,
-    menu_color_scheme: section.settings.menu_color_scheme
+    menu_color_scheme: section.settings.color_scheme,
+    context: 'footer'
   %}
 {% enddoc %}
 
-{% stylesheet %}
-  localization-form {
-    display: grid;
-    place-items: center;
-  }
-  .localization-button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: inherit;
-    background: transparent;
-    min-width: max-content;
-    max-width: 100%;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-  .localization-button svg {
-    width: 12px;
-    height: auto;
-    transition: 300ms ease;
-  }
-  .localization-button.localization-open svg {
-    transform: scaleY(-1);
-  }
-  .localization-list {
-    position: absolute;
-    box-shadow: #0000001a 0 1px 3px,#0000000f 0 1px 2px;
-    list-style: none;
-    padding: 0;
-    margin-top: 10px;
-    max-height: 60vh;
-    overflow: auto;
-  }
-  .localization-list a {
-    display: block;
-    color: inherit;
-    font-size: 15px;
-    line-height: 1.5;
-    padding: 12px 18px;
-    border-bottom: 1px solid rgb(var(--color-foreground), 0.2);
-    text-decoration: none;
-  }
-{% endstylesheet %}
+{%- comment -%}
+  Test cases: one country and several languages (the language picker alone),
+  a long country name in the drawer (cut with an ellipsis in the cell, whole
+  in the list), a list taller than the screen (it scrolls).
+{%- endcomment -%}
 
-{% if enable_country_selector and localization.available_countries.size > 1 %}
-  <localization-form>
-    {% form 'localization' %}
-      <div
-        class="localization-wrapper"
-        x-data="{ localizationOpen: false }"
-        @click.outside="localizationOpen = false"
-      >
-        <button
-          type="button"
-          class="localization-button"
-          aria-controls="CountryList"
-          @click="localizationOpen = !localizationOpen"
-          :class="{ 'localization-open': localizationOpen }"
-        >
-          <span>
-            {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
-            {{ localization.country.currency.symbol }})
-          </span>
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </button>
+{%- liquid
+  assign context = context | default: 'footer'
+  # Without an id Shopify names every localization form `localization_form`.
+  assign country_form_id = 'LocalizationCountryForm-' | append: context
+  assign language_form_id = 'LocalizationLanguageForm-' | append: context
+  assign button_class = 'localization-form__button'
+  if context == 'header'
+    assign button_class = 'localization-form__button header__cell'
+  endif
+-%}
 
-        <ul
-          x-show="localizationOpen"
-          x-cloak
-          id="CountryList"
-          role="list"
-          class="localization-list color-{{ menu_color_scheme }} gradient"
-        >
-          {% for country in localization.available_countries %}
-            <li class="localization-item" tabindex="-1">
-              <a
-                href="#"
-                {% if country.iso_code == localization.country.iso_code %}
-                  aria-current="true"
-                {% endif %}
-                data-value="{{ country.iso_code }}"
-              >
-                {{ country.name }} ({{ country.currency.iso_code }}
-                {{ country.currency.symbol }})
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
+{{ 'component-localization-form.css' | asset_url | stylesheet_tag }}
 
-        <input
-          type="hidden"
-          name="country_code"
-          value="{{ localization.country.iso_code }}"
-        >
-      </div>
-    {% endform %}
-  </localization-form>
-{% endif %}
+{%- if enable_country_selector and localization.available_countries.size > 1 -%}
+  {%- form 'localization', id: country_form_id, class: 'localization-form' -%}
+    <div class="localization-form__picker localization-form__picker--{{ context }}">
+      <p class="localization-form__label" id="LocalizationCountryLabel-{{ context }}">
+        {{- 'localization.country_region' | t -}}
+      </p>
+      <disclosure-group class="disclosure-group" data-dismiss>
+        <details class="localization-form__details">
+          <summary
+            class="{{ button_class }}"
+            aria-labelledby="LocalizationCountryLabel-{{ context }} LocalizationCountryValue-{{ context }}"
+          >
+            <span class="localization-form__value" id="LocalizationCountryValue-{{ context }}">
+              {{- localization.country.name }} ({{ localization.country.currency.iso_code }}
+              {{ localization.country.currency.symbol -}}
+              )
+            </span>
+            <svg class="localization-form__caret" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M5 9l8 8 8-8"/>
+            </svg>
+          </summary>
 
-{% if enable_language_selector and localization.available_languages.size > 1 %}
-  <localization-form>
-    {% form 'localization' %}
-      <div
-        class="localization-wrapper"
-        x-data="{ localizationOpen: false }"
-        @click.outside="localizationOpen = false"
-      >
-        <button
-          type="button"
-          class="localization-button"
-          aria-controls="LanguageList"
-          @click="localizationOpen = !localizationOpen"
-          :class="{ 'localization-open': localizationOpen }"
-        >
-          {{ localization.language.endonym_name | capitalize }}
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </button>
+          <ul class="localization-form__list palette-{{ menu_color_scheme }}" role="list">
+            {%- for country in localization.available_countries -%}
+              <li>
+                <button
+                  type="submit"
+                  name="country_code"
+                  value="{{ country.iso_code }}"
+                  class="localization-form__option"
+                  {% if country.iso_code == localization.country.iso_code %}
+                    aria-current="true"
+                  {% endif %}
+                >
+                  {{ country.name }} ({{ country.currency.iso_code }}
+                  {{ country.currency.symbol }})
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      </disclosure-group>
+    </div>
+  {%- endform -%}
+{%- endif -%}
 
-        <ul
-          x-show="localizationOpen"
-          x-cloak
-          id="LanguageList"
-          role="list"
-          class="localization-list color-{{ menu_color_scheme }} gradient"
-        >
-          {% for language in localization.available_languages %}
-            <li class="localization-item" tabindex="-1">
-              <a
-                href="#"
-                {% if language.iso_code == localization.language.iso_code %}
-                  aria-current="true"
-                {% endif %}
-                hreflang="{{ language.iso_code }}"
-                lang="{{ language.iso_code }}"
-                data-value="{{ language.iso_code }}"
-              >
-                {{ language.endonym_name | capitalize }}
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
+{%- if enable_language_selector and localization.available_languages.size > 1 -%}
+  {%- form 'localization', id: language_form_id, class: 'localization-form' -%}
+    <div class="localization-form__picker localization-form__picker--{{ context }}">
+      <p class="localization-form__label" id="LocalizationLanguageLabel-{{ context }}">
+        {{- 'localization.language' | t -}}
+      </p>
+      <disclosure-group class="disclosure-group" data-dismiss>
+        <details class="localization-form__details">
+          <summary
+            class="{{ button_class }}"
+            aria-labelledby="LocalizationLanguageLabel-{{ context }} LocalizationLanguageValue-{{ context }}"
+          >
+            <span class="localization-form__value" id="LocalizationLanguageValue-{{ context }}">
+              {{- localization.language.endonym_name | capitalize -}}
+            </span>
+            <svg class="localization-form__caret" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M5 9l8 8 8-8"/>
+            </svg>
+          </summary>
 
-        <input
-          type="hidden"
-          name="language_code"
-          value="{{ localization.language.iso_code }}"
-        >
-      </div>
-    {% endform %}
-  </localization-form>
-{% endif %}
+          <ul class="localization-form__list palette-{{ menu_color_scheme }}" role="list">
+            {%- for language in localization.available_languages -%}
+              <li>
+                <button
+                  type="submit"
+                  name="language_code"
+                  value="{{ language.iso_code }}"
+                  class="localization-form__option"
+                  lang="{{ language.iso_code }}"
+                  {% if language.iso_code == localization.language.iso_code %}
+                    aria-current="true"
+                  {% endif %}
+                >
+                  {{ language.endonym_name | capitalize }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      </disclosure-group>
+    </div>
+  {%- endform -%}
+{%- endif -%}

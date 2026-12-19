@@ -1,192 +1,162 @@
-{% comment %} /sections/product-highlights.liquid {% endcomment %}
+{%- comment -%}
+  What stands out about a product: a heading and text, a short list of
+  highlights each with a small icon, and a picture beside them. For a
+  product landing page, the home page or under a product's buy box.
+
+  The highlights are private Highlight blocks (blocks/_highlight.liquid),
+  each between `<!--highlight-->` marks: the section gathers them into one
+  list under the words, and keeps the heading, text and button blocks above
+  it in the order the merchant put them.
+
+  The picture comes first in the markup, so a phone meets it first; from
+  750px "Image position" sets its side. With nothing to show the storefront
+  gets nothing.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
 {{ 'section-product-highlights.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
 
 {%- liquid
-  assign blocks_to_show = section.blocks.size
-  assign title = section.settings.title
-  assign description = section.settings.description
-  assign image = section.settings.image
+  assign items_html = ''
+  assign words_html = ''
+  assign pieces = blocks_html | split: '<!--highlight-->'
+  for piece in pieces
+    if forloop.first
+      assign words_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/highlight-->'
+    assign items_html = items_html | append: halves[0]
+    assign words_html = words_html | append: halves[1]
+  endfor
+  assign items_html = items_html | strip
+  assign copy_html = words_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = words_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+  assign has_picture = false
+  if section.settings.image != blank or request.design_mode
+    assign has_picture = true
+  endif
 -%}
 
-<div class="color-{{ section.settings.color_scheme }} product-highlights section-{{ section.id }}-padding">
-  <div class="page-width">
-    <div class="product-highlights__container">
-      <div class="product-highlights__content">
-        {%- if title != blank -%}
-          <h2 class="product-highlights__title">{{ title | escape }}</h2>
+{%- if copy_html != blank or items_html != blank or actions_html != blank or section.settings.image != blank -%}
+  <div
+    class="product-highlights product-highlights--picture-{{ section.settings.image_position }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="product-highlights__inner container{% if has_picture %} product-highlights__inner--split{% endif %}">
+      {%- if has_picture -%}
+        <div class="product-highlights__picture">
+          {% render 'component-picture',
+            image: section.settings.image,
+            ratio: 'auto',
+            sizes: '(min-width: 750px) 50vw, 100vw'
+          %}
+        </div>
+      {%- endif -%}
+      <div class="product-highlights__words">
+        {{ copy_html }}
+        {%- if items_html != blank -%}
+          <ul class="product-highlights__list" role="list">{{ items_html }}</ul>
         {%- endif -%}
-
-        {%- if description != blank -%}
-          <p class="product-highlights__description">{{ description | escape }}</p>
-        {%- endif -%}
-
-        {%- if blocks_to_show > 0 -%}
-          <ul class="product-highlights__features">
-            {%- for block in section.blocks -%}
-              {%- assign feature_icon = block.settings.icon -%}
-              {%- assign feature_text = block.settings.text -%}
-
-              <li class="product-highlights__feature" {{ block.shopify_attributes }}>
-                {%- if feature_icon != blank -%}
-                  <div class="product-highlights__feature-icon">
-                    <img
-                      srcset="
-                        {%- if feature_icon.width >= 50 -%}{{ feature_icon | image_url: width: 50 }} 50w,{%- endif -%}
-                        {%- if feature_icon.width >= 100 -%}{{ feature_icon | image_url: width: 100 }} 100w,{%- endif -%}
-                        {{ feature_icon | image_url }} {{ feature_icon.width }}w
-                      "
-                      src="{{ feature_icon | image_url: width: 50 }}"
-                      sizes="50px"
-                      alt="{{ feature_icon.alt | default: feature_text | escape }}"
-                      loading="lazy"
-                      width="{{ feature_icon.width }}"
-                      height="{{ feature_icon.height }}"
-                      class="product-highlights__icon"
-                    >
-                  </div>
-                {%- else -%}
-                  <div class="product-highlights__feature-icon-placeholder">
-                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-                  </div>
-                {%- endif -%}
-
-                {%- if feature_text != blank -%}
-                  <span class="product-highlights__feature-text">{{ feature_text | escape }}</span>
-                {%- endif -%}
-              </li>
-            {%- endfor -%}
-          </ul>
-        {%- endif -%}
-      </div>
-
-      <div class="product-highlights__media">
-        {%- if image != blank -%}
-          <img
-            srcset="
-              {%- if image.width >= 400 -%}{{ image | image_url: width: 400 }} 400w,{%- endif -%}
-              {%- if image.width >= 600 -%}{{ image | image_url: width: 600 }} 600w,{%- endif -%}
-              {%- if image.width >= 800 -%}{{ image | image_url: width: 800 }} 800w,{%- endif -%}
-              {%- if image.width >= 1000 -%}{{ image | image_url: width: 1000 }} 1000w,{%- endif -%}
-              {{ image | image_url }} {{ image.width }}w
-            "
-            src="{{ image | image_url: width: 800 }}"
-            sizes="(min-width: 750px) 50vw, 100vw"
-            alt="{{ image.alt | default: title | escape }}"
-            loading="lazy"
-            width="{{ image.width }}"
-            height="{{ image.height }}"
-            class="product-highlights__image"
-          >
-        {%- else -%}
-          <div class="product-highlights__image-placeholder">
-            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-          </div>
+        {%- if actions_html != blank -%}
+          <div class="product-highlights__actions">{{ actions_html }}</div>
         {%- endif -%}
       </div>
     </div>
   </div>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "t:names.product_highlights",
   "tag": "section",
-  "class": "product-highlights",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "_highlight" }],
   "settings": [
     {
-      "type": "header",
-      "content": "t:headers.color_settings"
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:settings.image_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "right"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
+      "label": "t:settings.colors",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:headers.spacing_settings"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:labels.padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:labels.padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "default": 48
     },
     {
-      "type": "header",
-      "content": "t:headers.content_settings"
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     },
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "t:labels.image"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "t:options.text_style.title",
-      "default": "Product Highlights Title"
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "t:labels.description",
-      "default": "Product Highlights description will appear here."
-    }
-  ],
-  "blocks": [
-    {
-      "type": "feature",
-      "name": "t:names.feature",
-      "limit": 4,
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "icon",
-          "label": "t:labels.icon"
-        },
-        {
-          "type": "text",
-          "id": "text",
-          "label": "t:labels.text",
-          "default": "Feature text"
-        }
-      ]
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     }
   ],
   "presets": [
     {
       "name": "t:names.product_highlights",
-      "blocks": [{ "type": "feature" }, { "type": "feature" }, { "type": "feature" }, { "type": "feature" }]
+      "blocks": [
+        { "type": "heading", "settings": { "heading": "t:sections.product_highlights.preset_heading" } },
+        { "type": "text", "settings": { "text": "t:sections.product_highlights.preset_text" } },
+        { "type": "_highlight" },
+        { "type": "_highlight" },
+        { "type": "_highlight" }
+      ]
     }
   ]
 }

@@ -1,177 +1,126 @@
-@media screen and (max-width: 768px) {
-  .articles-wrapper .article {
-    width: 100%;
-  }
-}
+/* =============================================================================
+   Article card
+   ============================================================================= */
 
-.article {
-  display: flex;
-  align-items: center;
-}
-
-.article.grid__item {
-  padding: 0;
-}
-
-.grid--peek .article-card {
-  box-sizing: border-box;
-}
-
+/**
+ * An article in a list: the picture, the date, the title and the excerpt.
+ * The title's link covers the whole card. The first article of a list may
+ * span its row and, from 990px, lie on its side (`--wide`). Markup is
+ * snippets/component-article-card.liquid.
+ */
 .article-card {
-  height: 100%;
-}
+  --article-card-gap: 0.6rem;
+  --article-card-title-size: var(--type-size-card);
+  --article-card-text-size: var(--type-size-small);
+  --article-card-picture-ratio: 3 / 2;
 
-.article-card__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.article-card__image-wrapper>a {
-  display: block;
-}
-
-.card__inner {
+  position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  gap: 1.6rem;
+  min-inline-size: 0;
+  color: var(--color-text);
+}
+
+.article-card__picture {
+  display: grid;
+  flex: none;
+  min-block-size: 0;
+  aspect-ratio: var(--article-card-picture-ratio);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.article-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--article-card-gap);
+  min-inline-size: 0;
+}
+
+.article-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+  font-size: var(--type-size-small);
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
 .article-card__title {
-  text-decoration: none;
-  color: currentColor;
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.article-card__title a:after {
-  bottom: 0;
-  content: '';
-  height: 100%;
-  left: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 100%;
-  z-index: 1;
-}
-
-.article-card__date, .article-card__author {
-  font-weight: 400;
-  font-size: 1.3rem;
-  line-height: 100%;
-  color: currentColor;
-}
-
-.article-card__link.link {
-  padding: 0;
+  margin: 0;
+  font-size: var(--article-card-title-size);
+  line-height: 1.3;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: anywhere;
 }
 
 .article-card__link {
-  text-underline-offset: 0.3rem;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  color: inherit;
 }
 
-.blog-articles .article-card .card__information,
-.blog__posts .article-card .card__information {
-  padding: 2.4rem;
+/* The link covers the whole card, so a click anywhere on it opens the article. */
+.article-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
-.article-card__info {
-  padding-top: 0.4rem;
+/* Two lines of the excerpt; a wide card shows three. */
+.article-card__text {
+  --article-card-lines: 2;
+
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--article-card-text-size);
+  line-height: 1.5;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--article-card-lines);
+  line-clamp: var(--article-card-lines);
 }
 
-.article-card__footer {
-  letter-spacing: 0.1rem;
-  font-size: 1.4rem;
+.article-card__more {
+  margin-block-start: 0.6rem;
+  font-size: var(--type-size-small);
+  font-weight: var(--type-label-weight);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
-.article-card__footer:not(:last-child) {
-  margin-bottom: 1rem;
-}
-
-.article-card__footer:last-child {
-  margin-top: auto;
-}
-
-.article-card__excerpt {
-  width: 100%;
-  margin-top: 0.4rem;
-  font-size: 1.6rem;
-  line-height: 1.72;
-  letter-spacing: 0.64px;
-}
-
-.article-card__link:not(:only-child) {
-  margin-right: 3rem;
-}
-
-@media screen and (min-width: 990px) {
-  .article-card__link:not(:only-child) {
-    margin-right: 4rem;
+@media (hover: hover) {
+  .article-card:hover .article-card__link {
+    text-decoration: underline;
   }
 }
 
-.article-card__image--small {
-  height: 20rem;
-}
+/* Wide
+   The first article of a list spans its row, and from 990px its title is
+   set one step larger. With a picture it then lies on its side: the
+   picture fills the start, the words sit beside it, centred.
+   ========================================================================== */
+.article-card--wide {
+  grid-column: 1 / -1;
 
-.article-card__image--medium {
-  height: 25rem;
-}
+  @media screen and (min-width: 990px) {
+    --article-card-title-size: var(--type-size-title-small);
+    --article-card-text-size: var(--type-size-body);
 
-.article-card__image--large {
-  height: 33.7rem;
-}
-
-@media screen and (min-width: 769px) {
-  .article-card__image--small {
-    height: 20rem;
-  }
-
-  .article-card__image--medium {
-    height: 33.7rem;
-  }
-
-  .article-card__image--large {
-    height: 50rem;
-  }
-
-  .blog-articles .article-card .card__information,
-  .blog__posts .article-card .card__information {
-    padding: 1.6rem 2rem 4rem;
-  }
-
-  .article-card__title {
-    font-size: 2.4rem;
-  }
-}
-
-@media screen and (min-width: 990px) {
-  .article-card__image--small {
-    height: 25rem;
-  }
-
-  .article-card__image--medium {
-    height: 44rem;
-  }
-
-  .article-card__image--large {
-    height: 57.5rem;
-  }
-}
-
-/* check for flexbox gap in older Safari versions */
-@supports not (inset: 10px) {
-  .articles-wrapper.grid {
-    margin: 0 0 5rem 0;
-  }
-
-  @media screen and (min-width: 769px) {
-    .articles-wrapper.grid {
-      margin-bottom: 7rem;
+    &.article-card--pictured {
+      display: grid;
+      grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+      align-items: center;
+      gap: 4rem;
     }
   }
+}
+
+.article-card--wide .article-card__text {
+  --article-card-lines: 3;
 }

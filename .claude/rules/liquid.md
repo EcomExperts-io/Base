@@ -103,6 +103,17 @@ holds more than one page of entries.
 `pool.size > 0` renders the empty state with every post picked. `blog.articles`
 is a real array where `.size` works, which hides the bug until the setting branch runs.
 
+### `paginate` takes the list itself, never a variable assigned from it
+
+`{% assign listed = collections %}{% paginate listed by 24 %}` prints
+"Liquid error: Array 'listed' is not paginateable" where the list should
+be. Name the object or the setting in the tag and loop over the same
+words; when a section has two sources (a merchant's `collection_list`
+setting, or every collection when it is empty), each gets its own
+`paginate` and the item is a snippet both render
+(`sections/collections.liquid`). A list setting pages with a parameter of
+Shopify's own, not `page=`, so build no link by hand: use `paginate.parts`.
+
 ### A typed metafield's `.value` is a drop, and its numbers are strings
 
 `product.metafields.reviews.rating.value` prints `4.8` and `| times: 100.0`
@@ -129,6 +140,17 @@ assign month = stamp | date: '%b'
 
 Ordinals need the teens exception (`day | modulo: 100` in 11–13 is "th"), as
 translation keys. `'now'` is UTC and the page cache can hold it across midnight.
+
+### A `form` tag without an `id` gets Shopify's default one
+
+Every localization form is `id="localization_form"` unless the tag names an
+id, so a form printed more than once on a page repeats it. Name the id, from
+the place or the section id, and assign it first:
+
+```liquid
+{% assign country_form_id = 'LocalizationCountryForm-' | append: context %}
+{% form 'localization', id: country_form_id, class: 'localization-form' %}
+```
 
 ### Nil is not an error
 

@@ -1,0 +1,57 @@
+/* =============================================================================
+   Social links
+   A row of squares, one network's icon in each. Markup is
+   snippets/component-social-links.liquid.
+   ============================================================================= */
+
+.social-links {
+  --social-links-size: 4.8rem;
+  --social-links-icon: 2rem;
+  --social-links-gap: 1rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--social-links-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-links__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--social-links-size);
+  block-size: var(--social-links-size);
+  border: var(--rule-control) solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-text);
+      color: var(--color-surface);
+    }
+  }
+}
+
+.social-links__link svg {
+  inline-size: var(--social-links-icon);
+  block-size: var(--social-links-icon);
+}
+
+/* The social links block's optional heading (blocks/social-links.liquid). */
+.social-links-block {
+  --social-links-block-gap: 1.4rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--social-links-block-gap);
+}
+
+.social-links-block__heading {
+  margin: 0;
+  font-size: var(--type-size-subtitle);
+  line-height: 1;
+}

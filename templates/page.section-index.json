@@ -1,0 +1,402 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "group_1": {
+      "type": "columns",
+      "settings": {
+        "heading": "Banners",
+        "text": "<p>Large pictures with words and a button, for the top of a page.</p>",
+        "columns_desktop": "3",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "group_1_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_077.jpg",
+            "heading": "Image banner",
+            "text": "<p>One large picture with a box of words.</p>",
+            "link_label": "See it",
+            "link": "/pages/image-banner"
+          }
+        },
+        "group_1_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0009.jpg",
+            "heading": "Slideshow",
+            "text": "<p>Several banners that take turns.</p>",
+            "link_label": "See it",
+            "link": "/pages/slideshow"
+          }
+        },
+        "group_1_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-04-03_Jake_Look_21_30827_18268.jpg",
+            "heading": "Video",
+            "text": "<p>A video with a cover picture.</p>",
+            "link_label": "See it",
+            "link": "/pages/video"
+          }
+        },
+        "group_1_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-10-18_Lana_Look_01_05.jpg",
+            "heading": "Banner with collections",
+            "text": "<p>A banner beside one or two collections.</p>",
+            "link_label": "See it",
+            "link": "/pages/banner-with-collections"
+          }
+        },
+        "group_1_column_5": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "heading": "Promo banner",
+            "text": "<p>One product, its price and a picture.</p>",
+            "link_label": "See it",
+            "link": "/pages/promo-banner"
+          }
+        }
+      },
+      "block_order": [
+        "group_1_column_1",
+        "group_1_column_2",
+        "group_1_column_3",
+        "group_1_column_4",
+        "group_1_column_5"
+      ]
+    },
+    "group_2": {
+      "type": "columns",
+      "settings": {
+        "heading": "Collections and products",
+        "text": "<p>Ways to show what the store sells.</p>",
+        "columns_desktop": "3",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "group_2_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "heading": "Featured collections",
+            "text": "<p>A grid or carousel of collections.</p>",
+            "link_label": "See it",
+            "link": "/pages/featured-collections"
+          }
+        },
+        "group_2_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "heading": "Collection list",
+            "text": "<p>Every collection, as on the collections page.</p>",
+            "link_label": "See it",
+            "link": "/pages/collections"
+          }
+        },
+        "group_2_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_084.jpg",
+            "heading": "Product list",
+            "text": "<p>Products from collections, or picked by hand.</p>",
+            "link_label": "See it",
+            "link": "/pages/product-list"
+          }
+        },
+        "group_2_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-15_Lana_Look_41_30411_13930.jpg",
+            "heading": "Featured product",
+            "text": "<p>One product, ready to buy.</p>",
+            "link_label": "See it",
+            "link": "/pages/featured-product"
+          }
+        },
+        "group_2_column_5": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13907.jpg",
+            "heading": "Shop by category",
+            "text": "<p>A picture beside a list of collection links.</p>",
+            "link_label": "See it",
+            "link": "/pages/shop-by-category"
+          }
+        },
+        "group_2_column_6": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg",
+            "heading": "Shop the look",
+            "text": "<p>A picture with the products in it.</p>",
+            "link_label": "See it",
+            "link": "/pages/shop-the-look"
+          }
+        }
+      },
+      "block_order": [
+        "group_2_column_1",
+        "group_2_column_2",
+        "group_2_column_3",
+        "group_2_column_4",
+        "group_2_column_5",
+        "group_2_column_6"
+      ]
+    },
+    "group_3": {
+      "type": "columns",
+      "settings": {
+        "heading": "Story",
+        "text": "<p>Words and pictures that tell the story of a brand.</p>",
+        "columns_desktop": "2",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "group_3_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23612.jpg",
+            "heading": "Brand story",
+            "text": "<p>Words beside captioned pictures.</p>",
+            "link_label": "See it",
+            "link": "/pages/brand-story"
+          }
+        },
+        "group_3_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6039_1.jpg",
+            "heading": "Image with accordion",
+            "text": "<p>A picture beside rows that open.</p>",
+            "link_label": "See it",
+            "link": "/pages/image-with-accordion"
+          }
+        },
+        "group_3_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0011.jpg",
+            "heading": "Flip cards",
+            "text": "<p>Cards that turn over.</p>",
+            "link_label": "See it",
+            "link": "/pages/flip-cards"
+          }
+        },
+        "group_3_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13904.jpg",
+            "heading": "Stat with image",
+            "text": "<p>One big number, with a picture.</p>",
+            "link_label": "See it",
+            "link": "/pages/stat-with-image"
+          }
+        }
+      },
+      "block_order": [
+        "group_3_column_1",
+        "group_3_column_2",
+        "group_3_column_3",
+        "group_3_column_4"
+      ]
+    },
+    "group_4": {
+      "type": "columns",
+      "settings": {
+        "heading": "Product detail",
+        "text": "<p>Ways to explain a product before someone buys it.</p>",
+        "columns_desktop": "3",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "group_4_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6035.jpg",
+            "heading": "Product details",
+            "text": "<p>Rows that open, with pictures.</p>",
+            "link_label": "See it",
+            "link": "/pages/product-details"
+          }
+        },
+        "group_4_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0005.jpg",
+            "heading": "Product highlights",
+            "text": "<p>A picture beside a short list.</p>",
+            "link_label": "See it",
+            "link": "/pages/product-highlights"
+          }
+        },
+        "group_4_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16539.jpg",
+            "heading": "Columns",
+            "text": "<p>Columns of text, pictures or icons.</p>",
+            "link_label": "See it",
+            "link": "/pages/columns"
+          }
+        },
+        "group_4_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_11_Lana_Look15_14.jpg",
+            "heading": "Comparison table",
+            "text": "<p>Yes, no or text, side by side.</p>",
+            "link_label": "See it",
+            "link": "/pages/comparison-table"
+          }
+        },
+        "group_4_column_5": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_019.jpg",
+            "heading": "Text with panel",
+            "text": "<p>Text beside a panel of facts.</p>",
+            "link_label": "See it",
+            "link": "/pages/text-with-panel"
+          }
+        }
+      },
+      "block_order": [
+        "group_4_column_1",
+        "group_4_column_2",
+        "group_4_column_3",
+        "group_4_column_4",
+        "group_4_column_5"
+      ]
+    },
+    "group_5": {
+      "type": "columns",
+      "settings": {
+        "heading": "Trust and help",
+        "text": "<p>Reviews, press, questions and posts.</p>",
+        "columns_desktop": "2",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "group_5_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/Look_29_13152_1709.jpg",
+            "heading": "Testimonials",
+            "text": "<p>Quotes from customers.</p>",
+            "link_label": "See it",
+            "link": "/pages/testimonials"
+          }
+        },
+        "group_5_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-20_Ashley_Look_15_23569_15495.jpg",
+            "heading": "Press",
+            "text": "<p>What publications said.</p>",
+            "link_label": "See it",
+            "link": "/pages/press"
+          }
+        },
+        "group_5_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-09-04_Addis_Look_05_34.jpg",
+            "heading": "FAQ",
+            "text": "<p>Questions in topics.</p>",
+            "link_label": "See it",
+            "link": "/pages/faq"
+          }
+        },
+        "group_5_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23624.jpg",
+            "heading": "Blog posts",
+            "text": "<p>The latest posts from a blog.</p>",
+            "link_label": "See it",
+            "link": "/pages/blog-posts"
+          }
+        }
+      },
+      "block_order": [
+        "group_5_column_1",
+        "group_5_column_2",
+        "group_5_column_3",
+        "group_5_column_4"
+      ]
+    },
+    "group_6": {
+      "type": "columns",
+      "settings": {
+        "heading": "Build your own",
+        "text": "<p>For anything the sections above do not cover.</p>",
+        "columns_desktop": "2",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "group_6_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg",
+            "heading": "Custom section",
+            "text": "<p>Any theme blocks, in any order.</p>",
+            "link_label": "See it",
+            "link": "/pages/custom-section"
+          }
+        },
+        "group_6_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_094.jpg",
+            "heading": "Custom Liquid",
+            "text": "<p>Your own Liquid code.</p>",
+            "link_label": "See it",
+            "link": "/pages/custom-liquid"
+          }
+        }
+      },
+      "block_order": [
+        "group_6_column_1",
+        "group_6_column_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "group_1",
+    "group_2",
+    "group_3",
+    "group_4",
+    "group_5",
+    "group_6"
+  ]
+}

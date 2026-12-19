@@ -1,0 +1,49 @@
+{% doc %}
+  A share button for the product, on the selected variant's own link. The
+  page-wide share block shares the page it is on instead, which in the
+  featured product section is not the product.
+
+  @example
+  {% content_for 'block', type: '_product-share', id: 'product-share' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+-%}
+
+{%- if block_product != blank -%}
+  {% assign share_url = block_product.selected_variant.url | default: block_product.url | prepend: request.origin %}
+  {% render 'component-share-button',
+    share_url: share_url,
+    label: block.settings.share_label,
+    attributes: block.shopify_attributes
+  %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.share",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "share_label",
+      "label": "t:settings.button_label",
+      "default": "t:sections.product.default_share"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.product.shares_the_product_s_featured_image_info"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.product.shares_the_product_s_title_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.share"
+    }
+  ]
+}
+{% endschema %}

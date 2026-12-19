@@ -1,203 +1,144 @@
-export class CartDiscountForm extends HTMLElement {
+import { announce } from './cart-view.js';
+
+/**
+ * <cart-discount> — the discount code field and the codes the cart carries,
+ * in the cart's summary (snippets/component-cart-discount.liquid).
+ *
+ * Every change goes through `Cart.update({ discount })`, so the cart page and
+ * the drawer draw themselves again as after any other change, and focus
+ * stays on the control that was used (`data-cart-focus`). Shopify answers a
+ * code it cannot apply with `applicable: false` and keeps it on the cart:
+ * the element takes it off again, writes the reason under the field and
+ * reads it out from the cart's status line, which is never re-rendered.
+ *
+ * @extends HTMLElement
+ */
+export class CartDiscount extends HTMLElement {
   connectedCallback() {
-    this.form = this.querySelector('#cart-discount-form');
-    this.input = this.querySelector('#discount-code-input');
-    this.errorEl = this.querySelector('.cart-discount__error');
-    this.codesList = this.querySelector('.cart-discount__codes');
-    this.submitBtn = this.form?.querySelector('button[type="submit"]');
-    this.originalButtonText = this.submitBtn?.textContent.trim();
-
-    if (!this.form) return;
-
-    this.form.addEventListener('submit', this.handleSubmit.bind(this));
-    this.codesList?.addEventListener('click', this.handleRemoveClick.bind(this));
+    this.addEventListener('submit', this.onSubmit);
+    this.addEventListener('click', this.onClick);
   }
 
   disconnectedCallback() {
-    this.form?.removeEventListener('submit', this.handleSubmit.bind(this));
-    this.codesList?.removeEventListener('click', this.handleRemoveClick.bind(this));
+    this.removeEventListener('submit', this.onSubmit);
+    this.removeEventListener('click', this.onClick);
   }
 
-  showError(msg) {
-    const errorText = this.errorEl?.querySelector('.cart-discount__error-text');
-    if (errorText) {
-      errorText.textContent = msg;
-      this.errorEl.style.display = 'flex';
+  /** @returns {string[]} The codes the cart carries, as Liquid wrote them. */
+  get codes() {
+    try {
+      return JSON.parse(this.dataset.codes || '[]');
+    } catch {
+      return [];
     }
   }
 
-  hideError() {
-    if (this.errorEl) {
-      this.errorEl.style.display = 'none';
-      const errorText = this.errorEl.querySelector('.cart-discount__error-text');
-      if (errorText) errorText.textContent = '';
-    }
+  /** @returns {HTMLInputElement | null} */
+  get input() {
+    return this.querySelector('input[name="discount"]');
   }
 
-  setLoading(loading) {
-    if (this.submitBtn) {
-      this.submitBtn.disabled = loading;
-      this.submitBtn.textContent = loading ? 'Applying...' : this.originalButtonText;
-    }
-    if (this.input) this.input.disabled = loading;
-  }
-
-  async applyDiscount(codes) {
-    const res = await fetch(`${window.Shopify.routes.root}cart/update.js`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ discount: codes })
-    });
-
-    if (!res.ok) throw new Error(`Discount update failed: ${res.status}`);
-    return res.json();
-  }
-
-  getExistingCodes() {
-    return Array.from(this.querySelectorAll('.cart-discount__pill'))
-      .map(pill => pill.dataset.discountCode)
-      .filter(Boolean);
-  }
-
-  getCartDiscountCodes(cart) {
-    const codes = (cart.cart_level_discount_applications || [])
-      .filter(app => app.type === 'discount_code')
-      .map(app => app.title);
-
-    (cart.items || []).forEach(item => {
-      if (item.discounts) {
-        item.discounts.forEach(d => d.title && codes.push(d.title));
-      }
-      if (item.line_level_discount_allocations) {
-        item.line_level_discount_allocations.forEach(a => {
-          if (a.discount_application?.title) codes.push(a.discount_application.title);
-        });
-      }
-    });
-
-    return [...new Set(codes)];
-  }
-
-  createPill(code) {
-    const li = document.createElement('li');
-    li.className = 'cart-discount__pill';
-    li.dataset.discountCode = code;
-
-    const codeP = document.createElement('p');
-    codeP.className = 'cart-discount__pill-code';
-    codeP.textContent = code;
-
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'cart-discount__pill-remove';
-    removeBtn.setAttribute('aria-label', `Remove discount ${code}`);
-
-    const existingIcon = this.querySelector('.cart-discount__pill-remove')?.innerHTML;
-    removeBtn.innerHTML = existingIcon || '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-
-    li.appendChild(codeP);
-    li.appendChild(removeBtn);
-    return li;
-  }
-
-  updatePills(cart) {
-    if (!this.codesList) return;
-
-    const allDiscountCodes = this.getCartDiscountCodes(cart);
-    const currentCodes = this.getExistingCodes();
-    const currentPills = Array.from(this.codesList.querySelectorAll('.cart-discount__pill'));
-
-    currentPills.forEach(pill => {
-      const code = pill.dataset.discountCode;
-      if (!allDiscountCodes.some(c => c.toUpperCase() === code.toUpperCase())) {
-        pill.remove();
-      }
-    });
-
-    allDiscountCodes.forEach(code => {
-      if (!currentCodes.some(c => c.toUpperCase() === code.toUpperCase())) {
-        this.codesList.appendChild(this.createPill(code));
-      }
-    });
-  }
-
-  async handleSubmit(event) {
+  /**
+   * @param {SubmitEvent} event
+   */
+  onSubmit = async (event) => {
     event.preventDefault();
-    this.hideError();
+    const input = this.input;
+    if (!input) return;
 
-    const code = this.input?.value.trim();
+    const code = input.value.trim();
     if (!code) {
-      this.showError('Please enter a discount code.');
+      showError(this, this.messages.empty);
+      input.focus();
       return;
     }
 
-    const existing = this.getExistingCodes();
-    if (existing.some(c => c.toUpperCase() === code.toUpperCase())) {
-      this.input.value = '';
+    const codes = this.codes;
+    if (codes.some((existing) => existing.toUpperCase() === code.toUpperCase())) {
+      input.value = '';
       return;
     }
 
-    this.setLoading(true);
+    const scope = this.scope;
+    const messages = this.messages;
     try {
-      const allCodes = [...existing, code].join(',');
-      await this.applyDiscount(allCodes);
+      const cart = await window.Cart.update({ discount: [...codes, code].join(',') }, event.submitter || input);
+      const applied = (cart.discount_codes || []).find((entry) => entry.code.toUpperCase() === code.toUpperCase());
+      if (applied?.applicable) return;
 
-      const cart = await fetch(`${window.Shopify.routes.root}cart.js`).then(r => r.json());
-      const cartCodes = this.getCartDiscountCodes(cart);
-      const isApplied = cartCodes.some(c => c.toUpperCase() === code.toUpperCase());
-
-      if (isApplied) {
-        this.input.value = '';
-        this.updatePills(cart);
-
-        window.Cart?.refresh();
-      } else {
-        this.showError('That discount code is not valid.');
-      }
-    } catch (err) {
-      console.error(err);
-      this.showError('Something went wrong while applying the code.');
-    } finally {
-      this.setLoading(false);
+      await window.Cart.update({ discount: codes.join(',') }, null, { withSections: false });
+      reportInScope(scope, messages.invalid.replace('[code]', code));
+    } catch (error) {
+      console.error(error);
+      reportInScope(scope, messages.failed);
     }
+  };
+
+  /**
+   * @param {MouseEvent} event
+   */
+  onClick = async (event) => {
+    const button = /** @type {HTMLElement | null} */ (event.target).closest('button[data-code]');
+    if (!button) return;
+
+    const remaining = this.codes.filter((existing) => existing.toUpperCase() !== button.dataset.code.toUpperCase());
+    const scope = this.scope;
+    const messages = this.messages;
+    try {
+      await window.Cart.update({ discount: remaining.join(',') }, button);
+    } catch (error) {
+      console.error(error);
+      reportInScope(scope, messages.failed);
+    }
+  };
+
+  /** @returns {Element | null} The cart page or drawer this element sits in; it stays while its content is drawn again. */
+  get scope() {
+    return this.closest('cart-page, cart-drawer');
   }
 
-  async handleRemoveClick(event) {
-    const removeBtn = event.target.closest('.cart-discount__pill-remove');
-    if (!removeBtn) return;
-
-    const pill = removeBtn.closest('.cart-discount__pill');
-    const codeToRemove = pill?.dataset.discountCode;
-    if (!codeToRemove) return;
-
-    event.preventDefault();
-    this.hideError();
-
-    pill.classList.add('cart-discount__pill--removing');
-    removeBtn.disabled = true;
-
-    try {
-      const existing = this.getExistingCodes();
-      const remaining = existing.filter(c => c.toUpperCase() !== codeToRemove.toUpperCase());
-      const codes = remaining.length > 0 ? remaining.join(',') : '';
-
-      await this.applyDiscount(codes);
-
-      const cart = await fetch(`${window.Shopify.routes.root}cart.js`).then(r => r.json());
-      this.updatePills(cart);
-
-      window.Cart?.refresh();
-    } catch (err) {
-      console.error(err);
-      pill.classList.remove('cart-discount__pill--removing');
-      removeBtn.disabled = false;
-      this.showError('Something went wrong while removing the discount.');
-      const cart = await fetch(`${window.Shopify.routes.root}cart.js`).then(r => r.json());
-      this.updatePills(cart);
-    }
+  /** @returns {{ empty: string, invalid: string, failed: string }} The translated messages, from the error line's data attributes. */
+  get messages() {
+    const line = this.querySelector('[data-cart-discount-error]');
+    return {
+      empty: line?.dataset.empty || '',
+      invalid: line?.dataset.invalid || '',
+      failed: line?.dataset.failed || '',
+    };
   }
 }
 
-if (!customElements.get('cart-discount-form')) {
-  customElements.define('cart-discount-form', CartDiscountForm);
+/**
+ * Writes a message under the field and marks the field.
+ * @param {Element} element - A `<cart-discount>`.
+ * @param {string} message
+ */
+function showError(element, message) {
+  const line = element.querySelector('[data-cart-discount-error]');
+  const input = element.querySelector('input[name="discount"]');
+  if (!line || !message) return;
+
+  line.textContent = message;
+  line.hidden = false;
+  input?.setAttribute('aria-invalid', 'true');
+}
+
+/**
+ * Shows a message on the `<cart-discount>` that stands in the scope now (the
+ * one the shopper used may have been drawn again), reads it out and puts
+ * focus in the field.
+ * @param {Element | null} scope - The cart page or drawer.
+ * @param {string} message
+ */
+function reportInScope(scope, message) {
+  const element = scope?.querySelector('cart-discount');
+  if (!element) return;
+
+  showError(element, message);
+  announce(scope.querySelector('[data-cart-status]'), message);
+  element.querySelector('input[name="discount"]')?.focus();
+}
+
+if (!customElements.get('cart-discount')) {
+  customElements.define('cart-discount', CartDiscount);
 }

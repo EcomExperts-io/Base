@@ -1,0 +1,157 @@
+{%- comment -%}
+  Where the brand was written about: up to eight publications, four to a
+  row on desktop and two on a phone, in one ruled frame. Each is a logo, a
+  short line from the article and a link (blocks/_publication.liquid).
+
+  Every logo is printed in the scheme's text colour, so a page of logos in
+  their own colours reads as one label: black on a light scheme, white on
+  a dark one. The section measures the scheme's text colour to choose
+  (--press-logo-filter). With no publication the storefront gets nothing
+  and the theme editor a line saying what to add.
+{%- endcomment -%}
+
+{{ 'section-press.css' | asset_url | stylesheet_tag }}
+
+{%- capture publications_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign publications_check = publications_markup | strip
+  assign text_brightness = section.settings.color_scheme.settings.text | color_brightness
+  assign logo_filter = 'brightness(0)'
+  if text_brightness > 127
+    assign logo_filter = 'brightness(0) invert(1)'
+  endif
+-%}
+
+{%- if publications_check != blank or request.design_mode -%}
+  <div
+    class="press palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      --press-logo-filter: {{ logo_filter }};
+    "
+  >
+    <div class="press__inner container">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="press__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if publications_check != blank -%}
+        <div class="press__frame">
+          <ul class="press__grid" role="list">
+            {{ publications_markup }}
+          </ul>
+        </div>
+      {%- else -%}
+        <p class="press__empty">{{ 'editor.press_empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.press",
+  "tag": "section",
+  "max_blocks": 8,
+  "blocks": [{ "type": "_publication" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:sections.press.default_heading"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.press",
+      "blocks": [
+        {
+          "type": "_publication",
+          "settings": {
+            "name": "t:blocks.publication.default_name",
+            "quote": "t:sections.press.preset_quote_1"
+          }
+        },
+        {
+          "type": "_publication",
+          "settings": {
+            "name": "t:blocks.publication.default_name",
+            "quote": "t:sections.press.preset_quote_2"
+          }
+        },
+        {
+          "type": "_publication",
+          "settings": {
+            "name": "t:blocks.publication.default_name",
+            "quote": "t:sections.press.preset_quote_3"
+          }
+        },
+        {
+          "type": "_publication",
+          "settings": {
+            "name": "t:blocks.publication.default_name",
+            "quote": "t:sections.press.preset_quote_4"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

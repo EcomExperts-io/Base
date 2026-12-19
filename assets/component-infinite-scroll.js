@@ -1,3 +1,16 @@
+/**
+ * <infinite-scroll> — loads the next page of products when the shopper reaches the end of the grid.
+ *
+ * It holds an ordinary link to the next page, which works on its own. When
+ * the element scrolls into view it fetches that page's section
+ * (`data-section-id`), moves the products into the grid on this page
+ * (`[data-product-grid]`), and replaces itself with the next page's
+ * <infinite-scroll>, or removes itself after the last page.
+ * `data-loading-text` replaces the link's text while a page loads; if the
+ * request fails the link is put back, so the shopper can still follow it.
+ *
+ * @extends HTMLElement
+ */
 export class InfiniteScroll extends HTMLElement {
   constructor() {
     super();
@@ -15,14 +28,19 @@ export class InfiniteScroll extends HTMLElement {
     this.observer.observe(this);
   }
 
+  /** Fetches the linked page and appends its products to the grid. */
   async loadNextPage() {
     this.observer.disconnect();
 
-    this.anchor.style.display = "flex";
-    this.anchor.innerText = "Loading...";
+    const href = this.anchor.getAttribute("href");
+    if (!href) return;
 
-    const url = this.anchor.getAttribute("href");
-    if (!url) return;
+    const linkText = this.anchor.innerText;
+    this.anchor.innerText = this.dataset.loadingText || linkText;
+    this.anchor.setAttribute("aria-busy", "true");
+
+    const url = new URL(href, window.location.origin);
+    if (this.dataset.sectionId) url.searchParams.set("section_id", this.dataset.sectionId);
 
     try {
       const response = await fetch(url);
@@ -48,10 +66,9 @@ export class InfiniteScroll extends HTMLElement {
       }
     } catch (err) {
       console.error("InfiniteScroll error:", err);
+      this.anchor.innerText = linkText;
+      this.anchor.removeAttribute("aria-busy");
     }
-
-    this.anchor.style.display = "none";
-    this.anchor.innerText = "";
   }
 }
 

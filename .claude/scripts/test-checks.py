@@ -52,7 +52,16 @@ def css(text):
     return f
 
 
-f = css("/* Base used @media (max-width: 768px) and #ff0000 and !important */\n"
+# A <noscript> shown by a theme rule prints its markup when scripts are on (039b24a, 2026-12-13).
+_ns_liquid = {"sections/h.liquid": '<noscript class="h__fallback"><details>x</details></noscript>'}
+f = conv.noscript_display_findings(_ns_liquid, {"assets/h.css": ".h__fallback {\n  display: contents;\n}\n"})
+case("css: display on a <noscript>'s class outside (scripting: none) is found", rules(f) == ["css-noscript-display"], rules(f))
+f = conv.noscript_display_findings(_ns_liquid, {"assets/h.css": "@media (scripting: none) {\n  .h__fallback {\n    display: contents;\n  }\n}\n"})
+case("css: display on a <noscript>'s class inside (scripting: none) passes", not f, rules(f))
+f = conv.noscript_display_findings(_ns_liquid, {"assets/h.css": ".h__fallback-panel {\n  display: block;\n}\n.h__fallback {\n  color: red;\n}\n"})
+case("css: another class with the same start, or no display, passes", not f, rules(f))
+
+f = css("/* Old code used @media (max-width: 768px) and #ff0000 and !important */\n"
         ".a { color: red; }\n")
 case("css: patterns inside a comment are not findings", not f, rules(f))
 
@@ -80,7 +89,7 @@ def liquid(text, path="sections/x.liquid"):
     return f
 
 
-# --- what GitBot reports ---
+# --- lengths, physical properties, order, focus, motion ---
 f = css(".a { gap: 16px; padding-inline: 2.4rem; }\n.b { inline-size: 51.2rem; }\n")
 case("css: hardcoded lengths are ONE finding per file with a count",
      rules(f) == ["css-hardcoded-length"] and f[0].detail.startswith("3 declaration"), [(x.rule, x.detail) for x in f])
@@ -97,6 +106,19 @@ f = css(".a:nth-child(3) { order: 4; }\n")
 case("css: order is an error", rules(f) == ["a11y-css-order"] and f[0].severity == "error", rules(f))
 f = css(".a { white-space: nowrap; }\n")
 case("css: white-space nowrap is a warning", rules(f) == ["a11y-nowrap"] and f[0].severity == "warn", rules(f))
+f = []
+conv.scan_shipped_comments("assets/x.css", "/* See .claude/rules/css-standards.md */\n.a { color: red; }\n", f)
+case("shipped comment: a CSS comment naming .claude/ is an error", rules(f) == ["shipped-comment-names-tooling"], rules(f))
+f = []
+conv.scan_shipped_comments("snippets/x.liquid", "{% comment %}\n  From https://example.com/docs\n{% endcomment %}\n", f)
+case("shipped comment: a web link in a Liquid comment is an error, on its own line",
+     rules(f) == ["shipped-comment-names-tooling"] and f[0].line == 2, [(x.rule, x.line) for x in f])
+f = []
+conv.scan_shipped_comments("sections/x.liquid", "{% assign u = 'https://player.vimeo.com/video/' %}\n<!-- a plain note -->\n", f)
+case("shipped comment: a link in code, not in a comment, passes", f == [], rules(f))
+f = []
+conv.scan_shipped_comments(".claude/scripts/x.js", "// see https://example.com\n", f)
+case("shipped comment: tooling outside the theme folders is not read", f == [], rules(f))
 f = css(".a:focus { outline: none; }\n")
 case("css: outline none on :focus is an error", rules(f) == ["a11y-focus-outline-none"], rules(f))
 f = css(".a:focus:not(:focus-visible) { outline: none; }\n.a:focus-visible { outline: 2px solid currentColor; }\n")
@@ -109,6 +131,36 @@ f = css(".spin { animation: spin 1s linear infinite; }\n@media (prefers-reduced-
 case("css: an infinite animation with the override passes", not f, rules(f))
 f = css(".a { color: #c8c8c8; }\n")
 case("css: a hex in a plain stylesheet is reported", rules(f) == ["css-raw-hex"], rules(f))
+
+# --- colour tokens are real colours; the legacy foundation classes are gone ---
+f = css(".a { color: rgb(var(--color-text)); border-color: rgba(var(--color-text), 0.2); }\n.b { background: rgba( var( --color-surface), 0.5); }\n")
+case("css: rgb(var(--color-…)) and rgba(var(--color-…), a) are ONE error per file with a count",
+     rules(f) == ["css-color-triplet"] and f[0].severity == "error" and f[0].detail.startswith("3 use(s)") and f[0].line == 1,
+     [(x.rule, x.detail) for x in f])
+f = css(".a { color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 20%, transparent); background: var(--color-surface-fill); }\n"
+        ".b { --b-tint: rgba(var(--b-channels), 0.5); }\n/* was rgba(var(--color-text), 0.2) */\n")
+case("css: a bare token, color-mix() and a triplet inside a comment pass", not f, rules(f))
+f = liquid('<p style="color: rgba(var(--color-text), 0.6);">a</p>\n{% style %}\n  .x { color: rgb(var(--color-link)); }\n{% endstyle %}\n')
+case("liquid: a triplet in a style attribute and one in a {% style %} block are one finding, counted once each",
+     rules(f) == ["css-color-triplet"] and f[0].detail.startswith("2 use(s), line(s) 1, 3"), [(x.rule, x.detail) for x in f])
+f = liquid('{% comment %} rgb(var(--color-text)) {% endcomment %}\n<p style="color: var(--color-text);">a</p>\n')
+case("liquid: a triplet inside a Liquid comment is skipped", not f, rules(f))
+
+LEGACY_MARKUP = ('<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">\n'
+                 '  <div class="page-width page-width--narrow">a</div>\n</div>\n')
+f = liquid(LEGACY_MARKUP)
+case("liquid: the legacy foundation classes are ONE warning naming each of them",
+     rules(f) == ["legacy-foundation-class"] and f[0].severity == "warn" and f[0].line == 1
+     and all(n in f[0].detail for n in ("`page-width`", "`color-{{ … }}`", "`section-{{ section.id }}-padding`", "`gradient`"))
+     and "line(s) 1, 2" in f[0].detail, [(x.rule, x.detail) for x in f])
+f = liquid(LEGACY_MARKUP, path="snippets/x.liquid")
+case("liquid: a snippet is checked for them too", rules(f) == ["legacy-foundation-class"], rules(f))
+f = liquid('<div class="palette-{{ section.settings.color_scheme }} section-spacing" style="--card-color-{{ block.id }}: red; '
+           'max-inline-size: var(--page-width); background: linear-gradient(red, blue);">\n'
+           '  <div class="container container--narrow card--page-width card__page-width card__gradient">a</div>\n</div>\n'
+           '{% comment %} was class="page-width color-{{ scheme }} gradient" {% endcomment %}\n')
+case("liquid: the new foundation classes, a BEM name ending in page-width, a gradient value and a comment pass", not f,
+     [(x.rule, x.detail) for x in f])
 
 f = liquid('<div class="x" onclick="go()">a</div>\n<span role="button">b</span>\n<a @click="open = true">c</a>\n<a href="/x" @click="track()">d</a>\n<button type="button" @click="go()">e</button>\n',
            path="snippets/x.liquid")
@@ -186,13 +238,18 @@ case("liquid: a | t inside a Liquid comment is skipped", not f, rules(f))
 
 f = liquid(schema([{"type": "product", "id": "p1", "label": f"t:{schema_key}"},
                    {"type": "product", "id": "p2", "label": f"t:{schema_key}"}]))
-case("schema: two product settings in one array is an error", rules(f) == ["schema-product-setting-twice"], rules(f))
-f = liquid(schema([{"type": "product", "id": "p1", "label": f"t:{schema_key}"}],
-                  [{"type": "b", "name": f"t:{schema_key}", "settings": [{"type": "product", "id": "p2", "label": f"t:{schema_key}"}]}]))
-case("schema: one section-level product setting plus one in a block passes", not f, rules(f))
-f = liquid(schema([], [{"type": "slide", "name": f"t:{schema_key}", "settings": [
-    {"type": "product", "id": "p1", "label": f"t:{schema_key}"}, {"type": "product", "id": "p2", "label": f"t:{schema_key}"}]}]))
-case("schema: several product settings in one block pass (shop-the-look ships four)", not f, rules(f))
+case("schema: two product settings in one array is an error", rules(f) == ["schema-picker-setting-twice"], rules(f))
+f = liquid(schema([{"type": "link_list", "id": "m1", "label": f"t:{schema_key}"},
+                   {"type": "link_list", "id": "m2", "label": f"t:{schema_key}"}]))
+case("schema: two link_list settings in one array is an error", rules(f) == ["schema-picker-setting-twice"], rules(f))
+f = liquid(schema([{"type": "link_list", "id": "m1", "label": f"t:{schema_key}"},
+                   {"type": "product", "id": "p1", "label": f"t:{schema_key}"}]))
+case("schema: one link_list and one product setting passes", not f, rules(f))
+f = liquid(schema([{"type": "product", "id": "p1", "label": f"t:{schema_key}"}], [{"type": "text"}]))
+case("schema: one section-level product setting beside a named theme block passes", not f, rules(f))
+f = liquid(schema([{"type": "product", "id": "p1", "label": f"t:{schema_key}"},
+                   {"type": "product", "id": "p2", "label": f"t:{schema_key}"}]), path="blocks/x.liquid")
+case("schema: several product settings in a block file pass (shop-the-look ships four)", not f, rules(f))
 
 f = liquid(schema([{"type": "article_list", "id": "a", "label": f"t:{schema_key}", "visible_if": "{{ section.settings.x }}"}]))
 case("schema: visible_if on article_list is an error", rules(f) == ["schema-visible-if-resource"], rules(f))
@@ -201,6 +258,44 @@ case("schema: visible_if on a text setting passes", not f, rules(f))
 
 f = liquid(schema([{"type": "range", "id": "r", "min": 0, "max": 10, "step": 5, "label": f"t:{schema_key}"}]))
 case("schema: a two-step range is still an error", rules(f) == ["schema-range-steps"], rules(f))
+
+# --- how much a section or block exposes ---
+f = liquid(schema([{"type": "font_picker", "id": "heading_font", "label": f"t:{schema_key}", "default": "archivo_n9"}]))
+case("schema: a font picker in a section is an error", rules(f) == ["schema-font-below-theme"], rules(f))
+f = liquid(schema([{"type": "color", "id": "accent", "label": f"t:{schema_key}"}]))
+case("schema: a free colour in a section is an error", rules(f) == ["schema-free-colour"], rules(f))
+f = liquid(schema([{"type": "color_scheme", "id": "color_scheme", "label": f"t:{schema_key}", "default": "scheme-1"}]))
+case("schema: a colour scheme passes", not f, rules(f))
+f = liquid(schema([{"type": "range", "id": "card_radius", "min": 0, "max": 20, "step": 2, "label": f"t:{schema_key}"}]))
+case("schema: a radius setting is an error", rules(f) == ["schema-design-setting"], rules(f))
+f = liquid(schema([{"type": "range", "id": "title_font_size", "min": 12, "max": 40, "step": 2, "label": f"t:{schema_key}"}]))
+case("schema: a font size as a free number is an error", rules(f) == ["schema-design-setting"], rules(f))
+f = liquid(schema([{"type": "select", "id": "heading_size", "label": f"t:{schema_key}",
+                    "options": [{"value": "m", "label": f"t:{schema_key}"}, {"value": "l", "label": f"t:{schema_key}"}]}]))
+case("schema: a size from a named list passes", not f, rules(f))
+many = [{"type": "checkbox", "id": f"show_{n}", "label": f"t:{schema_key}"} for n in range(16)]
+f = liquid(schema([{"type": "header", "content": f"t:{schema_key}"}] + many))
+case("schema: sixteen settings in a section is reported, a heading does not count",
+     rules(f) == ["schema-settings-count"] and f[0].severity == "warn", [(x.rule, x.detail) for x in f])
+f = liquid(schema(many[:15]))
+case("schema: fifteen settings in a section pass", not f, rules(f))
+f = liquid(schema(many[:7]), path="blocks/x.liquid")
+case("schema: seven settings in a block is reported", rules(f) == ["schema-settings-count"], rules(f))
+f = liquid(schema(many[:6]), path="blocks/x.liquid")
+case("schema: six settings in a block pass", not f, rules(f))
+
+# --- one kind of block: a file in blocks/, never one defined in a section ---
+f = liquid(schema([], blocks=[{"type": "slide", "name": f"t:{schema_key}", "settings": []}]))
+case("schema: a block defined inside a section is an error", rules(f) == ["schema-section-block"], rules(f))
+f = liquid(schema([], blocks=[{"type": "text"}, {"type": "@app"}]))
+case("schema: a section that names a theme block and @app passes", not f, rules(f))
+f = liquid(schema([], blocks=[{"type": "__no_such_block__"}]))
+case("schema: a block type with no file in blocks/ is reported", rules(f) == ["schema-section-block"], rules(f))
+f = liquid(schema([], blocks=[{"type": "@theme"}]))
+case("schema: a section that accepts any theme block is a warning",
+     rules(f) == ["schema-accepts-any-block"] and f[0].severity == "warn", rules(f))
+f = liquid(schema([], blocks=[{"type": "@theme"}]), path="blocks/x.liquid")
+case("schema: a container block may accept any theme block", not f, rules(f))
 
 # ---------------------------------------------------------------------------
 # check-conventions.py — template settings against the section schema
@@ -230,13 +325,23 @@ f = []
 conv.scan_template_settings("templates/x.json",
                             json.dumps({"sections": {"a": {"type": "shopify://apps/x/blocks/y", "settings": {"z": 1}}}}), f)
 case("template: an app section is skipped", not f, rules(f))
-
-# ---------------------------------------------------------------------------
-# check-conventions.py — docs orphans
-# ---------------------------------------------------------------------------
 f = []
-conv.scan_docs_orphans(set(), f, sweep=True)
-case("docs: no orphan page in this repo (sweep)", not f, [x.path for x in f])
+conv.scan_template_settings("templates/x.json", json.dumps({"sections": {"main": {"type": "product", "blocks": {
+    "t": {"type": "_product-variant-picker", "settings": {"picker_type": "button"}}}}}}), f)
+case("template: a theme block's setting is looked up in blocks/", not f, rules(f))
+f = []
+conv.scan_template_settings("templates/x.json", json.dumps({"sections": {"main": {"type": "product", "blocks": {
+    "t": {"type": "_product-title", "settings": {"no_such_setting_xyz": 1}}}}}}), f)
+case("template: a key a theme block does not define is a warning", rules(f) == ["template-setting-unknown"], rules(f))
+f = []
+conv.scan_template_settings("templates/x.json", json.dumps({"sections": {"main": {"type": "collection", "blocks": {
+    "product-card": {"type": "_product-card", "static": True, "settings": {"show_vendor": True}}}}}}), f)
+case("template: a static block's setting is looked up in blocks/, though the section's schema does not name it",
+     not f, rules(f))
+f = []
+conv.scan_template_settings("templates/x.json", json.dumps({"sections": {"main": {"type": "collection", "blocks": {
+    "product-card": {"type": "_product-card", "static": True, "settings": {"no_such_setting_xyz": 1}}}}}}), f)
+case("template: a key a static block does not define is a warning", rules(f) == ["template-setting-unknown"], rules(f))
 
 # ---------------------------------------------------------------------------
 # check-json.py — locale key cap
@@ -263,14 +368,40 @@ with tempfile.TemporaryDirectory() as d:
     case("json: a trailing comma warns with a line number and passes",
          r.returncode == 0 and ":1 trailing comma" in r.stdout, r.stdout.strip()[:80])
 
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(os.path.join(d, "sections"))
+    os.makedirs(os.path.join(d, "templates"))
+    open(os.path.join(d, "sections", "row.liquid"), "w").write('{% schema %}{"name": "Row", "max_blocks": 2}{% endschema %}')
+    def run_tpl(n):
+        p = os.path.join(d, "templates", "page.x.json")
+        ids = [f"b{i}" for i in range(n)]
+        open(p, "w").write(json.dumps({"sections": {"r": {"type": "row", "blocks": {i: {"type": "text"} for i in ids}, "block_order": ids}}, "order": ["r"]}))
+        return subprocess.run([sys.executable, os.path.join(HERE, "check-json.py"), p], capture_output=True, text=True)
+    r = run_tpl(3)
+    case("json: a template over a section's max_blocks fails", r.returncode == 1 and "max_blocks of 2" in r.stdout, r.stdout.strip()[:80])
+    r = run_tpl(2)
+    case("json: a template at a section's max_blocks passes", r.returncode == 0 and not r.stdout.strip(), r.stdout.strip()[:80])
+
 # ---------------------------------------------------------------------------
-# compare.py, live-parity.py, recon-theme.py — the reference-aware tools
+# compare.py, live-parity.py — the verify tools (need Pillow)
 # ---------------------------------------------------------------------------
 try:
     from PIL import Image
 except ImportError:
     Image = None
-if Image is not None:
+HAVE_PIL = Image is not None
+SKIPPED = []
+
+
+NO_PILLOW = "Pillow is not installed (python3 -m pip install --user pillow)"
+
+
+def skip(name, why=NO_PILLOW):
+    """Pillow is an optional install (doctor.py says how); a fixture that needs it, or Node, is skipped out loud, never failed."""
+    SKIPPED.append((name, why))
+
+
+if HAVE_PIL:
     with tempfile.TemporaryDirectory() as d:
         a = Image.new("RGB", (100, 60), (255, 255, 255)); a.save(os.path.join(d, "ref.png"))
         b = Image.new("RGB", (100, 60), (255, 255, 255))
@@ -279,27 +410,499 @@ if Image is not None:
                 b.putpixel((x, y), (0, 0, 0))
         b.save(os.path.join(d, "ours.png"))
         r = subprocess.run([sys.executable, os.path.join(HERE, "compare.py"), "--reference", os.path.join(d, "ref.png"),
-                            "--rendered", os.path.join(d, "ours.png"), "--out", d, "--width", "100", "--reference-label", "Live"],
+                            "--rendered", os.path.join(d, "ours.png"), "--out", d, "--width", "100", "--reference-label", "Design"],
                            capture_output=True, text=True)
         try:
             res = json.loads(r.stdout)
         except ValueError:
             res = {}
         case("compare: --reference is accepted and a half-black image diffs at 50%",
-             r.returncode == 0 and res.get("diff_pct") == 50.0 and res.get("reference", {}).get("kind") == "Live",
+             r.returncode == 0 and res.get("diff_pct") == 50.0 and res.get("reference", {}).get("kind") == "Design",
              (r.returncode, r.stdout[:120], r.stderr[:120]))
 else:
-    case("compare: Pillow present for the fixture", False, "Pillow missing — doctor.py says how to install it")
+    skip("compare: a half-black image diffs at 50%")
 
-r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "--help"], capture_output=True, text=True)
-case("live-parity: --help lists the six subcommands", r.returncode == 0 and all(s in r.stdout for s in ("section", "regress", "states", "page", "hoverstyles", "motion")), r.stdout[:80])
-r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "regress", "--out", "/tmp/x", "--url", "https://example.com"],
+if HAVE_PIL:
+    r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "--help"], capture_output=True, text=True)
+    case("live-parity: --help lists the six subcommands", r.returncode == 0 and all(s in r.stdout for s in ("section", "regress", "states", "page", "hoverstyles", "motion")), r.stdout[:80])
+    r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "regress", "--out", "/tmp/x", "--url", "https://example.com"],
+                       capture_output=True, text=True)
+    case("live-parity: regress without --main-theme is a usage error, not a run", r.returncode == 2 and "--main-theme" in r.stderr, (r.returncode, r.stderr[:80]))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "section", "--out", "/tmp/x", "--live-url", "https://example.com",
+                        "--ours-url", "https://example.com/?preview_theme_id=123"], capture_output=True, text=True)
+    case("live-parity: section without a selector is a usage error", r.returncode == 2 and "--key" in r.stderr, (r.returncode, r.stderr[:80]))
+else:
+    skip("live-parity: --help and the two usage errors")
+
+# ---------------------------------------------------------------------------
+# render-board.py — a design board to plain HTML (the logic runs in Node)
+# ---------------------------------------------------------------------------
+rb = load("render-board")
+BOARD = """<!doctype html><html><head><script src="./support.js"></script></head><body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<h1>{{ title }}</h1>
+<sc-for list="{{ rows }}" as="row" hint-placeholder-count="2"><p data-i="{{ $index }}">{{ row.name }}: {{ row.amount }}<sc-if value="{{ row.bold }}" hint-placeholder-val="{{ true }}"><b>!</b></sc-if><sc-for list="{{ row.tags }}" as="tag"><i>{{ tag }}</i></sc-for></p></sc-for>
+<sc-if value="{{ hidden }}"><em>never</em></sc-if>
+<button onClick="{{ pick }}" aria-pressed="{{ pressed }}">{{ count }}</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"title":{"editor":"text","default":"Facts"}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+return { title: this.props.title, hidden: false, pressed: s.on ? 'true' : 'false', count: 3, pick: () => this.setState({ on: true }),
+rows: [{ name: 'Creatine', amount: '5 g', bold: true, tags: ['a', 'b'] }, { name: 'Sodium', amount: '10 mg', bold: false, tags: [] }] };
+}
+}
+</script></body></html>"""
+if shutil.which("node"):
+    body, frame = rb.expand(BOARD)
+    case("render-board: loops, nested loops, conditions, $index, a prop default and the helmet resolve to plain HTML",
+         '<p data-i="0">Creatine: 5 g<b>!</b><i>a</i><i>b</i></p><p data-i="1">Sodium: 10 mg</p>' in body
+         and "<h1>Facts</h1>" in body and "never" not in body and "<style>body{margin:0}</style>" in body
+         and "<helmet>" not in body and "sc-for" not in body and "sc-if" not in body and "{{" not in body, body[:300])
+    case("render-board: a handler prints nothing, a number prints as JavaScript writes it, and the canvas frame comes back",
+         '<button onClick="" aria-pressed="false">3</button>' in body and frame == {"width": 390, "height": 844}, (body[-120:], frame))
+    try:
+        rb.expand(BOARD.replace("<h1>", '<dc-import name="Card"></dc-import><h1>'))
+        refused = False
+    except rb.BoardError:
+        refused = True
+    case("render-board: a board that mounts another board is refused, not drawn with a hole in it", refused)
+else:
+    skip("render-board: a board's logic resolves to plain HTML", "node is not on the PATH")
+page = rb.twin_page("<p>x</p>", "/tmp/designs")
+case("render-board: the twin points <base> at the board's folder, so its pictures load from wherever it is written",
+     '<base href="file:///tmp/designs/">' in page, page[:120])
+with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), ".gitignore"), encoding="utf-8") as f:
+    ignored = f.read().split()
+case("render-board: its pictures go to .claude/verify/boards, which git ignores",
+     rb.DEFAULT_OUT.endswith(os.path.join(".claude", "verify", "boards")) and ".claude/verify/" in ignored, rb.DEFAULT_OUT)
+r = subprocess.run([sys.executable, os.path.join(HERE, "render-board.py"), "Media"], capture_output=True, text=True)
+case("render-board: a call with no width is a usage error, and nothing is rendered", r.returncode == 2 and "render-board.py <Board" in r.stderr, (r.returncode, r.stderr[:80]))
+
+tcs = load("check-theme-staged")
+cli4 = [{"path": "/r/sections/a.liquid", "offenses": [{"check": "X", "severity": "error", "start_row": 3, "message": "m"}]}, "stray"]
+cli5 = {"valid": False, "issues": [{"filePath": "/r/sections/a.liquid", "check": "X", "severity": "error", "startRow": 4, "message": "m"}], "errorCount": 1}
+got4 = list(tcs.offenses(cli4, "/r")); got5 = list(tcs.offenses(cli5, "/r"))
+case("theme-staged: both Theme Check JSON shapes (CLI 4 file list, CLI 5 flat issues) yield the same path and an error with its row",
+     got4[0][0] == "sections/a.liquid" == got5[0][0] and got4[0][1]["start_row"] == 3 and got5[0][1]["start_row"] == 4 and len(got4) == len(got5) == 1, (got4, got5))
+
+aic = load("check-ai-config")
+with tempfile.TemporaryDirectory() as d:
+    b = os.path.join(d, "b.sh"); open(b, "w").write("#!/bin/bash\nA=(1 2)\necho ${#A[@]}\n")
+    p = os.path.join(d, "p.sh"); open(p, "w").write("#!/bin/sh\necho ok\n")
+    case("ai-config: a shell script is parsed by the interpreter its shebang names, so bash arrays pass and a POSIX script is checked as sh",
+         aic.shell_interpreter(b) == "bash" and aic.shell_interpreter(p) == "sh", (aic.shell_interpreter(b), aic.shell_interpreter(p)))
+
+
+def git_env():
+    """A git hook exports GIT_DIR and GIT_INDEX_FILE; inherited by a throwaway repo's `git init` and
+    `git config`, they rewrite the real repository's config instead. Strip them."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def repo(d, commits=1, subject="[BUILD]: Add a section"):
+    g = lambda *a: subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True, env=git_env())
+    g("init", "-q", "-b", "Develop"); g("config", "user.email", "t@example.com"); g("config", "user.name", "t")
+    g("remote", "add", "origin", "https://github.com/example/example-theme.git")
+    for k in range(commits):
+        open(os.path.join(d, "a.txt"), "a").write(str(k) + "\n"); g("add", "."); g("commit", "-q", "-m", subject)
+    return g
+
+
+with tempfile.TemporaryDirectory() as decoy, tempfile.TemporaryDirectory() as d:
+    subprocess.run(["git", "init", "-q", decoy], check=True, env=git_env())
+    os.environ["GIT_DIR"] = os.path.join(decoy, ".git"); os.environ["GIT_INDEX_FILE"] = os.path.join(decoy, ".git", "index")
+    try:
+        repo(d, 1)
+    finally:
+        del os.environ["GIT_DIR"], os.environ["GIT_INDEX_FILE"]
+    bare = subprocess.run(["git", "config", "--local", "core.bare"], cwd=decoy, capture_output=True, text=True).stdout.strip()
+    user = subprocess.run(["git", "config", "--local", "user.name"], cwd=decoy, capture_output=True, text=True).stdout.strip()
+    case("test-checks: a throwaway repo ignores the GIT_DIR a hook exports, so the real repo's config is untouched",
+         os.path.isdir(os.path.join(d, ".git")) and bare == "false" and user == "", (bare, user))
+
+if HAVE_PIL:
+    lp = load("live-parity")
+    os.environ["PROGRAMFILES"] = r"C:\Program Files"
+    try:
+        cands = lp.chrome_candidates()
+    finally:
+        del os.environ["PROGRAMFILES"]
+    rs = load("render-screenshot")
+    case("chrome lookup: live-parity and render-screenshot try the Windows install path and bare `chrome` on PATH",
+         any(c.endswith(os.path.join("Google", "Chrome", "Application", "chrome.exe")) for c in cands) and "chrome" in cands
+         and callable(getattr(rs, "chrome_candidates", None)) and callable(getattr(rs, "kill_tree", None)) and callable(getattr(lp, "kill_tree", None)),
+         cands)
+else:
+    skip("chrome lookup: live-parity and render-screenshot candidates")
+
+# compare-styles.py: the same piece found on two pages, one property the same and two different.
+cs = load("compare-styles")
+case("compare-styles: a pixel either way and three steps of a colour channel are the same; more is not",
+     cs.same(56, 56.9) and not cs.same(56, 58) and cs.same("#D7FF3A", "#D6FE3C") and not cs.same("#D7FF3A", "#FFFFFF")
+     and cs.same("Archivo", "Archivo") and not cs.same("700", "800"))
+if load("render-screenshot").find_chrome():
+    with tempfile.TemporaryDirectory() as d:
+        page = "<!doctype html><body style='margin:0'><p class='{cls}' style='margin:0;font-size:17px;padding-left:{pad}px;border-bottom:{rule}px solid #000'>Servings</p></body>"
+        open(os.path.join(d, "design.html"), "w").write(page.format(cls="row", pad=14, rule=1))
+        open(os.path.join(d, "theme.html"), "w").write(page.format(cls="spec-row", pad=20, rule=4))
+        spec = {"title": "fixture", "width": 600, "design": os.path.join(d, "design.html"), "theme": os.path.join(d, "theme.html"),
+                "pieces": {"row": {"design": {"sel": "p", "text": "Servings"}, "theme": {"sel": ".spec-row"},
+                                   "props": ["font_size", "pad_left", "border_bottom"], "note": "the fixture's own"},
+                           "missing": {"design": {"sel": "p"}, "theme": {"sel": ".not-there"}, "props": ["h"]}}}
+        try:
+            got = cs.compare(spec)
+            by = {(r["piece"], r["prop"]): r for r in got["rows"]}
+            case("compare-styles: reports the two properties that differ, passes the one that matches, and names a piece it cannot find",
+                 by[("row", "font_size")]["ok"] and not by[("row", "pad_left")]["ok"] and by[("row", "pad_left")]["theme"] == 20
+                 and not by[("row", "border_bottom")]["ok"] and by[("row", "pad_left")]["note"] == "the fixture's own"
+                 and not by[("missing", "(found)")]["ok"] and got["differ"] == 3 and "differs: the fixture's own" in cs.to_markdown(got),
+                 got["rows"])
+        except Exception as error:  # noqa: BLE001
+            case("compare-styles: reports the two properties that differ, passes the one that matches, and names a piece it cannot find", False, repr(error))
+else:
+    skip("compare-styles: two pages measured in Chrome", "Chrome was not found")
+
+# Every script compiles on the oldest Python doctor.py accepts (3.9): a backslash inside an f-string expression,
+# fine on 3.12, is a SyntaxError there and takes the whole script down before main() runs.
+def oldest_python():
+    found = []
+    for cand in ("python3.9", "python3.10", "python3.11", "/usr/bin/python3", sys.executable):
+        exe = shutil.which(cand) if not os.path.isabs(cand) else (cand if os.path.isfile(cand) else None)
+        if not exe:
+            continue
+        v = subprocess.run([exe, "-c", "import sys; print(sys.version_info[0], sys.version_info[1])"], capture_output=True, text=True)
+        if v.returncode == 0:
+            found.append((tuple(int(x) for x in v.stdout.split()), exe))
+    return min(found)
+
+py_version, py_exe = oldest_python()
+sources = sorted(glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "..", "hooks", "*.py")))
+r = subprocess.run([py_exe, "-c", "import sys\nfor f in sys.argv[1:]:\n    compile(open(f, encoding='utf-8').read(), f, 'exec')"] + sources,
                    capture_output=True, text=True)
-case("live-parity: regress without --main-theme is a usage error, not a run", r.returncode == 2 and "--main-theme" in r.stderr, (r.returncode, r.stderr[:80]))
-r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "section", "--out", "/tmp/x", "--live-url", "https://example.com",
-                    "--ours-url", "https://example.com/?preview_theme_id=123"], capture_output=True, text=True)
-case("live-parity: section without a selector is a usage error", r.returncode == 2 and "--key" in r.stderr, (r.returncode, r.stderr[:80]))
+case(f"portability: every script and hook compiles on Python {py_version[0]}.{py_version[1]} (the oldest on this machine; the floor is 3.9)",
+     r.returncode == 0 and len(sources) > 10, (py_exe, r.stderr[-200:]))
 
+# The run slots are per machine, not per checkout, and finding them needs no git: a laptop's browser cap is one
+# number across every repo on it, and the scripts also run on a machine with no git at all.
+if HAVE_PIL:
+    with tempfile.TemporaryDirectory() as d:
+        os.environ["LIVE_PARITY_SLOTS_DIR"] = os.path.join(d, "slots")
+        try:
+            lp2 = load("live-parity")
+        finally:
+            del os.environ["LIVE_PARITY_SLOTS_DIR"]
+        nogit = {k: v for k, v in os.environ.items() if k != "PATH"}
+        nogit["PATH"] = os.path.join(d, "empty-path")
+        os.makedirs(nogit["PATH"])
+        r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "--help"], capture_output=True, text=True, env=nogit)
+        case("live-parity: run slots honour LIVE_PARITY_SLOTS_DIR, default under ~/.cache, and --help works with git off the PATH",
+             lp2.SLOTS_DIR == os.path.join(d, "slots") and lp.SLOTS_DIR.startswith(os.path.expanduser("~")) and ".claude" not in lp.SLOTS_DIR
+             and r.returncode == 0 and "section" in r.stdout, (lp2.SLOTS_DIR, lp.SLOTS_DIR, r.returncode, r.stderr[-120:]))
+else:
+    skip("live-parity: run slots honour LIVE_PARITY_SLOTS_DIR")
+
+with open(os.path.join(HERE, "live-parity.py"), encoding="utf-8") as f:
+    lp_src = f.read()
+case("live-parity: third-party review widgets are in the known-overlay list, so page mode hides them on both sides",
+     all(sel in lp_src for sel in (".jdgm-widget", ".yotpo", "#stamped-main-widget", "#looxReviews", "[data-oke-widget]", '[class*="junip-"]')),
+     "")
+
+# ---------------------------------------------------------------------------
+# check-section-contract.py — preset-seeded blocks
+# ---------------------------------------------------------------------------
+def contract_src(markup, presets):
+    s = {"name": "x", "settings": [
+        {"type": "range", "id": k, "min": 0, "max": 100, "step": 4, "label": f"t:{schema_key}"}
+        for k in ("padding_top", "padding_bottom", "padding_top_mobile", "padding_bottom_mobile")
+    ] + [{"type": "color_scheme", "id": "color_scheme", "label": f"t:{schema_key}"}],
+        "blocks": [{"type": "item", "name": f"t:{schema_key}", "settings": [{"type": "text", "id": "text", "label": f"t:{schema_key}"}]}],
+        "presets": presets}
+    return markup + "\n{% schema %}\n" + json.dumps(s) + "\n{% endschema %}\n"
+
+
+def spaced(inner):
+    """`inner` inside a wrapper wired to the shared padding class."""
+    return ('<div class="palette-{{ section.settings.color_scheme }} section-spacing" style="'
+            + " ".join("%s: {{ section.settings.%s }}px;" % (prop, prop[len("--section-"):].replace("-", "_"))
+                       for prop in contract.SPACING_PROPERTIES) + '">' + inner + "</div>")
+
+
+problems, advisory = contract.check("sections/x.liquid", contract_src(
+    spaced("{% for block in section.blocks %}<p>{{ block.settings.text }}</p>{% endfor %}"),
+    [{"name": f"t:{schema_key}", "blocks": [{"type": "item"}]}]))
+case("contract: seeded preset with no blank test is a note, not a block", not problems and len(advisory) == 1, (problems, advisory))
+GUARDED = "{% for block in section.blocks %}{% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}{% endfor %}"
+PRESET = [{"name": f"t:{schema_key}", "blocks": [{"type": "item"}]}]
+problems, advisory = contract.check("sections/x.liquid", contract_src(spaced(GUARDED), PRESET))
+case("contract: seeded preset with a blank test, on a wrapper wired to section-spacing, is clean", not problems and not advisory, (problems, advisory))
+
+# check-section-contract.py — the padding settings reach `.section-spacing`
+problems, advisory = contract.check("sections/x.liquid", contract_src(
+    "{%- style -%}\n  .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top_mobile }}px; }\n{%- endstyle -%}\n"
+    '<div class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding">' + GUARDED + "</div>", PRESET))
+case("contract: padding settings on the legacy {% style %} block are a note naming the class, the four properties and the legacy pattern",
+     not problems and len(advisory) == 1 and "`section-spacing` class" in advisory[0] and "legacy pattern" in advisory[0]
+     and all(f"`{prop}`" in advisory[0] for prop in contract.SPACING_PROPERTIES), (problems, advisory))
+problems, advisory = contract.check("sections/x.liquid", contract_src(
+    spaced(GUARDED).replace("--section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;", ""), PRESET))
+case("contract: one custom property left off the wrapper is a note naming only that property",
+     not problems and len(advisory) == 1 and "`--section-padding-bottom-mobile`" in advisory[0]
+     and "`--section-padding-bottom`," not in advisory[0] and "`section-spacing` class" not in advisory[0], (problems, advisory))
+
+# ---------------------------------------------------------------------------
+# Theme Check — a checkout inside a `.claude/` folder is still checked, and every run says how many files it checked
+# ---------------------------------------------------------------------------
+patterns = tcs.ignore_patterns(ROOT)
+case("theme-check config: every ignore pattern is anchored to the theme root with a leading `/`",
+     patterns and all(p.startswith("/") for p in patterns), patterns)
+wt = "/r/.claude/worktrees/w"
+case("theme-staged: a theme file in a checkout under `.claude/worktrees/` is not ignored; that checkout's own `.claude/` is",
+     not tcs.is_ignored("sections/a.liquid", wt, patterns) and tcs.is_ignored(".claude/rules/examples/a.liquid", wt, patterns),
+     patterns)
+case("theme-staged: an unanchored `.claude/**` would ignore every file of that checkout",
+     tcs.is_ignored("sections/a.liquid", wt, [".claude/**"]) and not tcs.is_ignored("sections/a.liquid", "/r", [".claude/**"]))
+r = subprocess.run([sys.executable, os.path.join(HERE, "check-theme-staged.py"), "--files", "README.md"], capture_output=True, text=True)
+case("theme-staged: no .liquid or .json file named prints `checked 0 files` and passes",
+     r.returncode == 0 and "checked 0 files" in r.stdout, r.stdout.strip()[:120])
+r = subprocess.run([sys.executable, os.path.join(HERE, "check-theme-staged.py"), "--files", ".claude/rules/examples/block-example-text.liquid"],
+                   capture_output=True, text=True)
+case("theme-staged: only ignored files named prints `checked 0 files` and names the ignore patterns as the cause",
+     r.returncode == 0 and "checked 0 files" in r.stdout and "ignore pattern" in r.stdout, r.stdout.strip()[:160])
+
+
+case("theme-check config: the .claude/ folder is ignored",
+     "/.claude/**" in patterns, patterns)
+case("theme-staged: a 0-based row from the CLI prints as a 1-based line; a missing row prints `?`",
+     tcs.line_number({"start_row": 0}) == 1 and tcs.line_number({"start_row": 41}) == 42 and tcs.line_number({}) == "?")
+
+doctor = load("doctor")
+with tempfile.TemporaryDirectory() as d:
+    hooks = os.path.join(d, ".githooks"); os.makedirs(hooks)
+    empty = doctor.hooks_path_is_base(hooks)
+    open(os.path.join(hooks, "pre-commit"), "w").write("#!/bin/sh\n")
+    case("doctor: core.hooksPath passes as `.githooks` or as an absolute `.githooks` holding a pre-commit (a worktree); any other value fails",
+         doctor.hooks_path_is_base(".githooks") and doctor.hooks_path_is_base(hooks) and not empty
+         and not doctor.hooks_path_is_base("") and not doctor.hooks_path_is_base(d) and not doctor.hooks_path_is_base(".husky"))
+
+
+# ---------------------------------------------------------------------------
+# A throwaway theme repo carrying this checkout's scripts, hooks and locales
+# ---------------------------------------------------------------------------
+def theme_repo(d):
+    g = repo(d, 1)
+    shutil.copytree(os.path.join(ROOT, ".claude", "scripts"), os.path.join(d, ".claude", "scripts"),
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(os.path.join(ROOT, ".claude", "hooks"), os.path.join(d, ".claude", "hooks"))
+    shutil.copytree(os.path.join(ROOT, "locales"), os.path.join(d, "locales"))
+    for sub in ("assets", "sections"):
+        os.makedirs(os.path.join(d, sub))
+    open(os.path.join(d, "assets", "section-old.css"), "w").write(".old {\n  display: block;\n}\n")
+    g("add", "."); g("commit", "-q", "-m", "[BUILD]: Theme")
+    return g
+
+
+def in_repo(d, script, *args, stdin=None, env=None):
+    cmd = ["sh", script] if script.endswith(".sh") else [sys.executable, script]
+    r = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=d, input=stdin, env=env or git_env())
+    return r.returncode, r.stdout + r.stderr
+
+
+BAD_CSS = ".x {\n  display: block;\n}\n\n@media screen and (max-width: 700px) {\n  .x {\n    display: none;\n  }\n}\n"
+
+# check-conventions.py — a file absent from the base branch is NEW in every mode
+with tempfile.TemporaryDirectory() as d:
+    d = os.path.realpath(d)
+    g = theme_repo(d)
+    conv_py = os.path.join(".claude", "scripts", "check-conventions.py")
+    g("checkout", "-q", "-b", "feature/x")
+    open(os.path.join(d, "assets", "section-new.css"), "w").write(BAD_CSS)
+    open(os.path.join(d, "assets", "section-old.css"), "w").write(BAD_CSS)
+    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css", "assets/section-old.css")
+    case("conventions: --files labels an untracked file NEW and a file from the base branch modified",
+         "section-new.css  [NEW]" in out and "section-old.css  [modified" in out and rc == 0, out[:300])
+    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css", "--block")
+    case("conventions: --files --block exits 1 on an error in a new file", rc == 1 and "1 blocking" in out, (rc, out[-200:]))
+    case("conventions: the banner reads BLOCKED only when the run exits 1",
+         "  BLOCKED —" in out and "NOT BLOCKED HERE" not in out, out[:200])
+    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css")
+    case("conventions: without --block the banner reads NOT BLOCKED HERE, BLOCKS AT COMMIT and the run exits 0",
+         rc == 0 and "NOT BLOCKED HERE, BLOCKS AT COMMIT —" in out and "  BLOCKED —" not in out, (rc, out[:200]))
+    rc, out = in_repo(d, conv_py, "--files", "assets/section-old.css", "--block")
+    case("conventions: --files --block exits 0 on an error in a file from the base branch", rc == 0 and "0 blocking" in out, (rc, out[-200:]))
+    g("add", "assets/section-new.css"); g("commit", "-q", "-m", "[BUILD]: Add")
+    open(os.path.join(d, "assets", "section-new.css"), "a").write("\n")
+    labels = []
+    for mode in (("--files", "assets/section-new.css"), ("--changed",)):
+        labels.append("section-new.css  [NEW]" in in_repo(d, conv_py, *mode)[1])
+    g("add", "assets/section-new.css")
+    labels.append("section-new.css  [NEW]" in in_repo(d, conv_py, "--staged")[1])
+    case("conventions: a file committed on the branch and edited again is still NEW in --files, --changed and --staged",
+         labels == [True, True, True], labels)
+
+# post-edit-gate.sh — one line on a clean theme file, nothing on any other file
+if shutil.which("sh"):
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as elsewhere:
+        d = os.path.realpath(d)
+        theme_repo(d)
+        open(os.path.join(d, "notes.md"), "w").write("x\n")
+        hook = os.path.join(".claude", "hooks", "post-edit-gate.sh")
+        payload = lambda rel: json.dumps({"tool_input": {"file_path": os.path.join(d, rel)}})
+        rc, out = in_repo(d, hook, stdin=payload("assets/section-old.css"))
+        case("post-edit hook: a clean theme file gets one line with the file, the checks run and `0 findings`",
+             rc == 0 and "assets/section-old.css (conventions): 0 findings." in out and out.count("\n") == 1, out[:200])
+        rc, out = in_repo(d, hook, stdin=payload("notes.md"))
+        case("post-edit hook: a file outside the theme folders prints nothing", rc == 0 and out == "", out[:200])
+        rc, out = in_repo(d, hook, stdin=payload("assets/section-old.css"), env=dict(git_env(), CLAUDE_PROJECT_DIR=elsewhere))
+        case("post-edit hook: the file's own repository is used when CLAUDE_PROJECT_DIR points at another checkout",
+             rc == 0 and "0 findings" in out, out[:200])
+        open(os.path.join(d, "assets", "section-new.css"), "w").write(BAD_CSS)
+        rc, out = in_repo(d, hook, stdin=payload("assets/section-new.css"))
+        case("post-edit hook: a new file with an error is reported as NEW", "[NEW]" in out and "css-max-width-query" in out, out[:300])
+
+# merge-locale-fragments.py — trailing commas in, header and key order kept
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as frags:
+    d = os.path.realpath(d)
+    theme_repo(d)
+    header = "/*\n * auto-generated header\n */\n"
+    schema_p = os.path.join(d, "locales", "en.default.schema.json")
+    front_p = os.path.join(d, "locales", "en.default.json")
+    open(schema_p, "w").write(header + '{\n  "zebra": {\n    "b": "has, comma }",\n    "a": "A",\n  },\n  "apple": "x",\n}\n')
+    front_before = open(front_p).read()
+    open(os.path.join(frags, "one.json"), "w").write('{"schema": {"zebra": {"c": "C"}, "mango": {"k": "K",},}, "storefront": {}}')
+    rc, out = in_repo(d, os.path.join(".claude", "scripts", "merge-locale-fragments.py"), frags)
+    after = open(schema_p).read()
+    try:
+        merged = json.loads(after[len(header):])
+    except ValueError:
+        merged = {}
+    case("merge-locale: a locale and a fragment with trailing commas merge without a crash",
+         rc == 0 and merged.get("mango") == {"k": "K"} and merged.get("zebra", {}).get("c") == "C", out[-200:])
+    case("merge-locale: the header is written back unchanged and existing keys keep their order, new keys last",
+         after.startswith(header + "{") and list(merged) == ["zebra", "apple", "mango"] and list(merged.get("zebra", {})) == ["b", "a", "c"]
+         and merged["zebra"]["b"] == "has, comma }", (list(merged), after[:60]))
+    case("merge-locale: a locale file that gains no key is not rewritten", open(front_p).read() == front_before)
+
+# new-section.py — the scaffold passes the checks it sits beside
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as frags:
+    d = os.path.realpath(d)
+    theme_repo(d)
+    rc, out = in_repo(d, os.path.join(".claude", "scripts", "new-section.py"), "logo-strip")
+    lines = out.split("\n")
+    try:
+        a = lines.index("    {"); b = lines.index("    }", a)
+        open(os.path.join(frags, "logo-strip.json"), "w").write("\n".join(lines[a:b + 1]))
+    except ValueError:
+        pass
+    in_repo(d, os.path.join(".claude", "scripts", "merge-locale-fragments.py"), frags)
+    made = ["sections/logo-strip.liquid", "assets/section-logo-strip.css", "assets/section-logo-strip.js",
+            "blocks/_logo-strip-item.liquid", "assets/block-logo-strip-item.css"]
+    rc1, out1 = in_repo(d, os.path.join(".claude", "scripts", "check-conventions.py"), "--files", *made, "--verbose")
+    rc2, out2 = in_repo(d, os.path.join(".claude", "scripts", "check-section-contract.py"), "--files", made[0])
+    case("new-section: the scaffold, with its locale fragment merged, has 0 convention findings and passes the contract",
+         rc == 0 and "Conventions OK (5 file(s) checked)" in out1 and rc2 == 0, (out[-300:] if rc else out1[:600] + out2[:200]))
+    try:
+        js_out = open(os.path.join(d, made[2])).read()
+    except OSError:
+        js_out = ""
+    try:
+        liquid_out = open(os.path.join(d, made[0])).read()
+    except OSError:
+        liquid_out = ""
+    case("new-section: the wrapper carries palette-<scheme> and section-spacing with the four padding properties, and a container inside",
+         'class="logo-strip palette-{{ section.settings.color_scheme }} section-spacing"' in liquid_out
+         and all("%s: {{ section.settings.%s }}px;" % (prop, prop[len("--section-"):].replace("-", "_")) in liquid_out
+                 for prop in contract.SPACING_PROPERTIES)
+         and '<div class="container">' in liquid_out, liquid_out[:700])
+    case("new-section: no {% style %} block and none of the legacy class names",
+         liquid_out and not re.search(r"\{%-?\s*style|page-width|color-\{\{|-padding\"|gradient", liquid_out), liquid_out[:700])
+    case("new-section: it says so when assets/critical.css does not define .section-spacing",
+         "assets/critical.css does not define .section-spacing" in out, out[:600])
+    docs_written = sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(os.path.join(d, "docs")) for f in fs)
+    case("new-section: outside sections/, blocks/ and assets/ it writes one docs page, with no mustache outside a fence",
+         len(docs_written) == 1 and docs_written[0].startswith("docs/sections/")
+         and not load("new-section").docs_interpolation_problems(open(os.path.join(d, docs_written[0])).read()),
+         docs_written)
+    try:
+        block_out = open(os.path.join(d, made[3])).read()
+    except OSError:
+        block_out = ""
+    case("new-section: the repeating piece is a private block file, and the section defines no block of its own",
+         "{% content_for 'blocks' %}" in liquid_out and '"type": "_logo-strip-item"' in liquid_out
+         and '"limit"' not in liquid_out and "block.shopify_attributes" in block_out and '"presets"' in block_out,
+         liquid_out[-500:] + block_out[:300])
+    case("new-section: the JS defines the class inside the `customElements.get` guard and exports nothing",
+         "export " not in js_out and js_out.index("if (!customElements.get('logo-strip'))") < js_out.index("class LogoStrip"))
+
+# check-conventions.py — translation keys are checked across the whole theme, and block in any file
+with tempfile.TemporaryDirectory() as d:
+    d = os.path.realpath(d)
+    g = theme_repo(d)
+    conv_py = os.path.join(".claude", "scripts", "check-conventions.py")
+    os.makedirs(os.path.join(d, "layout"))
+    open(os.path.join(d, "layout", "theme.liquid"), "w").write("<html>{{ content_for_layout }}</html>\n")
+    open(os.path.join(d, "locales", "en.default.json"), "w").write(json.dumps({
+        "cart": {"title": "Cart", "never_read": "Nobody reads this"},
+        "social": {"facebook": "Facebook"},
+        "price": {"regular": "Regular price"},
+        "menu": {"products_count": {"one": "{{ count }} product", "other": "{{ count }} products"},
+                 "orphans": {"one": "Nobody reads this", "other": "Nor this"}},
+    }))
+    open(os.path.join(d, "locales", "en.default.schema.json"), "w").write(json.dumps({
+        "names": {"used": "Used", "never_read": "Nobody reads this"},
+    }))
+    open(os.path.join(d, "sections", "old.liquid"), "w").write(
+        "<p>{{ 'cart.title' | t }}</p>\n"
+        "{%- assign label_key = 'price.regular' -%}<p>{{ label_key | t }}</p>\n"
+        "{%- assign name_key = 'social.' | append: network -%}<p>{{ name_key | t }}</p>\n"
+        "<p>{{ 'menu.products_count' | t: count: 2 }}</p>\n"
+        '{% schema %}\n{"name": "t:names.used", "settings": []}\n{% endschema %}\n')
+    g("add", "."); g("commit", "-q", "-m", "[BUILD]: Keys")
+    rc, out = in_repo(d, conv_py, "--all", "--block")
+    case("locale keys: a storefront key and an editor key nothing references are reported and block",
+         rc == 1 and "locale-key-unused  (cart.never_read)" in out and "locale-key-unused  (names.never_read)" in out, (rc, out[-400:]))
+    case("locale keys: a key assigned to a variable and a key completed from a literal prefix count as read",
+         "price.regular" not in out and "social.facebook" not in out and "(cart.title)" not in out, out[-400:])
+    case("locale keys: the forms of a pluralised key count as read when its parent is, and are reported when it is not",
+         "menu.products_count" not in out and "locale-key-unused  (menu.orphans.one)" in out, out[-600:])
+    open(os.path.join(d, "sections", "old.liquid"), "a").write("<p>{{ 'cart.no_such_key' | t }}</p>\n")
+    rc, out = in_repo(d, conv_py, "--changed", "--block")
+    case("locale keys: a missing key blocks in a modified file, not only in a new one",
+         rc == 1 and "liquid-t-key-missing  (cart.no_such_key)" in out and "translation keys block in any file" in out, (rc, out[-400:]))
+    rc, out = in_repo(d, conv_py, "--files", "sections/old.liquid")
+    case("locale keys: --files on one file does not run the whole-theme scan",
+         "locale-key-unused" not in out, out[-300:])
+
+    # A setting no Liquid reads: the whole-theme scan names it; one read from a snippet, or built from a prefix, counts.
+    os.makedirs(os.path.join(d, "snippets"))
+    open(os.path.join(d, "snippets", "component-reader.liquid"), "w").write(
+        "<p>{{ section.settings.read_in_snippet }}</p>\n"
+        "{%- assign setting_id = 'social_' | append: network -%}<p>{{ settings[setting_id] }}</p>\n")
+    open(os.path.join(d, "sections", "dials.liquid"), "w").write(
+        "<p>{{ section.settings.read_here }}</p>\n"
+        '{% schema %}\n{"name": "t:names.used", "settings": ['
+        '{"type": "checkbox", "id": "read_here", "label": "t:names.used"}, '
+        '{"type": "checkbox", "id": "read_in_snippet", "label": "t:names.used"}, '
+        '{"type": "text", "id": "social_facebook", "label": "t:names.used"}, '
+        '{"type": "checkbox", "id": "read_nowhere", "label": "t:names.used"}]}\n{% endschema %}\n')
+    rc, out = in_repo(d, conv_py, "--changed", "--block")
+    case("settings: a setting no Liquid reads is reported and blocks in a new file",
+         rc == 1 and "schema-setting-unused  (read_nowhere)" in out, (rc, out[-400:]))
+    case("settings: one read in the file, one read from a snippet and one built from a prefix count as read",
+         "(read_here)" not in out and "(read_in_snippet)" not in out and "(social_facebook)" not in out, out[-400:])
+
+# ---------------------------------------------------------------------------
+# check-conventions.py — docs orphans
+# ---------------------------------------------------------------------------
+f = []
+conv.scan_docs_orphans(set(), f, sweep=True)
+case("docs: no orphan page in this repo (sweep)", not f, [x.path for x in f])
+
+# ---------------------------------------------------------------------------
+# recon-theme.py — the live inventory
+# ---------------------------------------------------------------------------
 recon = load("recon-theme")
 inv = recon.inventory_html('''<html><head><script src="https://cdn.shopify.com/extensions/abc/app.js"></script>
 <script src="https://static.klaviyo.com/onsite/js/klaviyo.js"></script><script>window.Shopify={};Shopify.theme={"id":1,"role":"main"};</script>
@@ -425,58 +1028,6 @@ with tempfile.TemporaryDirectory() as decoy, tempfile.TemporaryDirectory() as d:
 
 lp = load("live-parity")
 os.environ["PROGRAMFILES"] = r"C:\Program Files"
-try:
-    cands = lp.chrome_candidates()
-finally:
-    del os.environ["PROGRAMFILES"]
-rs = load("render-screenshot")
-case("chrome lookup: live-parity and render-screenshot try the Windows install path and bare `chrome` on PATH",
-     any(c.endswith(os.path.join("Google", "Chrome", "Application", "chrome.exe")) for c in cands) and "chrome" in cands
-     and callable(getattr(rs, "chrome_candidates", None)) and callable(getattr(rs, "kill_tree", None)) and callable(getattr(lp, "kill_tree", None)),
-     cands)
-
-# Every script compiles on the oldest Python doctor.py accepts (3.9): a backslash inside an f-string expression,
-# fine on 3.12, is a SyntaxError there and takes the whole script down before main() runs.
-def oldest_python():
-    found = []
-    for cand in ("python3.9", "python3.10", "python3.11", "/usr/bin/python3", sys.executable):
-        exe = shutil.which(cand) if not os.path.isabs(cand) else (cand if os.path.isfile(cand) else None)
-        if not exe:
-            continue
-        v = subprocess.run([exe, "-c", "import sys; print(sys.version_info[0], sys.version_info[1])"], capture_output=True, text=True)
-        if v.returncode == 0:
-            found.append((tuple(int(x) for x in v.stdout.split()), exe))
-    return min(found)
-
-py_version, py_exe = oldest_python()
-sources = sorted(glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "..", "hooks", "*.py")))
-r = subprocess.run([py_exe, "-c", "import sys\nfor f in sys.argv[1:]:\n    compile(open(f, encoding='utf-8').read(), f, 'exec')"] + sources,
-                   capture_output=True, text=True)
-case(f"portability: every script and hook compiles on Python {py_version[0]}.{py_version[1]} (the oldest on this machine; the floor is 3.9)",
-     r.returncode == 0 and len(sources) > 10, (py_exe, r.stderr[-200:]))
-
-# The run slots are per machine, not per checkout, and finding them needs no git: a laptop's browser cap is one
-# number across every repo on it, and the scripts also run on a machine with no git at all.
-with tempfile.TemporaryDirectory() as d:
-    os.environ["LIVE_PARITY_SLOTS_DIR"] = os.path.join(d, "slots")
-    try:
-        lp2 = load("live-parity")
-    finally:
-        del os.environ["LIVE_PARITY_SLOTS_DIR"]
-    nogit = {k: v for k, v in os.environ.items() if k != "PATH"}
-    nogit["PATH"] = os.path.join(d, "empty-path")
-    os.makedirs(nogit["PATH"])
-    r = subprocess.run([sys.executable, os.path.join(HERE, "live-parity.py"), "--help"], capture_output=True, text=True, env=nogit)
-    case("live-parity: run slots honour LIVE_PARITY_SLOTS_DIR, default under ~/.cache, and --help works with git off the PATH",
-         lp2.SLOTS_DIR == os.path.join(d, "slots") and lp.SLOTS_DIR.startswith(os.path.expanduser("~")) and ".claude" not in lp.SLOTS_DIR
-         and r.returncode == 0 and "section" in r.stdout, (lp2.SLOTS_DIR, lp.SLOTS_DIR, r.returncode, r.stderr[-120:]))
-
-with open(os.path.join(HERE, "live-parity.py"), encoding="utf-8") as f:
-    lp_src = f.read()
-case("live-parity: third-party review widgets are in the known-overlay list, so page mode hides them on both sides",
-     all(sel in lp_src for sel in (".jdgm-widget", ".yotpo", "#stamped-main-widget", "#looxReviews", "[data-oke-widget]", '[class*="junip-"]')),
-     "")
-
 # ---------------------------------------------------------------------------
 # preflight-status.py — in a throwaway client repo
 # ---------------------------------------------------------------------------
@@ -509,28 +1060,6 @@ with tempfile.TemporaryDirectory() as d:
     case("preflight: silent in Base", preflight(d, "--changed") == "")
 
 # ---------------------------------------------------------------------------
-# check-section-contract.py — preset-seeded blocks
-# ---------------------------------------------------------------------------
-def contract_src(markup, presets):
-    s = {"name": "x", "settings": [
-        {"type": "range", "id": k, "min": 0, "max": 100, "step": 4, "label": f"t:{schema_key}"}
-        for k in ("padding_top", "padding_bottom", "padding_top_mobile", "padding_bottom_mobile")
-    ] + [{"type": "color_scheme", "id": "color_scheme", "label": f"t:{schema_key}"}],
-        "blocks": [{"type": "item", "name": f"t:{schema_key}", "settings": [{"type": "text", "id": "text", "label": f"t:{schema_key}"}]}],
-        "presets": presets}
-    return markup + "\n{% schema %}\n" + json.dumps(s) + "\n{% endschema %}\n"
-
-
-problems, advisory = contract.check("sections/x.liquid", contract_src(
-    "{% for block in section.blocks %}<p>{{ block.settings.text }}</p>{% endfor %}",
-    [{"name": f"t:{schema_key}", "blocks": [{"type": "item"}]}]))
-case("contract: seeded preset with no blank test is a note, not a block", not problems and len(advisory) == 1, (problems, advisory))
-problems, advisory = contract.check("sections/x.liquid", contract_src(
-    "{% for block in section.blocks %}{% if block.settings.text != blank %}<p>{{ block.settings.text }}</p>{% endif %}{% endfor %}",
-    [{"name": f"t:{schema_key}", "blocks": [{"type": "item"}]}]))
-case("contract: seeded preset with a blank test is clean", not problems and not advisory, (problems, advisory))
-
-# ---------------------------------------------------------------------------
 # check-plugin-contract.py — against a throwaway plugin
 # ---------------------------------------------------------------------------
 plugin = load("check-plugin-contract")
@@ -554,166 +1083,6 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, os.path.join(HERE, "check-plugin-contract.py")],
                        capture_output=True, text=True, env=dict(os.environ, HOME=d, USERPROFILE=d))
     case("plugin: no plugin installed exits 0 and names the fallback", r.returncode == 0 and "fallback" in r.stdout, r.stdout)
-
-# ---------------------------------------------------------------------------
-# Theme Check — a checkout inside a `.claude/` folder is still checked, and every run says how many files it checked
-# ---------------------------------------------------------------------------
-patterns = tcs.ignore_patterns(ROOT)
-case("theme-check config: every ignore pattern is anchored to the theme root with a leading `/`",
-     patterns and all(p.startswith("/") for p in patterns), patterns)
-wt = "/r/.claude/worktrees/w"
-case("theme-staged: a theme file in a checkout under `.claude/worktrees/` is not ignored; that checkout's own `.claude/` is",
-     not tcs.is_ignored("sections/a.liquid", wt, patterns) and tcs.is_ignored(".claude/rules/examples/a.liquid", wt, patterns),
-     patterns)
-case("theme-staged: an unanchored `.claude/**` would ignore every file of that checkout",
-     tcs.is_ignored("sections/a.liquid", wt, [".claude/**"]) and not tcs.is_ignored("sections/a.liquid", "/r", [".claude/**"]))
-r = subprocess.run([sys.executable, os.path.join(HERE, "check-theme-staged.py"), "--files", "README.md"], capture_output=True, text=True)
-case("theme-staged: no .liquid or .json file named prints `checked 0 files` and passes",
-     r.returncode == 0 and "checked 0 files" in r.stdout, r.stdout.strip()[:120])
-r = subprocess.run([sys.executable, os.path.join(HERE, "check-theme-staged.py"), "--files", ".claude/rules/examples/section-example.liquid"],
-                   capture_output=True, text=True)
-case("theme-staged: only ignored files named prints `checked 0 files` and names the ignore patterns as the cause",
-     r.returncode == 0 and "checked 0 files" in r.stdout and "ignore pattern" in r.stdout, r.stdout.strip()[:160])
-
-
-case("theme-check config: the .claude/ folder is ignored",
-     "/.claude/**" in patterns, patterns)
-case("theme-staged: a 0-based row from the CLI prints as a 1-based line; a missing row prints `?`",
-     tcs.line_number({"start_row": 0}) == 1 and tcs.line_number({"start_row": 41}) == 42 and tcs.line_number({}) == "?")
-
-doctor = load("doctor")
-with tempfile.TemporaryDirectory() as d:
-    hooks = os.path.join(d, ".githooks"); os.makedirs(hooks)
-    empty = doctor.hooks_path_is_base(hooks)
-    open(os.path.join(hooks, "pre-commit"), "w").write("#!/bin/sh\n")
-    case("doctor: core.hooksPath passes as `.githooks` or as an absolute `.githooks` holding a pre-commit (a worktree); any other value fails",
-         doctor.hooks_path_is_base(".githooks") and doctor.hooks_path_is_base(hooks) and not empty
-         and not doctor.hooks_path_is_base("") and not doctor.hooks_path_is_base(d) and not doctor.hooks_path_is_base(".husky"))
-
-
-# ---------------------------------------------------------------------------
-# A throwaway theme repo carrying this checkout's scripts, hooks and locales
-# ---------------------------------------------------------------------------
-def theme_repo(d):
-    g = fork(d, 1)
-    shutil.copytree(os.path.join(ROOT, ".claude", "scripts"), os.path.join(d, ".claude", "scripts"),
-                    ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(os.path.join(ROOT, ".claude", "hooks"), os.path.join(d, ".claude", "hooks"))
-    shutil.copytree(os.path.join(ROOT, "locales"), os.path.join(d, "locales"))
-    for sub in ("assets", "sections", "docs/sections"):
-        os.makedirs(os.path.join(d, sub))
-    open(os.path.join(d, "assets", "section-old.css"), "w").write(".old {\n  display: block;\n}\n")
-    g("add", "."); g("commit", "-q", "-m", "[BUILD]: Theme")
-    return g
-
-
-def in_repo(d, script, *args, stdin=None, env=None):
-    cmd = ["sh", script] if script.endswith(".sh") else [sys.executable, script]
-    r = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=d, input=stdin, env=env or git_env())
-    return r.returncode, r.stdout + r.stderr
-
-
-BAD_CSS = ".x {\n  display: block;\n}\n\n@media screen and (max-width: 700px) {\n  .x {\n    display: none;\n  }\n}\n"
-
-# check-conventions.py — a file absent from the base branch is NEW in every mode
-with tempfile.TemporaryDirectory() as d:
-    d = os.path.realpath(d)
-    g = theme_repo(d)
-    conv_py = os.path.join(".claude", "scripts", "check-conventions.py")
-    g("checkout", "-q", "-b", "feature/x")
-    open(os.path.join(d, "assets", "section-new.css"), "w").write(BAD_CSS)
-    open(os.path.join(d, "assets", "section-old.css"), "w").write(BAD_CSS)
-    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css", "assets/section-old.css")
-    case("conventions: --files labels an untracked file NEW and a file from the base branch modified",
-         "section-new.css  [NEW]" in out and "section-old.css  [modified" in out and rc == 0, out[:300])
-    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css", "--block")
-    case("conventions: --files --block exits 1 on an error in a new file", rc == 1 and "1 blocking" in out, (rc, out[-200:]))
-    case("conventions: the banner reads BLOCKED only when the run exits 1",
-         "  BLOCKED —" in out and "NOT BLOCKED HERE" not in out, out[:200])
-    rc, out = in_repo(d, conv_py, "--files", "assets/section-new.css")
-    case("conventions: without --block the banner reads NOT BLOCKED HERE, BLOCKS AT COMMIT and the run exits 0",
-         rc == 0 and "NOT BLOCKED HERE, BLOCKS AT COMMIT —" in out and "  BLOCKED —" not in out, (rc, out[:200]))
-    rc, out = in_repo(d, conv_py, "--files", "assets/section-old.css", "--block")
-    case("conventions: --files --block exits 0 on an error in a file from the base branch", rc == 0 and "0 blocking" in out, (rc, out[-200:]))
-    g("add", "assets/section-new.css"); g("commit", "-q", "-m", "[BUILD]: Add")
-    open(os.path.join(d, "assets", "section-new.css"), "a").write("\n")
-    labels = []
-    for mode in (("--files", "assets/section-new.css"), ("--changed",)):
-        labels.append("section-new.css  [NEW]" in in_repo(d, conv_py, *mode)[1])
-    g("add", "assets/section-new.css")
-    labels.append("section-new.css  [NEW]" in in_repo(d, conv_py, "--staged")[1])
-    case("conventions: a file committed on the branch and edited again is still NEW in --files, --changed and --staged",
-         labels == [True, True, True], labels)
-
-# post-edit-gate.sh — one line on a clean theme file, nothing on any other file
-if shutil.which("sh"):
-    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as elsewhere:
-        d = os.path.realpath(d)
-        theme_repo(d)
-        open(os.path.join(d, "notes.md"), "w").write("x\n")
-        hook = os.path.join(".claude", "hooks", "post-edit-gate.sh")
-        payload = lambda rel: json.dumps({"tool_input": {"file_path": os.path.join(d, rel)}})
-        rc, out = in_repo(d, hook, stdin=payload("assets/section-old.css"))
-        case("post-edit hook: a clean theme file gets one line with the file, the checks run and `0 findings`",
-             rc == 0 and "assets/section-old.css (conventions): 0 findings." in out and out.count("\n") == 1, out[:200])
-        rc, out = in_repo(d, hook, stdin=payload("notes.md"))
-        case("post-edit hook: a file outside the theme folders prints nothing", rc == 0 and out == "", out[:200])
-        rc, out = in_repo(d, hook, stdin=payload("assets/section-old.css"), env=dict(git_env(), CLAUDE_PROJECT_DIR=elsewhere))
-        case("post-edit hook: the file's own repository is used when CLAUDE_PROJECT_DIR points at another checkout",
-             rc == 0 and "0 findings" in out, out[:200])
-        open(os.path.join(d, "assets", "section-new.css"), "w").write(BAD_CSS)
-        rc, out = in_repo(d, hook, stdin=payload("assets/section-new.css"))
-        case("post-edit hook: a new file with an error is reported as NEW", "[NEW]" in out and "css-max-width-query" in out, out[:300])
-
-# merge-locale-fragments.py — trailing commas in, header and key order kept
-with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as frags:
-    d = os.path.realpath(d)
-    theme_repo(d)
-    header = "/*\n * auto-generated header\n */\n"
-    schema_p = os.path.join(d, "locales", "en.default.schema.json")
-    front_p = os.path.join(d, "locales", "en.default.json")
-    open(schema_p, "w").write(header + '{\n  "zebra": {\n    "b": "has, comma }",\n    "a": "A",\n  },\n  "apple": "x",\n}\n')
-    front_before = open(front_p).read()
-    open(os.path.join(frags, "one.json"), "w").write('{"schema": {"zebra": {"c": "C"}, "mango": {"k": "K",},}, "storefront": {}}')
-    rc, out = in_repo(d, os.path.join(".claude", "scripts", "merge-locale-fragments.py"), frags)
-    after = open(schema_p).read()
-    try:
-        merged = json.loads(after[len(header):])
-    except ValueError:
-        merged = {}
-    case("merge-locale: a locale and a fragment with trailing commas merge without a crash",
-         rc == 0 and merged.get("mango") == {"k": "K"} and merged.get("zebra", {}).get("c") == "C", out[-200:])
-    case("merge-locale: the header is written back unchanged and existing keys keep their order, new keys last",
-         after.startswith(header + "{") and list(merged) == ["zebra", "apple", "mango"] and list(merged.get("zebra", {})) == ["b", "a", "c"]
-         and merged["zebra"]["b"] == "has, comma }", (list(merged), after[:60]))
-    case("merge-locale: a locale file that gains no key is not rewritten", open(front_p).read() == front_before)
-
-# new-section.py — the scaffold passes the checks it sits beside
-with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as frags:
-    d = os.path.realpath(d)
-    theme_repo(d)
-    rc, out = in_repo(d, os.path.join(".claude", "scripts", "new-section.py"), "logo-strip")
-    lines = out.split("\n")
-    try:
-        a = lines.index("    {"); b = lines.index("    }", a)
-        open(os.path.join(frags, "logo-strip.json"), "w").write("\n".join(lines[a:b + 1]))
-    except ValueError:
-        pass
-    in_repo(d, os.path.join(".claude", "scripts", "merge-locale-fragments.py"), frags)
-    made = ["sections/logo-strip.liquid", "assets/section-logo-strip.css", "assets/section-logo-strip.js"]
-    rc1, out1 = in_repo(d, os.path.join(".claude", "scripts", "check-conventions.py"), "--files", *made, "--verbose")
-    rc2, out2 = in_repo(d, os.path.join(".claude", "scripts", "check-section-contract.py"), "--files", made[0])
-    case("new-section: the scaffold, with its locale fragment merged, has 0 convention findings and passes the contract",
-         rc == 0 and "Conventions OK (3 file(s) checked)" in out1 and rc2 == 0, (out[-300:] if rc else out1[:600] + out2[:200]))
-    try:
-        doc = open(os.path.join(d, "docs", "sections", "logo-strip.md")).read()
-        js_out = open(os.path.join(d, made[2])).read()
-    except OSError:
-        doc = js_out = ""
-    case("new-section: the docs page describes mobile padding as its own setting, never as 75% of desktop",
-         "padding_top_mobile" in doc and "75%" not in doc and "its own merchant setting" in doc)
-    case("new-section: the JS defines the class inside the `customElements.get` guard and exports nothing",
-         "export " not in js_out and js_out.index("if (!customElements.get('logo-strip'))") < js_out.index("class LogoStrip"))
 
 # ---------------------------------------------------------------------------
 # the store's own area — a pull and the drift report against a throwaway Base and fork
@@ -988,8 +1357,10 @@ case("ai-config: the store's own rules are noted once they pass the line count",
 # ---------------------------------------------------------------------------
 verbose = "--verbose" in sys.argv
 failed = [r for r in RESULTS if not r[1]]
+for name, why in SKIPPED:
+    print(f"  SKIP  {name}  — {why}")
 for name, ok, detail in RESULTS:
     if not ok or verbose:
         print(f"  {'ok  ' if ok else 'FAIL'}  {name}" + (f"  — {detail}" if not ok else ""))
-print(f"Check self-tests: {len(RESULTS) - len(failed)} passed, {len(failed)} failed.")
+print(f"Check self-tests: {len(RESULTS) - len(failed)} passed, {len(failed)} failed, {len(SKIPPED)} skipped.")
 sys.exit(1 if failed else 0)

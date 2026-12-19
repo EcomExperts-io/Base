@@ -1,0 +1,82 @@
+/* =============================================================================
+   Blog posts
+   ============================================================================= */
+
+/**
+ * The latest posts of a blog, on any page: the list head, then the cards.
+ * On a phone the cards are one row that swipes sideways and stops at each
+ * card's start, running to the screen's edges; from 750px they are a grid,
+ * one row of as many posts as the section shows, fewer across on a narrow
+ * screen. The head is assets/component-list-head.css, a card
+ * assets/component-article-card.css. Markup is sections/blog-posts.liquid.
+ */
+.blog-posts {
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+.blog-posts__inner {
+  --blog-posts-gap: 1.6rem;
+  --blog-posts-head-gap: 2.4rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--blog-posts-head-gap);
+
+  @media screen and (min-width: 750px) {
+    --blog-posts-gap: 2.4rem;
+    --blog-posts-head-gap: 3.2rem;
+  }
+}
+
+/* --blog-posts-columns is the number of posts the section shows. */
+.blog-posts__row {
+  --blog-posts-card-width: 30rem;
+  --blog-posts-row-foot: 1.6rem;
+  /* The row takes the container's gutter back, so the cards run to the screen's edges. */
+  --blog-posts-bleed: min(var(--container-gutter), 2.4rem);
+  --blog-posts-min: 26rem;
+
+  /* Holds the cards' visually hidden text: positioned from outside the row, it would escape the row's clipping and widen the page. */
+  position: relative;
+  display: flex;
+  gap: var(--blog-posts-gap);
+  margin-block: 0;
+  margin-inline: calc(-1 * var(--blog-posts-bleed));
+  padding-block: 0 var(--blog-posts-row-foot);
+  padding-inline: var(--blog-posts-bleed);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--blog-posts-bleed);
+
+  @media screen and (min-width: 750px) {
+    --blog-posts-track: calc(
+      (100% - (var(--blog-posts-columns, 3) - 1) * var(--blog-posts-gap)) / var(--blog-posts-columns, 3)
+    );
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--blog-posts-min), var(--blog-posts-track)), 1fr));
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+
+/* In the row every card keeps one width, however narrow the phone, and stops at the row's start. */
+.blog-posts__row > .article-card {
+  flex: 0 0 min(var(--blog-posts-card-width), 100%);
+  scroll-snap-align: start;
+}
+
+/* Shown in the theme editor only, when the blog has no post to show. */
+.blog-posts__empty {
+  --blog-posts-empty-padding: 1.6rem;
+
+  margin: 0;
+  padding: var(--blog-posts-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+  font-size: var(--type-size-note);
+}

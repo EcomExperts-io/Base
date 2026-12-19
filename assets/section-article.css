@@ -1,294 +1,281 @@
-.article-template>*:first-child:not(.article-template__hero-container) {
-  margin-top: 5rem;
-}
+/* =============================================================================
+   Article
+   ============================================================================= */
 
-.article-content__page-width {
-  max-width: 72.5rem;
-  padding: 0 1.25rem;
-}
-
-@media screen and (min-width: 769px) {
-  .article-template>*:first-child:not(.article-template__hero-container) {
-    margin-top: calc(5rem + var(--page-margin));
-  }
-}
-
-.article-template__hero-container {
-  margin: 0 auto;
-}
-
-.article-template__hero-small {
-  height: 12rem;
-}
-
-.article-template__hero-medium {
-  height: 24rem;
-}
-
-.article-template__hero-large {
-  height: 36rem;
-}
-
-.article-template__hero-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/**
+ * A blog post under its intro band: the picture, the text in a narrow
+ * column, the tags with the share button, the link back, and the comments on
+ * a band of their own. Markup is sections/article.liquid. The text's own
+ * look is assets/component-rich-text.css.
+ */
+.article {
   display: block;
 }
 
-@media screen and (min-width: 769px) and (max-width: 989px) {
-  .article-template__hero-small {
-    height: 24rem;
-  }
-
-  .article-template__hero-medium {
-    height: 48rem;
-  }
-
-  .article-template__hero-large {
-    height: 72rem;
-  }
+.article__main {
+  background: var(--color-surface-fill);
+  color: var(--color-text);
 }
 
-@media screen and (min-width: 990px) {
-  .article-template__hero-small {
-    height: 30rem;
-  }
+/* Picture
+   ========================================================================== */
 
-  .article-template__hero-medium {
-    height: 60rem;
-  }
+/**
+ * On a phone the picture runs from edge to edge under the band, 16:10, with
+ * a rule under it and no tag. From 750px it sits in the theme's frame with
+ * its tag: across the page at 21:9 ("Wide"), or whole and as wide as the
+ * text ("Adapt to image"). The picture is handed over with no shape of its
+ * own (`ratio: 'auto'`), so the shape is set here.
+ */
+.article__picture {
+  --article-picture-space: 4.8rem;
+  --article-picture-phone-ratio: 16 / 10;
 
-  .article-template__hero-large {
-    height: 92.3rem;
-  }
-}
+  padding-inline: 0;
 
-.article-template header {
-  margin-top: 4rem;
-  margin-bottom: 2.7rem;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-@media screen and (min-width: 769px) {
-  .article-template header {
-    margin-top: 6.4rem;
-    margin-bottom: 4rem;
+  @media screen and (min-width: 750px) {
+    padding-block-start: var(--article-picture-space);
+    padding-inline: var(--container-gutter);
   }
 }
 
-.article-template__title {
-  margin: 0;
-  font-size: 3rem;
-  line-height: 1;
-  letter-spacing: 0;
-}
+.article__picture .picture {
+  aspect-ratio: auto;
+  border-block-start-width: 0;
+  border-inline-width: 0;
 
-.article-template__title:not(:only-child) {
-  margin-bottom: 2.4rem;
-}
-
-.article-template__date, .article-template__author {
-  color: #000;
-  font-size: 1.3rem;
-  line-height: 100%;
-  letter-spacing: 0.39px;
-}
-
-.article-template__link {
-  font-size: 1.4rem;
-  display: flex;
-  color: var(--color-link);
-  line-height: 1.5;
-  letter-spacing: 0.28px;
-  justify-content: center;
-  align-items: center;
-  text-decoration: none;
-  padding: 8px 0;
-}
-
-.article-template__link .icon-wrap {
-  display: flex;
-  margin-right: 1rem;
-  transform: rotate(180deg);
-}
-
-.article-template__link .icon-wrap svg {
-  width: 13px;
-}
-
-.article-template__content {
-  margin-top: 3rem;
-  margin-bottom: 6.4rem;
-  letter-spacing: 0.64px;
-  line-height: 1.72;
-}
-
-.article-template__social-sharing+header,
-.article-template__social-sharing+.article-template__content {
-  margin-top: 4rem;
-}
-
-.article-template__comment-wrapper {
-  margin-top: 5rem;
-  padding: 2.7rem 0;
-}
-
-@media screen and (min-width: 769px) {
-  .article-template__comment-wrapper {
-    margin-top: 6rem;
-    padding: 3.6rem 0;
+  @media screen and (min-width: 750px) {
+    border-width: var(--picture-rule);
   }
 }
 
-.article-template__comment-wrapper h2 {
-  margin-top: 0;
+.article__picture .picture__frame {
+  flex: none;
+  aspect-ratio: var(--article-picture-phone-ratio);
 }
 
-.article-template__comments {
-  margin-bottom: 5rem;
-}
+.article__picture .picture__tag {
+  display: none;
 
-@media screen and (min-width: 769px) {
-  .article-template__comments {
-    margin-bottom: 7rem;
+  @media screen and (min-width: 750px) {
+    display: flex;
   }
 }
 
-.article-template__comments-comment {
-  color: rgba(var(--color-foreground), 0.75);
-  background-color: rgb(var(--color-background));
-  margin-bottom: 1.5rem;
-  padding: 2rem 2rem 1.5rem;
-}
+/* The picture inside its rules, tag included, is 21:9, so a tag never changes the page's height. The shape is the content's, as drawn, which the reset would hand on: the tag says border-box again. */
+.article__picture--wide {
+  @media screen and (min-width: 750px) {
+    .picture {
+      box-sizing: content-box;
+      aspect-ratio: 21 / 9;
+    }
 
-@media screen and (min-width: 769px) {
-  .article-template__comments-comment {
-    padding: 2rem 2.5rem;
+    .picture__frame {
+      flex: 1;
+      aspect-ratio: auto;
+    }
+
+    .picture__tag {
+      box-sizing: border-box;
+    }
   }
 }
 
-.article-template__comments-comment p {
-  margin: 0 0 1rem;
-}
-
-.article-template__comment-fields>* {
-  margin-bottom: 3rem;
-}
-
-@media screen and (min-width: 769px) {
-  .article-template__comment-fields {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-column-gap: 4rem;
+/* All of the picture, at its own shape, on the text's column: the section adds `text-column` (assets/component-rich-text.css), which is wider than a phone and so changes nothing there. */
+.article__picture--adapt {
+  .picture__frame {
+    aspect-ratio: var(--article-picture-ratio);
   }
+
 }
 
-.article-template__comment-warning {
-  margin: 2rem 0 2.5rem;
-}
+/* The rule that closes the text, then the tags' row, the merchant's blocks and the link back. */
+.article__end {
+  --article-end-space: 3.6rem;
+  --article-end-gap: 2rem;
 
-@media screen and (min-width: 990px) {
-  .article-template__comments .pagination-wrapper {
-    margin: 5rem 0 8rem;
-  }
-}
-
-.article-template__back:last-child {
-  margin-bottom: 3.2rem;
-}
-
-/* --- comments styling --- */
-
-.article-template__comment-wrapper h2 {
-  font-size: 4rem;
-  line-height: 1.2;
-  margin-bottom: 2rem;
-}
-
-.article-template__comments {
   display: grid;
-  gap: 1.2rem;
+  gap: var(--article-end-gap);
+  margin-block-start: var(--article-end-space);
+  padding-block-start: var(--article-end-gap);
+  border-block-start: var(--rule-frame) solid var(--color-line);
 }
 
-.article-template__comments-comment {
-  border: 1px solid rgba(var(--color-foreground), 0.08);
-  border-radius: 8px;
-}
+/* Tags at the start, the share button at the end; under the tags when the row is too short for both. */
+.article__foot {
+  --article-foot-gap: 1.6rem;
 
-.article-template__comments-comment p:last-child {
-  margin-bottom: 0;
-}
-
-.article-template__comments-comment footer {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(var(--color-foreground), 0.06);
   display: flex;
-  gap: 0.8rem;
-  justify-content: flex-end;
-  color: rgba(var(--color-foreground), 0.6);
-}
-
-.comment-form .field__input {
-  border: 1px solid rgba(var(--color-foreground), 0.15);
-  border-radius: 8px;
-  background-color: rgb(var(--color-background));
-  padding: 1.2rem 1.4rem;
-  width: 100%;
-}
-
-.comment-form label {
-  font-size: 1.3rem;
-  color: rgba(var(--color-foreground), 0.7);
-}
-
-.article-template__comment-warning.caption {
-  color: rgba(var(--color-foreground), 0.7);
-}
-
-.comment-form .form__message,
-.comment-form .form-status-list {
-  background: rgba(var(--color-foreground), 0.04);
-  border: 1px solid rgba(var(--color-foreground), 0.08);
-  border-radius: 8px;
-  padding: 1.2rem 1.4rem;
-}
-
-.comment-form .form-status-list {
-  margin: 1rem 0;
-}
-
-.comment-form .form-status{
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.8rem;
+  justify-content: space-between;
+  gap: var(--article-foot-gap);
 }
 
-.comment-form .form-status .svg-wrapper {
-  width: 32px;
+.article__share {
+  --article-share-gap: 0.8rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--article-share-gap);
+  min-inline-size: 0;
 }
 
-.comment-form .button[type="submit"],
-.comment-form input[type="submit"].button {
-  margin-top: 1rem;
-  background: transparent;
-  padding: 1.2rem 1.4rem;
-  border: 1px solid rgba(var(--color-foreground), 0.15);
-  border-radius: 8px;
-  color: rgb(var(--color-foreground));
-  font-size: 1.4rem;
+.article__tags {
+  --pill-set-gap: 0.8rem;
+
+  min-inline-size: 0;
+}
+
+/* The merchant's blocks are parts of their own: more room between them, and around them, than inside the row above. */
+.article__blocks {
+  --article-blocks-gap: 3.2rem;
+  --article-blocks-space: 1.2rem;
+
+  display: grid;
+  gap: var(--article-blocks-gap);
+  min-inline-size: 0;
+  padding-block: var(--article-blocks-space);
+}
+
+.article__back {
+  --article-back-height: 4.4rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--article-back-height);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+/* Comments
+   ========================================================================== */
+
+/**
+ * The comments' band: its own palette (mute by default) under a heavy rule,
+ * the list in one frame and the form in another. Each frame carries the
+ * text's palette class, so it is the page's colour on the band, as drawn.
+ */
+.article-comments {
+  --article-comments-space: 4.8rem;
+  --article-comments-gap: 2.4rem;
+  --article-comments-frame-inline: 1.6rem;
+  /* The frames are a little wider than the text over them, as drawn. */
+  --article-comments-column: 76.8rem;
+
+  display: block;
+  border-block-start: var(--rule-heavy) solid var(--color-line);
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+
+  @media screen and (min-width: 750px) {
+    --article-comments-space: 7.2rem;
+    --article-comments-frame-inline: 2.4rem;
+  }
+}
+
+.article-comments__inner {
+  display: grid;
+  gap: var(--article-comments-gap);
+  max-inline-size: calc(var(--article-comments-column) + 2 * var(--container-gutter));
+  padding-block: var(--article-comments-space);
+}
+
+.article-comments__title {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-panel);
+  }
+}
+
+.article-comments__frame {
+  min-inline-size: 0;
+  padding-inline: var(--article-comments-frame-inline);
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.article-comments__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-comments__item {
+  --article-comments-item-space: 1.8rem;
+  --article-comments-item-gap: 0.6rem;
+
+  display: grid;
+  gap: var(--article-comments-item-gap);
+  padding-block: var(--article-comments-item-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+/* With no page links under it, the last comment closes against the frame. */
+.article-comments__list:last-child > .article-comments__item:last-child {
+  border-block-end: 0;
+}
+
+.article-comments__byline {
+  --article-comments-byline-gap: 0.4rem 1.2rem;
+  /* 2rem and 1.4rem as drawn: a name between the body and the subtitle step, a date between the note and the small step. */
+  --article-comments-author-size: 2rem;
+  --article-comments-date-size: 1.4rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--article-comments-byline-gap);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.article-comments__author {
+  min-inline-size: 0;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--article-comments-author-size);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.article-comments__date {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--article-comments-date-size);
+}
+
+/* A comment is the writer's own words, as paragraphs: a long word breaks inside the frame. */
+.article-comments__text {
+  --article-comments-text-flow: 0.8rem;
+
+  min-inline-size: 0;
+  font-size: var(--type-size-body);
   line-height: 1.5;
-  letter-spacing: 0.28px;
-  text-transform: uppercase;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  overflow-wrap: anywhere;
 }
 
-.comment-form .button[type="submit"]:hover {
-  background: rgba(var(--color-foreground), 0.8 );
-  color: rgb(var(--color-background));
-  transform: translateX(2px);
+.article-comments__text > * {
+  margin-block: 0;
+}
+
+.article-comments__text > * + * {
+  margin-block-start: var(--article-comments-text-flow);
+}
+
+.article-comments__frame .pagination {
+  --article-comments-pages-space: 1.4rem;
+
+  padding-block: var(--article-comments-pages-space);
 }

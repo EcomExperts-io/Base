@@ -1,0 +1,466 @@
+/* =============================================================================
+   Account pages
+   ============================================================================= */
+
+/**
+ * The classic customer account pages: log in, create account, activate,
+ * reset password, the account itself, one order and the addresses. Markup is
+ * sections/login.liquid, register.liquid, activate-account.liquid,
+ * reset-password.liquid, account.liquid, order.liquid and addresses.liquid.
+ * The fields are `.field` (assets/critical.css), the error list and the
+ * line that says a send worked are assets/component-form.css.
+ *
+ * A form page is one narrow column in the middle; the account, an order and
+ * the addresses use the whole container.
+ */
+.account-page {
+  --account-gap: 2.4rem;
+  --account-space: 4rem;
+  --account-narrow: 48rem;
+  --account-head-gap: 1.2rem;
+  --account-list-min: 28rem;
+  --account-field-min: 24rem;
+  --account-card-padding: 2rem;
+  --account-aside: 34rem;
+
+  display: block;
+
+  @media screen and (min-width: 750px) {
+    --account-space: 5.6rem;
+    --account-card-padding: 2.4rem;
+  }
+}
+
+.account-page__inner {
+  display: grid;
+  gap: var(--account-space);
+}
+
+.account-page__narrow {
+  display: grid;
+  gap: var(--account-gap);
+  inline-size: 100%;
+  max-inline-size: var(--account-narrow);
+  margin-inline: auto;
+}
+
+/* A narrow column that starts at the page's edge: the add-an-address form under its button. */
+.account-page__narrow--start {
+  margin-inline: 0;
+}
+
+/* The title, a line under it, and on the wide pages the way back or out at the end of the row. */
+.account-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--account-head-gap) var(--account-gap);
+}
+
+.account-page__titles {
+  display: grid;
+  gap: var(--account-head-gap);
+  min-inline-size: 0;
+}
+
+.account-page__title {
+  margin: 0;
+  font-size: var(--type-size-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+}
+
+.account-page__lead {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.account-page__subtitle {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1.3;
+  letter-spacing: var(--type-tracking-snug);
+}
+
+.account-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--account-head-gap) var(--account-gap);
+  margin: 0;
+}
+
+/* A sentence that ends in its link: "Already have an account? Log in". */
+.account-page__links--sentence {
+  --account-word-gap: 0.6rem;
+
+  column-gap: var(--account-word-gap);
+}
+
+.account-page__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  font-family: var(--type-label-family);
+  font-weight: var(--type-label-weight);
+  color: currentColor;
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-thin);
+  text-underline-offset: 0.2em;
+}
+
+/* "or" between Sign in with Shop and the email form, on a rule. */
+.account-page__or {
+  display: flex;
+  align-items: center;
+  gap: var(--account-head-gap);
+  margin: 0;
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+}
+
+.account-page__or::before,
+.account-page__or::after {
+  content: '';
+  flex: 1;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+.account-page__rule {
+  margin: 0;
+  border: 0;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+/* Login and reset: one of the two forms shows
+   ========================================================================== */
+
+/**
+ * The login page holds the login form and the reset form. The reset form
+ * shows when the address ends in #recover (the "Forgot your password?"
+ * link), or when Shopify sent it back with an error; the login form hides
+ * then. No script: `:target` and a class the section sets.
+ */
+.account-page__recover {
+  display: none;
+}
+
+.account-page__recover:target,
+.account-page__recover--open {
+  display: grid;
+}
+
+.account-page:has(.account-page__recover:target) .account-page__login,
+.account-page:has(.account-page__recover--open) .account-page__login {
+  display: none;
+}
+
+/* The account: orders beside the details
+   ========================================================================== */
+
+.account-page__columns {
+  display: grid;
+  gap: var(--account-space);
+  align-items: start;
+
+  @media screen and (min-width: 990px) {
+    grid-template-columns: minmax(0, 1fr) var(--account-aside);
+  }
+}
+
+.account-page__block {
+  display: grid;
+  gap: var(--account-gap);
+  min-inline-size: 0;
+}
+
+/* A framed box: an address, the order's totals. */
+.account-card {
+  display: grid;
+  gap: var(--account-head-gap);
+  align-content: start;
+  padding: var(--account-card-padding);
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.account-card__title {
+  margin: 0;
+  font-family: var(--type-label-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+}
+
+.account-card__address {
+  margin: 0;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.account-card__tag {
+  justify-self: start;
+  padding-inline: var(--account-head-gap);
+  border-radius: var(--radius);
+  font-family: var(--type-label-family);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-note);
+  line-height: 2;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+/* A table of orders or order lines
+   ========================================================================== */
+
+/**
+ * Below 750px a row is a stack: each cell prints its column's name before
+ * its value (`data-label`), the first cell is the row's heading, and the
+ * column names are read out but not shown. From 750px it is a table: the
+ * column names over a heavy rule, a thin rule between rows.
+ */
+.account-table {
+  --account-table-cell-block: 1.2rem;
+  --account-table-stack-block: 0.4rem;
+  --account-table-cell-inline: 1.6rem;
+
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-size-small);
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-body);
+  }
+}
+
+.account-table thead {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  @media screen and (min-width: 750px) {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+.account-table thead th {
+  padding-block: var(--account-table-cell-block);
+  border-block-end: var(--rule-control) solid var(--color-text);
+  font-family: var(--type-label-family);
+  font-weight: var(--type-label-weight);
+  text-align: start;
+}
+
+.account-table tbody tr {
+  display: grid;
+  padding-block: var(--account-table-cell-block);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    display: table-row;
+  }
+}
+
+.account-table tbody th,
+.account-table tbody td {
+  display: flex;
+  font-weight: var(--type-body-weight);
+  justify-content: space-between;
+  gap: var(--account-gap);
+  padding-block: var(--account-table-stack-block);
+  text-align: start;
+  vertical-align: top;
+
+  @media screen and (min-width: 750px) {
+    display: table-cell;
+    padding-block: var(--account-table-cell-block);
+  }
+}
+
+.account-table tbody td::before {
+  content: attr(data-label);
+  color: var(--color-muted);
+
+  @media screen and (min-width: 750px) {
+    content: none;
+  }
+}
+
+.account-table th + th,
+.account-table th + td,
+.account-table td + td {
+  @media screen and (min-width: 750px) {
+    padding-inline-start: var(--account-table-cell-inline);
+  }
+}
+
+/* Numbers line up at the end of their column. */
+.account-table .account-table__number {
+  @media screen and (min-width: 750px) {
+    text-align: end;
+  }
+}
+
+.account-table__link {
+  font-weight: var(--type-label-weight);
+  color: currentColor;
+  text-underline-offset: 0.2em;
+}
+
+.account-table__note {
+  display: block;
+  margin-block-start: var(--account-table-stack-block);
+  font-size: var(--type-size-note);
+  color: var(--color-muted);
+}
+
+/* "Track the parcel" is small but still a 24px target. */
+.account-table__track {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+}
+
+/* The order's totals: name and amount on a line, the total last and heavier. */
+.account-totals {
+  display: grid;
+  gap: var(--account-head-gap);
+  margin: 0;
+}
+
+.account-totals__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--account-gap);
+}
+
+.account-totals__row dt,
+.account-totals__row dd {
+  margin: 0;
+}
+
+.account-totals__row--total {
+  padding-block-start: var(--account-head-gap);
+  border-block-start: var(--rule-control) solid var(--color-text);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-card);
+}
+
+/* Addresses
+   ========================================================================== */
+
+.account-addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--account-list-min), 100%), 1fr));
+  gap: var(--account-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/**
+ * "Add an address", "Edit" and "Delete" are <details>: the summary is the
+ * button and the form opens under it. With scripts off they still work.
+ */
+.account-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.account-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-disclosure[open] > summary {
+  margin-block-end: var(--account-gap);
+}
+
+.account-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--account-head-gap) var(--account-gap);
+}
+
+/* An open "Edit" takes the whole card's row. */
+.account-addresses__item:has(.account-disclosure--edit[open]) {
+  grid-column: 1 / -1;
+}
+
+.account-form {
+  display: grid;
+  gap: var(--account-gap);
+}
+
+.account-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--account-field-min), 100%), 1fr));
+  gap: var(--account-gap);
+  align-items: start;
+}
+
+.account-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--account-head-gap);
+}
+
+/* `.field` sets its own display, which beats the browser's [hidden]: the province hides for a country with none. */
+.account-form__province[hidden] {
+  display: none;
+}
+
+/* A select in a field: the field's frame, with a drawn arrow where the browser's was. */
+.account-select {
+  --account-select-arrow: 0.6rem;
+  --account-select-room: 4.4rem;
+  --account-select-padding: 1.4rem;
+
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding-inline: var(--account-select-padding) var(--account-select-room);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-size: var(--type-size-body);
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    right calc(var(--account-select-padding) + var(--account-select-arrow)) center,
+    right var(--account-select-padding) center;
+  background-size: var(--account-select-arrow) var(--account-select-arrow);
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  appearance: none;
+}
+
+.account-check {
+  display: flex;
+  align-items: center;
+  gap: var(--account-head-gap);
+  min-block-size: var(--control-height-small);
+  font-size: var(--type-size-body);
+}
+
+.account-check input {
+  --account-check-size: 2rem;
+
+  inline-size: var(--account-check-size);
+  block-size: var(--account-check-size);
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
+/* A list with nothing in it: no order, no address. */
+.account-page__empty {
+  margin: 0;
+  color: var(--color-muted);
+}

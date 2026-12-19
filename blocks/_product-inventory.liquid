@@ -1,0 +1,95 @@
+{% doc %}
+  The selected variant's stock line: in stock, low stock, back order or out
+  of stock, with the count when the merchant shows it. Nothing is shown for
+  a variant whose stock Shopify does not track. Re-rendered when the variant
+  changes (`data-variant-part`).
+
+  @example
+  {% content_for 'block', type: '_product-inventory', id: 'product-inventory' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign selected_variant = block_product.selected_or_first_available_variant
+
+  # One of: low, in, backorder, out; empty when Shopify does not track this variant's stock.
+  assign stock = ''
+  assign stock_count = selected_variant.inventory_quantity
+  if selected_variant.inventory_management == 'shopify'
+    if selected_variant.available == false
+      # A market the stock cannot ship to makes the variant unavailable whatever its count or its policy says.
+      assign stock = 'out'
+    elsif stock_count > 0 and stock_count <= block.settings.inventory_threshold
+      assign stock = 'low'
+    elsif stock_count > 0
+      assign stock = 'in'
+    elsif selected_variant.inventory_policy == 'continue'
+      assign stock = 'backorder'
+    else
+      assign stock = 'out'
+    endif
+  endif
+
+  assign stock_key = 'product.inventory_'
+  case stock
+    when 'low'
+      assign stock_key = stock_key | append: 'low_stock'
+    when 'in'
+      assign stock_key = stock_key | append: 'in_stock'
+    when 'backorder'
+      assign stock_key = stock_key | append: 'out_of_stock_continue_selling'
+    when 'out'
+      assign stock_key = stock_key | append: 'out_of_stock'
+  endcase
+  if block.settings.show_inventory_quantity
+    if stock == 'low' or stock == 'in'
+      assign stock_key = stock_key | append: '_show_count'
+    endif
+  endif
+
+  assign stock_class = 'product__inventory--none'
+  if stock != ''
+    assign stock_class = 'product__inventory--' | append: stock
+  endif
+-%}
+<p
+  class="product__inventory {{ stock_class }}"
+  id="Inventory-{{ section.id }}-{{ block.id }}"
+  data-variant-part
+  {{ block.shopify_attributes }}
+>
+  {%- if stock != '' -%}
+    <span class="product__inventory-mark" aria-hidden="true"></span>
+    {{- stock_key | t: count: stock_count -}}
+  {%- endif -%}
+</p>
+
+{% schema %}
+{
+  "name": "t:names.inventory",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "inventory_threshold",
+      "label": "t:sections.product.low_stock_threshold",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "info": "t:sections.product.show_low_stock_at_or_below_this_quantity_info",
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "show_inventory_quantity",
+      "label": "t:sections.product.show_quantity",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.inventory"
+    }
+  ]
+}
+{% endschema %}

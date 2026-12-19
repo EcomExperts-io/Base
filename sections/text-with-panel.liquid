@@ -1,0 +1,251 @@
+{%- comment -%}
+  Words beside a panel: a heading, text and buttons in one column, and in
+  the other whatever panel the merchant adds (a panel of rows, a form).
+
+  A section cannot read its blocks' settings, so the blocks say what they
+  are: a panel writes itself between <!--block:aside--> marks and a button
+  starts with <!--block:button-->. The section renders its blocks once,
+  moves the panels to the second column and gathers the buttons, and
+  whatever follows them, into one row.
+
+  "Panel position" puts the panel first, in the markup and so on a phone
+  too.
+{%- endcomment -%}
+
+{{ 'section-text-with-panel.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- liquid
+  assign text_html = ''
+  assign aside_html = ''
+  assign pieces = blocks_html | split: '<!--block:aside-->'
+  for piece in pieces
+    if forloop.first
+      assign text_html = piece
+      continue
+    endif
+    assign halves = piece | split: '<!--/block:aside-->'
+    assign aside_html = aside_html | append: halves[0]
+    assign text_html = text_html | append: halves[1]
+  endfor
+  assign aside_html = aside_html | strip
+  assign aside_words = aside_html | strip_html | strip
+
+  comment
+    A panel that reads a product's fields draws nothing for a product
+    without them. With "Hide when panel is empty" on, the section then draws
+    nothing either; in the theme editor it stays, so it can be filled.
+  endcomment
+  assign hidden = false
+  if section.settings.hide_when_empty and aside_words == blank
+    unless request.design_mode
+      assign hidden = true
+    endunless
+  endif
+
+  assign copy_html = text_html | split: '<!--block:button-->' | first | strip
+  assign actions_html = text_html | remove_first: copy_html | remove: '<!--block:button-->' | strip
+
+  comment
+    A light band that is not the page's own colour closes itself with a
+    rule above and below. The page colour
+    is the first scheme's; a dark band needs no rule.
+  endcomment
+  assign scheme = section.settings.color_scheme
+  assign ruled = false
+  for page_scheme in settings.color_schemes
+    assign page_ground = page_scheme.settings.background | downcase
+    break
+  endfor
+  assign ground = scheme.settings.background | downcase
+  if ground != page_ground
+    assign ground_brightness = scheme.settings.background | color_brightness
+    assign text_brightness = scheme.settings.text | color_brightness
+    if ground_brightness > text_brightness
+      assign ruled = true
+    endif
+  endif
+-%}
+
+{%- capture text_column -%}
+  {%- if copy_html != blank or actions_html != blank -%}
+    <div class="text-with-panel__text">
+      {{ copy_html }}
+      {%- if actions_html != blank -%}
+        <div class="text-with-panel__actions">{{ actions_html }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture aside_column -%}
+  {%- if aside_html != blank -%}
+    <div class="text-with-panel__aside">{{ aside_html }}</div>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- unless hidden -%}
+  <div
+    class="text-with-panel text-with-panel--{{ section.settings.layout }} text-with-panel--panel-{{ section.settings.panel_position }}{% if ruled %} text-with-panel--ruled{% endif %} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    {%- comment -%} The panel comes first in the markup when it is on the left, so a phone and the keyboard meet it first too. {%- endcomment -%}
+    <div class="text-with-panel__inner container">
+      {%- if section.settings.panel_position == 'left' -%}
+        {{ aside_column }}
+        {{ text_column }}
+      {%- else -%}
+        {{ text_column }}
+        {{ aside_column }}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "t:names.text_with_panel",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "heading"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "button"
+    },
+    {
+      "type": "collapsible-row"
+    },
+    {
+      "type": "panel"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "equal",
+          "label": "t:options.equal_columns"
+        },
+        {
+          "value": "wide",
+          "label": "t:options.wide_text_column"
+        }
+      ],
+      "default": "equal"
+    },
+    {
+      "type": "select",
+      "id": "panel_position",
+      "label": "t:sections.text_with_panel.panel_position",
+      "options": [
+        {
+          "value": "right",
+          "label": "t:options.right"
+        },
+        {
+          "value": "left",
+          "label": "t:options.left"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_empty",
+      "label": "t:sections.text_with_panel.hide_when_empty",
+      "info": "t:sections.text_with_panel.hide_when_empty_info",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.text_with_panel",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "size": "large"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "style": "large"
+          }
+        },
+        {
+          "type": "button"
+        },
+        {
+          "type": "panel"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

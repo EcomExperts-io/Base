@@ -1,128 +1,111 @@
+import './component-overlay-dialog.js';
+
+/**
+ * <pickup-availability> — where a variant can be collected, on the product page.
+ *
+ * It asks Shopify for the `pickup-availability` section rendered for one
+ * variant, and shows what comes back: a one-line summary and a drawer listing
+ * every location. The drawer is a plain <overlay-dialog>; the summary's button
+ * opens it with `data-dialog-open`.
+ *
+ * The element starts with an `available` attribute when the variant can be
+ * picked up somewhere, and holds a <template> to show if the request fails.
+ *
+ * @extends HTMLElement
+ */
 export class PickupAvailability extends HTMLElement {
-  constructor() {
-    super();
+  /** @type {AbortController | null} */
+  abortController = null;
 
-    if (!this.hasAttribute('available')) return;
+  /** @type {DocumentFragment | null} */
+  errorContent = null;
 
-    this.errorHtml = this.querySelector('template').content.firstElementChild.cloneNode(true);
-    this.onClickRefreshList = this.onClickRefreshList.bind(this);
-    this.fetchAvailability(this.dataset.variantId);
+  connectedCallback() {
+    this.errorContent = this.errorContent || this.querySelector('template')?.content || null;
+    this.addEventListener('click', this.onClick);
+
+    if (this.hasAttribute('available')) this.load(this.dataset.variantId);
   }
 
-  fetchAvailability(variantId) {
-    if (!variantId) return;
-
-    let rootUrl = this.dataset.rootUrl;
-    if (!rootUrl.endsWith('/')) {
-      rootUrl = rootUrl + '/';
-    }
-    const variantSectionUrl = `${rootUrl}variants/${variantId}/?section_id=pickup-availability`;
-
-    fetch(variantSectionUrl)
-      .then((response) => response.text())
-      .then((text) => {
-        const sectionInnerHTML = new DOMParser()
-          .parseFromString(text, 'text/html')
-          .querySelector('.shopify-section');
-        this.renderPreview(sectionInnerHTML);
-      })
-      .catch((e) => {
-        const button = this.querySelector('button');
-        if (button) button.removeEventListener('click', this.onClickRefreshList);
-        this.renderError();
-      });
+  disconnectedCallback() {
+    this.removeEventListener('click', this.onClick);
+    this.abortController?.abort();
   }
 
-  onClickRefreshList() {
-    this.fetchAvailability(this.dataset.variantId);
-  }
-
+  /**
+   * Called when the selected variant changes.
+   * @param {{ id: number, available: boolean } | null} variant
+   */
   update(variant) {
     if (variant?.available) {
-      this.fetchAvailability(variant.id);
-    } else {
-      this.removeAttribute('available');
-      this.innerHTML = '';
-    }
-  }
-
-  renderError() {
-    this.innerHTML = '';
-    this.appendChild(this.errorHtml);
-
-    this.querySelector('button').addEventListener('click', this.onClickRefreshList);
-  }
-
-  renderPreview(sectionInnerHTML) {
-    const drawer = document.querySelector('pickup-availability-drawer');
-    // if (drawer) drawer.remove();
-    if (!sectionInnerHTML.querySelector('pickup-availability-preview')) {
-      this.innerHTML = '';
-      this.removeAttribute('available');
+      this.load(variant.id);
       return;
     }
 
-    this.innerHTML = sectionInnerHTML.querySelector('pickup-availability-preview').outerHTML;
-    this.setAttribute('available', '');
-
-    document.body.appendChild(sectionInnerHTML.querySelector('pickup-availability-drawer'));
-    const colorClassesToApply = this.dataset.productPageColorScheme.split(' ');
-    colorClassesToApply.forEach((colorClass) => {
-      document.querySelector('pickup-availability-drawer').classList.add(colorClass);
-    });
-
-    const button = this.querySelector('button');
-    if (button)
-      button.addEventListener('click', (evt) => {
-        document.querySelector('pickup-availability-drawer').show(evt.target);
-      });
+    this.abortController?.abort();
+    this.removeAttribute('available');
+    this.replaceChildren();
   }
+
+  /**
+   * @param {string | number} variantId
+   */
+  async load(variantId) {
+    if (!variantId) return;
+
+    this.dataset.variantId = String(variantId);
+    this.abortController?.abort();
+    this.abortController = new AbortController();
+
+    const url = new URL(`${this.dataset.rootUrl.replace(/\/$/, '')}/variants/${variantId}/`, window.location.origin);
+    url.searchParams.set('section_id', 'pickup-availability');
+
+    try {
+      const response = await fetch(url, { signal: this.abortController.signal });
+      if (!response.ok) throw new Error(`Pickup availability: ${response.status}`);
+
+      const section = new DOMParser().parseFromString(await response.text(), 'text/html');
+      this.render(section);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+
+      console.error(error);
+      this.renderError();
+    }
+  }
+
+  /**
+   * @param {Document} section - The rendered `pickup-availability` section.
+   */
+  render(section) {
+    const summary = section.querySelector('[data-pickup-summary]');
+    const drawer = section.querySelector('[data-pickup-drawer]');
+
+    if (!summary) {
+      this.removeAttribute('available');
+      this.replaceChildren();
+      return;
+    }
+
+    this.setAttribute('available', '');
+    this.replaceChildren(...[summary, drawer].filter(Boolean).map((node) => document.adoptNode(node)));
+  }
+
+  /** Shows the error content the element was rendered with. */
+  renderError() {
+    if (!this.errorContent) return;
+
+    this.replaceChildren(this.errorContent.cloneNode(true));
+  }
+
+  /**
+   * @param {MouseEvent} event
+   */
+  onClick = (event) => {
+    if (/** @type {HTMLElement} */ (event.target).closest('[data-pickup-refresh]')) this.load(this.dataset.variantId);
+  };
 }
 
 if (!customElements.get('pickup-availability')) {
   customElements.define('pickup-availability', PickupAvailability);
-}
-
-export class PickupAvailabilityDrawer extends HTMLElement {
-  constructor() {
-    super();
-
-    this.onBodyClick = this.handleBodyClick.bind(this);
-
-    this.querySelector('button').addEventListener('click', () => {
-      this.hide();
-    });
-
-    this.addEventListener('keyup', (event) => {
-      if (event.code.toUpperCase() === 'ESCAPE') this.hide();
-    });
-  }
-
-  handleBodyClick(evt) {
-    const target = evt.target;
-    if (
-      target != this &&
-      !target.closest('pickup-availability-drawer') &&
-      target.id != 'ShowPickupAvailabilityDrawer'
-    ) {
-      this.hide();
-    }
-  }
-
-  hide() {
-    this.removeAttribute('open');
-    document.body.removeEventListener('click', this.onBodyClick);
-    document.body.classList.remove('overflow-hidden');
-  }
-
-  show(focusElement) {
-    this.focusElement = focusElement;
-    this.setAttribute('open', '');
-    document.body.addEventListener('click', this.onBodyClick);
-    document.body.classList.add('overflow-hidden');
-  }
-}
-
-if (!customElements.get('pickup-availability-drawer')) {
-  customElements.define('pickup-availability-drawer', PickupAvailabilityDrawer);
 }

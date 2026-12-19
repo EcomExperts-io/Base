@@ -1,0 +1,36 @@
+{% doc %}
+  The store's mark on a page that has no header (the password page, the gift
+  card page): the logo from the theme settings at its set width, or the
+  shop's name in the heading face when there is no logo. The caller wraps it
+  (a link, a heading) and loads assets/component-wordmark.css.
+
+  @example
+  <a href="{{ routes.root_url }}">{% render 'component-wordmark' %}</a>
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no logo (the shop's name), a shop name of forty characters
+  (wraps, never cut), a wide logo (never wider than its column), a logo
+  with no alt text (the shop's name is read out).
+{%- endcomment -%}
+
+{%- if settings.logo != blank -%}
+  {%- liquid
+    assign logo_alt = settings.logo.alt | default: shop.name
+    assign logo_sizes = settings.logo_width | append: 'px'
+    assign logo_style = '--wordmark-width: ' | append: logo_sizes
+  -%}
+  {{
+    settings.logo
+    | image_url: width: 600
+    | image_tag:
+      class: 'wordmark wordmark--image',
+      style: logo_style,
+      alt: logo_alt,
+      widths: '100, 200, 300, 400, 600',
+      sizes: logo_sizes,
+      loading: 'eager'
+  }}
+{%- else -%}
+  <span class="wordmark">{{ shop.name }}</span>
+{%- endif -%}

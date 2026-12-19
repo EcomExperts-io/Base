@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate the JSON files a theme ships — templates, locales, config.
 
-Usage: check-json.py <paths...> [--quiet]
+Usage: check-json.py <paths...> | --all [--quiet]
+--all checks every .json under templates/, sections/, config/ and locales/ of the current folder.
 Exit 1 on a parse error or a locale over the cap. Warnings never fail.
 
 Notes:
@@ -10,7 +11,12 @@ Notes:
 - A file that does not parse even then is an error: a broken locale renders key paths to the customer, a broken template 404s.
 - Shopify rejects a locale file over 3,400 keys ("Too many translation keys") and the failed upload takes the theme down;
   Theme Check, Prettier and a JSON parse all pass it. The warning starts 100 keys early.
+- Shopify also rejects a template or section group that gives a section more blocks than its schema's max_blocks.
+  A GitHub-connected theme then silently keeps the old file (or none), so the page falls back to the default
+  template; Theme Check passes it.
 """
+
+import os
 
 import json
 import re
@@ -34,9 +40,44 @@ def is_locale(path):
     return path.startswith("locales/") or "/locales/" in path.replace("\\", "/")
 
 
+def max_blocks(theme_root, section_type, cache={}):
+    key = (theme_root, section_type)
+    if key not in cache:
+        cache[key] = None
+        path = os.path.join(theme_root, "sections", section_type + ".liquid")
+        if os.path.isfile(path):
+            m = re.search(r"{%-?\s*schema\s*-?%}(.*?){%-?\s*endschema", open(path, encoding="utf-8").read(), re.S)
+            if m:
+                try:
+                    cache[key] = json.loads(m.group(1)).get("max_blocks")
+                except json.JSONDecodeError:
+                    pass
+    return cache[key]
+
+
+def over_block_limit(path, data):
+    parts = os.path.abspath(path).split(os.sep)
+    if len(parts) < 2 or parts[-2] not in ("templates", "sections") or not isinstance(data, dict):
+        return []
+    theme_root = os.sep.join(parts[:-2])
+    found = []
+    for key, section in (data.get("sections") or {}).items():
+        if not isinstance(section, dict):
+            continue
+        limit = max_blocks(theme_root, section.get("type", ""))
+        count = len(section.get("block_order") or section.get("blocks") or [])
+        if limit is not None and count > limit:
+            found.append((key, section["type"], count, limit))
+    return found
+
+
 def main(argv):
     quiet = "--quiet" in argv
     paths = [a for a in argv if not a.startswith("--") and a.endswith(".json")]
+    if "--all" in argv:
+        for folder in ("templates", "sections", "config", "locales"):
+            for root, _, files in os.walk(folder):
+                paths += sorted(os.path.join(root, f) for f in files if f.endswith(".json"))
     failed = False
     for path in paths:
         try:
@@ -61,11 +102,15 @@ def main(argv):
                 print(f"  error  {path}:{e.lineno}:{e.colno} invalid JSON — {e.msg}")
                 failed = True
                 continue
+        for key, stype, count, limit in over_block_limit(path, data):
+            print(f"  error  {path}: section '{key}' ({stype}) has {count} blocks, over its max_blocks of {limit}. "
+                  "Shopify rejects the file; split the section or remove blocks.")
+            failed = True
         if is_locale(path):
             n = leaf_count(data)
             if n > LOCALE_KEY_CAP:
                 print(f"  error  {path} holds {n} keys — Shopify rejects a locale file over "
-                      f"{LOCALE_KEY_CAP} and every route 500s. Reuse labels.* keys or remove unused ones "
+                      f"{LOCALE_KEY_CAP} and every route 500s. Reuse settings.* keys or remove unused ones "
                       "(see .claude/rules/locales.md).")
                 failed = True
             elif n > LOCALE_KEY_WARN:

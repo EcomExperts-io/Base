@@ -15,8 +15,10 @@ reference, and a developer reviews.
 
 Not the goal: redesigning Base to taste, turning a build into a Base refactor,
 or keeping AI configuration for tools other than Claude Code — `.claude/` is
-the only one. Base is a simplified take on Shopify's Dawn;
-where its code contradicts the rules, the rules win and the gap is logged here.
+the only one. Since 3.0.0 Base's theme code follows the new standard: theme
+blocks, palettes, type tokens, custom elements on native HTML and no
+third-party library. Where its code contradicts the rules, the rules win and
+the gap is logged here.
 
 ## 2. Collection and PDP
 
@@ -29,23 +31,23 @@ and URL state: sections do; components render and handle local interaction.
 
 | Behaviour | Lives in | Why |
 |---|---|---|
-| Swatch → image swap on a card | `component-product-card.js` | Needed wherever a card renders |
-| Price-range slider sync | `component-filters-price-range.js` | Local widget; the form carries the params |
-| Filter, sort, pagination fetch and URL | `section-collection.js` (`CollectionInfo`) | One state model updates grid, counts, badges, drawers |
-| Variant change and partial PDP update | `section-product.js` (`ProductInfo`) | Coordinates price, SKU, inventory, media, forms |
-| A carousel of product cards | the section's own JS | Container layout, never card internals |
+| Swatch → image swap, quick add button on a card | `component-product-card.js` | Needed wherever a card renders |
+| Filter, sort, pagination fetch and URL | `component-collection-info.js` (`<collection-info>`) | One state model updates the cards, count, tags, groups and drawer; shared by the collection and search pages |
+| Variant change and partial PDP update | `section-product.js` (`<product-info>`) | Coordinates price, SKU, inventory, media, forms |
+| A row of product cards | `product-card-row` in `component-product-card.css` | CSS scroll snap on a phone, a grid from 750px; no script |
+| Any other row that moves sideways | `<scroll-row>` (`component-scroll-row.js`) | Back and next buttons over a scroll-snap track |
 
 Put JS with the smallest reusable owner: card-intrinsic behaviour is component
-JS, multi-region page updates are section JS. Alpine holds ephemeral UI state
-(drawer open, show more); custom elements fetch, sync the URL and update
-several regions.
+JS, multi-region page updates are the page's own element. Open and closed
+state is native HTML: `<details>` (with `<disclosure-group>` for menus),
+`<dialog>` (with `<overlay-dialog>`) and `popover`. There is no Alpine.
 
 **The data-attribute contract.**
 
 | Attribute | Meaning |
 |---|---|
 | <code v-pre>data-section="{{ section.id }}"</code> | Section Rendering API target |
-| `data-render-section` | Filter or sort input: serialised on change |
+| `data-filters-control` | Filter or sort input: serialised on change |
 | `data-render-section-url` | Link (pagination, clear filter): click → AJAX with its query string |
 | `data-url` | Canonical product URL for variant fetches |
 | `data-update-url="false"` | Quick-add modal: suppress `history.replaceState` |
@@ -54,14 +56,14 @@ several regions.
 **The URL state pattern** for any page with filter or sort UI:
 
 1. Real `<form>` elements, even when they do not look like forms; inputs
-   `name`d after Shopify facet params and marked `data-render-section`. The
+   `name`d after Shopify facet params and marked `data-filters-control`. The
    sort `<select>` binds to its form with the `form=` attribute.
 2. One section custom element listens for a debounced `change` and for clicks
    on `data-render-section-url`.
 3. `FormData` → `URLSearchParams`; preserve `q`; strip default price params.
 4. `fetch(pathname + '?section_id=' + id + '&' + params)`, parse the HTML,
-   swap fragments by id (`product-grid-{id}`, `results-count-{id}`, the
-   active-filter group, the sort controls, every `.js-filter` block).
+   swap every element marked `data-results-region`, matched by id (the cards,
+   the count, the tags, the filter groups, the drawer's foot).
 5. `history.pushState` for filters and sort; the PDP uses `replaceState` for
    a variant change, with an `AbortController` cancelling the stale request.
 6. Never a full-page navigation, never a bespoke JSON endpoint.
@@ -70,40 +72,32 @@ Infinite scroll is a separate pipeline (`<infinite-scroll>`, an
 `IntersectionObserver`, appends to `[data-product-grid]`) that does not update
 the URL and restarts from page 1 on a filter change — see Open.
 
-**Anti-patterns:** a separate `component-filters.js` holding the fetch (the
-filter UI is multi-surface; splitting orphans the coordination); card-internal
-behaviour in a section file; duplicating product-card markup instead of
-rendering `component-product-card`; `DOMContentLoaded` wiring; global
-selectors with no section scope; a shared multi-page file named after one
-section; a full reload for a filter change; treating a docs page as truer than
-the code.
-
-**Base-specific detail, not a rule:** the 800 ms filter debounce, three filter
-snippet variants for one section, the hidden `section_id` anchor in the
-infinite-scroll snippet, `$persist` on the facet "show more", the quick-add
-modal's `-modal-{timestamp}` id.
+**Anti-patterns:** card-internal behaviour in a page file; duplicating
+product-card markup instead of rendering `component-product-card`;
+`DOMContentLoaded` wiring; global selectors with no section scope; a shared
+multi-page file named after one section; a full reload for a filter change;
+treating a docs page as truer than the code.
 
 ## 3. Shell, cart engine and search
 
 **The shell.** `layout/theme.liquid` delegates everything: the token layer
-(`css-variables` snippet, preloaded `critical.css`), Swiper only on
-collection, product, index, page and search templates, Alpine with `persist`,
-`theme.js` (exports `debounce`), the `#cart-data` seed and `cart.js`, then
-`{% sections 'header-group' %}`, `<main id="MainContent">`,
-`{% sections 'footer-group' %}`. Anything on every page is a section in a
-section group, never markup in the layout. The header section renders the
-cart drawer or notification (`settings.cart_type`), which is why they exist
-everywhere and why their section id is the header's.
+(`css-variables` snippet, preloaded `critical.css`), `component-overlay-dialog.css`,
+`theme.js` (exports `debounce`), `component-disclosure-group.js`, the
+`#cart-data` seed and `cart.js`, then `{% sections 'header-group' %}`,
+`<main id="MainContent">`, `{% sections 'footer-group' %}`. Anything on every
+page is a section in a section group, never markup in the layout. The header
+section renders the cart drawer or notification (`settings.cart_type`), which
+is why they exist everywhere and why their section id is the header's.
 
-**Header and navigation.** `sections/header.liquid` orchestrates
-`component-nav-drawer`, `component-nav-dropdown` or `component-nav-megamenu`
-(by `menu_type_desktop`), the localization form, predictive search and the
-cart surface. Open and closed state is Alpine (`searchOpen`, `menuOpen`,
-`drawerOpen`) — the rules' job for ephemeral state, and what a rebuild reuses.
-Layout is a CSS grid driven by `logo_position` and `menu_position`; sticky
-behaviour is `position: sticky` plus two classes. The header exposes
-`color_scheme`, `menu_color_scheme`, a padding pair (0–36, deliberately
-narrower) and no `presets`, which is correct for a section-group member.
+**Header and navigation.** `sections/header.liquid` is one row: wordmark or
+logo, the menu, then search, account and cart. Its menus are `<details>` in a
+`<disclosure-group>` (dropdown or mega menu by `menu_type_desktop`); the
+drawer and search open in an `<overlay-dialog>`; `<sticky-header>`
+(`section-header.js`) hides it on the way down, publishes `--header-height`
+and opens the menu holding a promo block the merchant selects in the editor.
+The account cell is Shopify's `<shopify-account>`, which links to the sign-in
+page on classic accounts. The header has no `presets`, correct for a
+section-group member.
 
 **The cart engine.** `assets/cart.js` is a plain module, not a custom element,
 and owns every cart request:
@@ -134,8 +128,8 @@ The markup is the API; `data-cart-*` attributes would be a second contract.
 
 | Consumer | Owns | Re-render |
 |---|---|---|
-| `<cart-drawer>` | open state, overlay, bubble toggle | swaps `.drawer__wrapper` from the section HTML; keeps scroll except after `add` |
-| `<cart-page>` | nothing | replaces its own innerHTML |
+| `<cart-drawer>` (an `<overlay-dialog>`) | open state | swaps `[data-cart-content]` from the section HTML; keeps focus and scroll |
+| `<cart-page>` | nothing | swaps its content the same way (`cart-view.js`) |
 | `<cart-notification>` | show, hide, buttons | builds the summary from the `add` response |
 
 All three subscribe to `cart:change` in `connectedCallback` and unsubscribe in
@@ -153,39 +147,33 @@ collection pattern with `results: search`: `<collection-info>`,
 `section-collection.js`, the same filter snippets and sort binding. A new
 faceted listing page does the same.
 
-**Overlays.** Dialog role, focus moved in on open and returned on close,
-Escape closes, `aria-expanded` on every toggle, and a small `aria-live`
-status node placed inside the dialog but outside any region that is swapped,
-so the announcement survives the innerHTML replace.
+**Overlays.** Every overlay is a native `<dialog>` in `<overlay-dialog>`:
+the browser traps focus, closes on Escape and makes the page inert; the
+element returns focus to the opener and aborts a slow response on close. A
+small `aria-live` status node sits inside the dialog but outside any region
+that is swapped, so the announcement survives the replace.
 
-**Legacy in Base, not the standard** — copy none of it: the header's inline
-`<script>` (window listeners never removed; a rebuild uses a custom element
-and measures the real height for `--header-height`); the header's 1024/1025
-breakpoint against the theme's 750/769; bare English in the header's
-`menu_position` labels, the announcement bar, the footer's "Follow Us" and
-predictive search's headings; the announcement bar's hex colour settings and
-`rem` units; the footer's hardcoded background beside its `color_scheme`; the
-cart drawer without dialog role, focus trap or Escape; predictive search's
-unused `AbortController`; `CollectionInfo` and `InfiniteScroll` wiring in the
-constructor and several elements with no `disconnectedCallback`.
+**Legacy:** the code before 3.0.0 (Alpine state, Swiper galleries, the
+header's inline script, hex colour settings) is gone; a client fork that
+still has it changes in the convention it already uses
+(`code-review-policy.md`).
 
 **Anti-patterns:** a second cart client (`fetch('/cart/add.js')` anywhere);
 a hardcoded drawer section id; re-rendering the whole `<cart-drawer>`;
 `data-cart-*` attributes; an inline window script for header behaviour; a JS
 template for predictive results; a live region inside the swapped region;
-`<div>` toggles without `aria-expanded`.
+`<div>` toggles where `<details>` or a `<button>` belongs.
 
 ## 4. Rulings
 
 | Question | Ruling |
 |---|---|
 | The settings contract is required; why do many of Base's own sections lack it? | Template main sections and section-group members are outside it (a `presets` entry on `cart` would be wrong). The content sections that lack it predate the rule and are not retrofitted in passing; the gate checks only sections added in a commit. |
-| Shared behaviour on several pages: one `component-*` or a `section-*` each? | Apply the test in `naming-conventions.md`: same behaviour and appearance differing only in values → one shared component; otherwise separate section files. Base's three product carousels are the second case. When a file's scope widens, rename it in the same change. |
+| Shared behaviour on several pages: one `component-*` or a `section-*` each? | Apply the test in `naming-conventions.md`: same behaviour and appearance differing only in values → one shared component; otherwise separate section files. Rows of product cards share `product-card-row`; other moving rows share `<scroll-row>`. When a file's scope widens, rename it in the same change. |
 | Single-product photo swipe on a card | Card JS, if ever built. |
-| A carousel of different products | Section-level, as in all three of Base's carousels; the card never knows it is in one. |
-| `CollectionCarousel` and `CollectionInfo` in one file | A named exception: the carousel stays its own registered element so it survives the grid's innerHTML swap. Not a licence for multi-class section files. |
+| A carousel of different products | `product-card-row`, CSS only; the card never knows it is in one. |
 | Is the search page the collection pattern? | Yes, down to the copied schema name. |
-| Keep the Cursor mirror? | Yes until the team's move to Claude Code is complete; it is generated, so it costs nothing to keep. |
+| Keep a Cursor mirror? | No: `.claude/` is the only AI configuration (CLAUDE.md). |
 | Where does a mistake get recorded? | `/record-incident`, in the repo where it happened, at the moment it happens: recorded, proposed to the developer, applied in that repo's own setup on a yes. |
 | In what order is a store rebuilt? | By dependency: recon → foundations → commerce path → chrome → shared components → transactional templates → homepage and content → long tail (`rebuild-playbook.md`). |
 | How does a fork receive tooling, and where do its learnings go? | `base-link.sh` adds Base as a remote and worktree; `pull-base-tooling.py` overlays three-way against a stamp. Learnings stay in the store's own area (`this-store-*` rules and checks); Base's maintainer reads the generic ones with `learnings-report.py`. |
@@ -193,29 +181,15 @@ template for predictive results; a live region inside the swapped region;
 
 ## 5. Open
 
-- **`templates/product.json` sets `image_ratio` on shop-the-look, which its
-  schema never defines.** Shopify drops the key silently. Fix with the retrofit
-  below, not in tooling work.
-- **Retrofit Base's own sections to the contract.** Agents copy the
-  reference implementation and every fork inherits its compliance
-  (`report-compliance.py` gives the number). One additive theme PR: the
-  non-compliant sections, the bare labels, the `max-width` queries,
-  constructor wiring moved to `connectedCallback`. **Needs a ruling.**
+- **Retrofit what predates 3.0.0 in client forks.** A fork made before 3.0.0
+  keeps Alpine and Swiper until its own rebuild; `pull-base-tooling.py`
+  brings the tooling, not the theme code.
 - **Admin API writes from a session** (pages, metafield definitions, menus)
   would close the "inert until someone creates the page" gap. Needs a scope
   decision and confirmation per write; `/store-recon` stays read-only.
-- **Collection filters, single-open on desktop.** `<collection-filters>`
-  treats every group as independent, matching Base's sidebar. A row of
-  dropdown chips implies opening one closes the others, but no frame states
-  it; independent-per-group ships until a design says otherwise.
-- **`updateFilters` scope.** `document.querySelectorAll('collection-info
-  .js-filter')` could cross two `collection-info` instances on one page.
-- **Infinite scroll versus the filter pipeline.** Deliberately separate, or a
-  gap?
-- **A layout that switches mode by breakpoint** (grid on desktop, carousel on
-  mobile) has no Base precedent; prefer single markup with CSS driving the
-  mode, and guard carousel JS with `matchMedia` where it is inactive.
-- Minor, team's call: click delegation uses `matches()` not `closest()`, so
-  an icon inside a filter badge may not register; `CollectionInfo.form` looks
-  like dead code; `featured-products.liquid` duplicates card markup instead of
-  rendering `component-product-card`.
+- **Infinite scroll versus the filter pipeline.** `<infinite-scroll>` does
+  not update the address and restarts from page 1 on a filter change.
+  Deliberately separate, or a gap?
+- **Classic account pages** are kept for client stores on classic customer
+  accounts, which Shopify deprecated; a store on new customer accounts never
+  shows them.

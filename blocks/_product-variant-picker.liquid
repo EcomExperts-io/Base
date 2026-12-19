@@ -1,0 +1,157 @@
+{% doc %}
+  The product's options. As buttons each value is a pill, or a square
+  swatch where Shopify has a colour or a picture for the value; a value that
+  is sold out is struck and says so. As dropdowns each option is a select.
+  A change is picked up by <product-info> (section-product.js), which
+  fetches the section for the chosen values. The fields belong to the buy
+  buttons' form through their `form` attribute, so the block can sit
+  anywhere in the section.
+
+  @example
+  {% content_for 'block', type: '_product-variant-picker', id: 'product-variant-picker' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign selected_variant = block_product.selected_or_first_available_variant
+  assign product_form_id = 'product-form-' | append: section.id
+-%}
+
+{%- if block_product != blank and block_product.has_only_default_variant == false -%}
+  <div class="product__variants" {{ block.shopify_attributes }}>
+    <variant-selector
+      class="variant-selector"
+      id="VariantSelector-{{ section.id }}-{{ block.id }}"
+      data-variant-part
+      data-picker-type="{{ block.settings.picker_type }}"
+    >
+      {%- for option in block_product.options_with_values -%}
+        {%- if block.settings.picker_type == 'dropdown' -%}
+          <div class="product-option">
+            <label class="product-option__legend" for="Option-{{ section.id }}-{{ forloop.index0 }}">
+              <span class="product-option__name">{{ option.name | escape }}</span>
+            </label>
+            <select
+              class="product-option__select"
+              name="options[{{ option.name | escape }}]"
+              id="Option-{{ section.id }}-{{ forloop.index0 }}"
+              form="{{ product_form_id }}"
+            >
+              {%- for value in option.values -%}
+                <option
+                  id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                  value="{{ value | escape }}"
+                  data-option-value-id="{{ value.id }}"
+                  data-product-url="{{ value.product_url }}"
+                  {% if value.selected %}
+                    selected
+                  {% endif %}
+                >
+                  {%- if value.available -%}
+                    {{ value | escape }}
+                  {%- else -%}
+                    {{ 'product.value_sold_out' | t: value: value }}
+                  {%- endif -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- else -%}
+          <fieldset class="product-option">
+            <legend class="product-option__legend">
+              <span class="product-option__name">{{ option.name | escape }}</span>
+              <span data-verify-mask>{{ option.selected_value | escape }}</span>
+            </legend>
+            <div class="product-option__values">
+              {%- for value in option.values -%}
+                {%- assign input_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index0 -%}
+                <input
+                  type="radio"
+                  id="{{ input_id }}"
+                  name="{{ option.name | escape }}-{{ option.position }}"
+                  form="{{ product_form_id }}"
+                  value="{{ value | escape }}"
+                  class="pill__input"
+                  {% if value.selected %}
+                    checked
+                  {% endif %}
+                  data-product-url="{{ value.product_url }}"
+                  data-option-value-id="{{ value.id }}"
+                >
+                {%- if value.swatch -%}
+                  {%- liquid
+                    assign swatch_image = ''
+                    if value.swatch.image
+                      assign swatch_image = value.swatch.image | image_url: width: 96
+                    endif
+                  -%}
+                  <label
+                    class="product-option__swatch{% unless value.available %} product-option__swatch--unavailable{% endunless %}"
+                    for="{{ input_id }}"
+                    style="
+                      {% if value.swatch.color %}--product-option-swatch: {{ value.swatch.color }};{% endif %}
+                      {% if swatch_image != '' %}--product-option-swatch-image: url({{ swatch_image }});{% endif %}
+                    "
+                  >
+                    <span class="visually-hidden">
+                      {%- if value.available -%}
+                        {{ value | escape }}
+                      {%- else -%}
+                        {{ 'product.value_sold_out' | t: value: value }}
+                      {%- endif -%}
+                    </span>
+                  </label>
+                {%- else -%}
+                  <label
+                    class="pill product-option__pill{% unless value.available %} product-option__pill--unavailable{% endunless %}"
+                    for="{{ input_id }}"
+                    data-verify-mask
+                  >
+                    {%- if value.available -%}
+                      {{ value | escape }}
+                    {%- else -%}
+                      {{ 'product.value_sold_out' | t: value: value }}
+                    {%- endif -%}
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+      <script type="application/json" data-selected-variant>
+        {{ selected_variant | json }}
+      </script>
+    </variant-selector>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.variant_picker",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "picker_type",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.buttons"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:options.dropdown"
+        }
+      ],
+      "default": "button",
+      "label": "t:sections.product.picker_type"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.variant_picker"
+    }
+  ]
+}
+{% endschema %}

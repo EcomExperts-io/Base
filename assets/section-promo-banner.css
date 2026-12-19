@@ -1,162 +1,99 @@
-/* sections/promo-banner.liquid */
+/* =============================================================================
+   Promo banner
+   ============================================================================= */
 
-/* Base Styles */
-.promo-banner__container {
-  display: flex;
-  align-items: center;
-  gap: 4rem;
-  border-radius: 0;
+/**
+ * One product beside a large picture: its title, its price, text blocks
+ * and a link to it. Markup is sections/promo-banner.liquid; the price is
+ * snippets/component-product-price.liquid. The picture comes first in the
+ * markup; from 750px the two are columns and "Image position" sets the
+ * picture's side.
+ */
+.promo-banner {
+  --promo-banner-gap: 3.2rem;
+  --promo-banner-words-gap: 1.6rem;
+  --promo-banner-button-space: 0.8rem;
+  --promo-banner-picture-ratio: 1 / 1;
+  --promo-banner-picture-min: 52rem;
+  --promo-banner-empty-padding: 1.6rem;
+
+  @media screen and (min-width: 750px) {
+    --promo-banner-gap: 6.4rem;
+    --promo-banner-words-gap: 2rem;
+  }
 }
 
-.promo-banner__content {
-  flex: 1;
+.promo-banner__inner {
+  display: grid;
+  gap: var(--promo-banner-gap);
+  align-items: center;
+
+  @media screen and (min-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.promo-banner__picture {
+  aspect-ratio: var(--promo-banner-picture-ratio);
+
+  @media screen and (min-width: 750px) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: var(--promo-banner-picture-min);
+  }
+}
+
+.promo-banner__picture > .picture {
+  block-size: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .promo-banner--picture-right .promo-banner__picture {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.promo-banner__words {
   display: flex;
   flex-direction: column;
-  gap: 1.6rem;
-  min-width: 0;
+  align-items: flex-start;
+  gap: var(--promo-banner-words-gap);
+  min-inline-size: 0;
 }
 
 .promo-banner__title {
   margin: 0;
-  font-weight: 700;
-  font-size: 4rem;
-  line-height: 1.2;
-  color: rgba(var(--color-foreground), 1);
+  font-size: var(--type-size-title);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-.promo-banner__description {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-.promo-banner__price {
-  margin: 0;
-  font-size: 3.2rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: rgba(var(--color-foreground), 1);
-  margin-bottom: 1.6rem;
-}
-
-.promo-banner__button-link {
+.promo-banner__title-link {
+  color: inherit;
   text-decoration: none;
-  display: inline-block;
-  align-self: flex-start;
+}
+
+.promo-banner__title-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-thin);
+  text-underline-offset: 0.15em;
 }
 
 .promo-banner__button {
-  padding: 1.5rem 4rem;
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-  border: none;
-  border-radius: 0;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-  background-color: rgb(var(--color-button));
-  color: rgb(var(--color-button-text));
-  display: inline-block;
-  text-decoration: none;
-}
+  margin-block-start: var(--promo-banner-button-space);
+  inline-size: 100%;
 
-.promo-banner__button:hover {
-  opacity: 0.9;
-}
-
-.promo-banner__image-wrapper {
-  flex: 1;
-  display: flex;
-  aspect-ratio: 1;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  width: 100%;
-  overflow: hidden;
-  max-height: var(--promo-banner-image-height);
-}
-
-.promo-banner__image-wrapper.blank {
-  background-color: #f5f5f5; /* Placeholder Background */
-}
-
-.promo-banner__image {
-  width: 100%;
-  height: 100%;
-  object-fit: var(--promo-banner-image-fit);
-  display: block;
-  object-position: var(--promo-banner-image-position);
-}
-
-/* Desktop (750px+) - Layout */
-@media screen and (min-width: 750px) {
-  .promo-banner__container {
-    flex-direction: var(--promo-banner-image-placement, row);
-  }
-
-  .promo-banner__content {
-    max-width: 50%;
-  }
-
-  .promo-banner__image-wrapper {
-    max-width: 50%;
+  @media screen and (min-width: 750px) {
+    inline-size: auto;
   }
 }
 
-/* Tablet (750px to 1024px) - Font Sizes */
-@media screen and (min-width: 751px) and (max-width: 1024px) {
-  .promo-banner__title {
-    font-size: 3.4rem;
-  }
-
-  .promo-banner__description {
-    font-size: 1.5rem;
-  }
-
-  .promo-banner__price {
-    font-size: 2.8rem;
-  }
-
-  .promo-banner__button {
-    font-size: 1.5rem;
-  }
-}
-
-/* Mobile (max-width: 749px) */
-@media screen and (max-width: 750px) {
-  .promo-banner__container {
-    flex-direction: column;
-    gap: 2rem;
-    align-items: start;
-  }
-
-  .promo-banner__content {
-    max-width: 100%;
-    order: 1;
-  }
-
-  .promo-banner__image-wrapper {
-    max-width: 100%;
-    order: 2;
-  }
-
-  .promo-banner__title {
-    font-size: 2.8rem;
-  }
-
-  .promo-banner__description {
-    font-size: 1.8rem;
-  }
-
-  .promo-banner__price {
-    font-size: 2.8rem;
-  }
-
-  .promo-banner__button {
-    width: 100%;
-    font-size: 1.4rem;
-    padding: 1.4rem 2.4rem;
-  }
+/* Shown in the theme editor only, until a product is chosen. */
+.promo-banner__empty {
+  margin: 0;
+  padding: var(--promo-banner-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
 }

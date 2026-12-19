@@ -1,0 +1,105 @@
+/* =============================================================================
+   Dropdown menu
+   The short list a header link with children opens, when the desktop menu
+   type is "Dropdown". Markup is snippets/component-nav-dropdown.liquid; the
+   link that opens it is styled in assets/section-header.css.
+   ============================================================================= */
+
+/**
+ * A <details> whose list hangs under its link. The list carries the menu
+ * colour scheme; <disclosure-group> slides it back in when it would run past
+ * the side of the screen (--disclosure-shift).
+ */
+.nav-dropdown {
+  /* A <details> sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+}
+
+.nav-dropdown__list {
+  --nav-dropdown-layer: 4;
+  --nav-dropdown-width: 24rem;
+  --nav-dropdown-space: 0.8rem;
+  --nav-dropdown-shadow: 0 0.8rem 2.4rem color-mix(in srgb, var(--color-shadow) 12%, transparent);
+
+  box-sizing: border-box;
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: var(--nav-dropdown-layer);
+  inline-size: max-content;
+  min-inline-size: var(--nav-dropdown-width);
+  max-inline-size: calc(var(--nav-dropdown-width) * 1.5);
+  margin: 0;
+  padding-block: var(--nav-dropdown-space);
+  padding-inline: 0;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+  list-style: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--nav-dropdown-shadow);
+  translate: var(--disclosure-shift, 0);
+}
+
+/* The second level opens beside the first, its top on the row that opened it. */
+.nav-dropdown__list--nested {
+  inset-block-start: calc(-1 * var(--nav-dropdown-space) - var(--rule-thin));
+  inset-inline-start: 100%;
+}
+
+.nav-dropdown__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-dropdown__link {
+  --nav-dropdown-link-padding: 2rem;
+
+  /* A <summary> sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding-block: 0.8rem;
+  padding-inline: var(--nav-dropdown-link-padding);
+  font-size: var(--type-size-body);
+  line-height: 1.4;
+  text-decoration: none;
+  list-style: none;
+  color: inherit;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--rule-focus));
+  }
+}
+
+.nav-dropdown__link[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.nav-dropdown--nested[open] > .nav-dropdown__link {
+  background: var(--color-tint);
+}
+
+/* The caret beside a second-level link points at the list it opens. */
+.nav-dropdown__link .icon-caret {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  rotate: -90deg;
+}

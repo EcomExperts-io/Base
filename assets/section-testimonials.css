@@ -1,0 +1,155 @@
+/* =============================================================================
+   Testimonials
+   ============================================================================= */
+
+/**
+ * The heading, then the cards, then anything else the merchant added (an
+ * app's reviews, custom Liquid) at full width. A card is a frame with the
+ * customer's words, then their name and a detail over a heavy rule. Markup
+ * is sections/testimonials.liquid and blocks/_testimonial.liquid.
+ *
+ * On a phone the cards are one row that swipes sideways and stops at each
+ * card's start, running to the screen's edges; from 750px a grid of two,
+ * from 990px the section's "Columns on desktop" count (--testimonials-columns).
+ */
+.testimonials {
+  --testimonials-gap: 1.6rem;
+  --testimonials-head-gap: 2.4rem;
+  --testimonials-card-width: 30rem;
+  --testimonials-card-padding: 2rem;
+  --testimonials-card-gap: 2rem;
+  --testimonials-caption-space: 1.2rem;
+  --testimonials-caption-gap: 0.4rem;
+  --testimonials-row-foot: 1.6rem;
+  --testimonials-quote-size: var(--type-size-subtitle);
+
+  @media screen and (min-width: 750px) {
+    --testimonials-gap: 2.4rem;
+    --testimonials-head-gap: 3.2rem;
+    --testimonials-card-padding: 2.8rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    /* The board's 24px: between the subtitle and the card steps of the scale. */
+    --testimonials-quote-size: 2.4rem;
+  }
+}
+
+.testimonials__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--testimonials-head-gap);
+}
+
+.testimonials__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* The row takes the container's gutter back on a phone, so the cards run to the screen's edges. */
+.testimonials__scroller {
+  --testimonials-bleed: min(var(--container-gutter), 2.4rem);
+
+  position: relative;
+  margin-inline: calc(-1 * var(--testimonials-bleed));
+  padding-inline: var(--testimonials-bleed);
+  padding-block-end: var(--testimonials-row-foot);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--testimonials-bleed);
+
+  @media screen and (min-width: 750px) {
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+
+.testimonials__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--testimonials-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (min-width: 750px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media screen and (min-width: 990px) {
+    grid-template-columns: repeat(var(--testimonials-columns, 3), minmax(0, 1fr));
+  }
+}
+
+.testimonials__item {
+  display: flex;
+  flex: 0 0 min(var(--testimonials-card-width), 100%);
+  scroll-snap-align: start;
+}
+
+.testimonial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--testimonials-card-gap);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--testimonials-card-padding);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+
+.testimonial__quote {
+  flex: 1;
+  margin: 0;
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--testimonials-quote-size);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.testimonial__caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--testimonials-caption-gap);
+  padding-block-start: var(--testimonials-caption-space);
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+.testimonial__name {
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-lead);
+  overflow-wrap: break-word;
+}
+
+.testimonial__detail {
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  overflow-wrap: break-word;
+}
+
+/* Shown in the theme editor only, when the section has nothing to show. */
+.testimonials__empty {
+  --testimonials-empty-padding: 1.6rem;
+
+  margin: 0;
+  padding: var(--testimonials-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+  font-size: var(--type-size-note);
+}

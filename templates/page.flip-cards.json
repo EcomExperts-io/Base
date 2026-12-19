@@ -1,0 +1,114 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Cards that turn over</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Hover or tap a card to see its back.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "flip-cards",
+      "settings": {
+        "footnote": "<p>Repairs cover seams and buttons.</p>"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "What we stand for",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Turn a card to read more.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_flip_card_3": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "label": "Fewer pieces",
+            "back_text": "<p>A small range, made to be worn together.</p>"
+          }
+        },
+        "variant_1_flip_card_4": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "label": "Better fabric",
+            "back_text": "<p>Natural fibres that soften with time.</p>"
+          }
+        },
+        "variant_1_flip_card_5": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "label": "Fair making",
+            "back_text": "<p>Made by people paid properly.</p>"
+          }
+        },
+        "variant_1_flip_card_6": {
+          "type": "_flip-card",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_084.jpg",
+            "label": "Free repairs",
+            "back_text": "<p>We fix what we sell for a year.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_flip_card_3",
+        "variant_1_flip_card_4",
+        "variant_1_flip_card_5",
+        "variant_1_flip_card_6"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1"
+  ]
+}

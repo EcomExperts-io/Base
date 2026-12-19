@@ -1,0 +1,213 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "story": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg",
+        "caption": "Founded in 2015, in Lisbon",
+        "box_position": "left"
+      },
+      "blocks": {
+        "story_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Why we started</p>",
+            "style": "label"
+          }
+        },
+        "story_heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Fewer, better pieces",
+            "size": "small"
+          }
+        },
+        "story_text_3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>We were tired of clothes that lasted one season, so we made our own.</p>",
+            "style": "body"
+          }
+        },
+        "story_button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all products",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "story_text_1",
+        "story_heading_2",
+        "story_text_3",
+        "story_button_4"
+      ]
+    },
+    "numbers": {
+      "type": "columns",
+      "settings": {
+        "heading": "By the numbers",
+        "columns_desktop": "4",
+        "columns_mobile": "2"
+      },
+      "blocks": {
+        "numbers_column_1": {
+          "type": "_column",
+          "settings": {
+            "figure": "2015",
+            "heading": "Founded",
+            "text": "<p>In a small studio in Lisbon.</p>"
+          }
+        },
+        "numbers_column_2": {
+          "type": "_column",
+          "settings": {
+            "figure": "40,000",
+            "heading": "Customers",
+            "text": "<p>In 40 countries.</p>"
+          }
+        },
+        "numbers_column_3": {
+          "type": "_column",
+          "settings": {
+            "figure": "86",
+            "heading": "Products",
+            "text": "<p>And no more than we need.</p>"
+          }
+        },
+        "numbers_column_4": {
+          "type": "_column",
+          "settings": {
+            "figure": "12",
+            "heading": "People",
+            "text": "<p>Design, making and support.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "numbers_column_1",
+        "numbers_column_2",
+        "numbers_column_3",
+        "numbers_column_4"
+      ]
+    },
+    "standards": {
+      "type": "columns",
+      "settings": {
+        "heading": "What we will not do",
+        "columns_desktop": "3",
+        "image_shape": "portrait",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "standards_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "heading": "No fast fashion",
+            "text": "<p>Two collections a year, never more.</p>"
+          }
+        },
+        "standards_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "heading": "No synthetic blends",
+            "text": "<p>Natural fibres only.</p>"
+          }
+        },
+        "standards_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "heading": "No hidden costs",
+            "text": "<p>The price you see is the price you pay.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "standards_column_1",
+        "standards_column_2",
+        "standards_column_3"
+      ]
+    },
+    "press": {
+      "type": "press",
+      "settings": {
+        "heading": "As seen in"
+      },
+      "blocks": {
+        "press_publication_1": {
+          "type": "_publication",
+          "settings": {
+            "name": "The Daily Edit",
+            "quote": "The best trousers we tried this year."
+          }
+        },
+        "press_publication_2": {
+          "type": "_publication",
+          "settings": {
+            "name": "Style Weekly",
+            "quote": "Simple, well made, fairly priced."
+          }
+        },
+        "press_publication_3": {
+          "type": "_publication",
+          "settings": {
+            "name": "North Journal",
+            "quote": "A wardrobe in a few pieces."
+          }
+        },
+        "press_publication_4": {
+          "type": "_publication",
+          "settings": {
+            "name": "Field Notes",
+            "quote": "Clothes that outlast the season."
+          }
+        }
+      },
+      "block_order": [
+        "press_publication_1",
+        "press_publication_2",
+        "press_publication_3",
+        "press_publication_4"
+      ]
+    },
+    "products": {
+      "type": "product-list",
+      "settings": {
+        "products": [
+          "alex-twill-pant-navy",
+          "boy-tank",
+          "alverstone-jacket-midnight",
+          "aliam-skirt-mud"
+        ],
+        "heading": "Start here",
+        "columns_desktop": "4"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "story",
+    "numbers",
+    "standards",
+    "press",
+    "products"
+  ]
+}

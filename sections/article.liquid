@@ -1,338 +1,339 @@
+{%- comment -%}
+  A blog post: the intro band (breadcrumb, the tag, date and author, the
+  title as the page's h1), the article's picture, the text in a narrow
+  column, then the article's tags with the share button, any blocks the
+  merchant adds, a link back to the blog, and the comments with their form
+  when the blog allows comments.
+
+  The four paddings are the text's: the band and the comments' band keep
+  their own room, as drawn.
+
+  No `presets`: main section for the `article` template. A merchant places it
+  by choosing the template, not by adding it in the theme editor.
+{%- endcomment -%}
+
+{{ 'component-intro-band.css' | asset_url | stylesheet_tag }}
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'component-pill.css' | asset_url | stylesheet_tag }}
+{{ 'component-rich-text.css' | asset_url | stylesheet_tag }}
 {{ 'section-article.css' | asset_url | stylesheet_tag }}
-{{ 'component-pagination.css' | asset_url | stylesheet_tag }}
-{{ 'component-product-share-button.css' | asset_url | stylesheet_tag }}
 
-<style>
-  {% for block in section.blocks %}
-    {% case block.type %}
-      {% when 'title' %}
-        .article-template__title {
-          color: {{ block.settings.title_color }};
-          text-align: {{ block.settings.title_alignment }};
-          font-weight: {{ block.settings.title_font_weight }};
-          @media screen and (min-width: 769px) {
-            font-size: {{ block.settings.title_font_size }}px;
-          }
-        }
-      {% when 'content' %}
-        .article-template__content * {
-          color: {{ block.settings.content_color }};
-          text-align: {{ block.settings.content_alignment }};
-          font-weight: {{ block.settings.content_font_weight }};
-        }
-    {% endcase %}
-  {% endfor %}
+{%- capture band_meta -%}
+  {%- if article.tags.first != blank -%}
+    <span class="intro-band__meta-tag" data-verify-mask>{{ article.tags.first | escape }}</span>
+  {%- endif -%}
+  {%- if section.settings.show_date -%}
+    <span data-verify-mask>{{ article.published_at | time_tag: format: 'date' }}</span>
+  {%- endif -%}
+  {%- if section.settings.show_author and article.author != blank -%}
+    <span data-verify-mask>{{ 'blog.by_author' | t: author: article.author }}</span>
+  {%- endif -%}
+{%- endcapture -%}
 
-  .article-template__link {
-    justify-content: {{ section.settings.back_button_alignment }};
-  }
-</style>
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- liquid
+  # Shopify gives an article's picture the title as its alt text until the merchant writes one. The title is the band's, so a tag that repeats it is not printed.
+  assign picture_caption = ''
+  if article.image.alt != blank and article.image.alt != article.title
+    assign picture_caption = article.image.alt
+  endif
 
-  @media screen and (min-width: 769px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+  assign comments_anchor = '#Comments-' | append: section.id
+-%}
 
-<div class="color-{{ section.settings.color_scheme }}">
-  <article class="article-template section-{{ section.id }}-padding">
-  {%- for block in section.blocks -%}
-    {%- case block.type -%}
-      {%- when '@app' -%}
-        <div class="page-width article-content__page-width">
-          {% render block %}
-        </div>
-      {%- when 'featured_image' -%}
-        {%- if article.image -%}
-          <div
-            class="article-template__hero-container"
-            {{ block.shopify_attributes }}
-          >
-            <div
-              class="article-template__hero-{{ block.settings.image_height }} media"
-              {% if block.settings.image_height == 'adapt' and article.image %}
-                style="padding-bottom: {{ 1 | divided_by: article.image.aspect_ratio | times: 100 }}%;"
-              {% endif %}
-            >
-              <img
-                srcset="
-                  {% if article.image.width >= 350 %}{{ article.image | image_url: width: 350 }} 350w,{% endif %}
-                  {% if article.image.width >= 750 %}{{ article.image | image_url: width: 750 }} 750w,{% endif %}
-                  {% if article.image.width >= 1100 %}{{ article.image | image_url: width: 1100 }} 1100w,{% endif %}
-                  {% if article.image.width >= 1500 %}{{ article.image | image_url: width: 1500 }} 1500w,{% endif %}
-                  {% if article.image.width >= 2200 %}{{ article.image | image_url: width: 2200 }} 2200w,{% endif %}
-                  {% if article.image.width >= 3000 %}{{ article.image | image_url: width: 3000 }} 3000w,{% endif %}
-                  {{ article.image | image_url }} {{ article.image.width }}w
-                "
-                sizes="(min-width: 1200px) 1100px, (min-width: 769px) calc(100vw - 10rem), 100vw"
-                src="{{ article.image | image_url: width: 1100 }}"
-                loading="eager"
-                fetchpriority="high"
-                width="{{ article.image.width }}"
-                height="{{ article.image.height }}"
-                alt="{{ article.image.alt | escape }}"
-                class="article-template__hero-image"
-              >
-            </div>
-          </div>
-        {%- endif -%}
+<article class="article">
+  {% render 'component-intro-band',
+    title: article.title,
+    scheme: section.settings.intro_color_scheme,
+    parent_title: blog.title,
+    parent_url: blog.url,
+    size: 'headline',
+    meta: band_meta
+  %}
 
-      {%- when 'title' -%}
-        <header
-          class="page-width article-content__page-width"
-          {{ block.shopify_attributes }}
-        >
-          <h1
-            class="article-template__title"
-          >
-            {{ article.title | escape }}
-          </h1>
-          {%- if block.settings.blog_show_date -%}
-            <span class="article-template__date">
-              {{- article.published_at | time_tag: format: 'date' -}}
-            </span>
-          {%- endif -%}
-          {%- if block.settings.blog_show_author -%}
-            <span class="article-template__author">
-              <span>{{ article.author }}</span>
-            </span>
-          {%- endif -%}
-        </header>
-
-      {%- when 'content' -%}
-        <div
-          class="article-template__content page-width article-content__page-width rte"
-          {{ block.shopify_attributes }}
-        >
-          {{ article.content }}
-        </div>
-
-      {%- when 'share' -%}
-        <div
-          class="article-template__social-sharing page-width article-content__page-width"
-          {{ block.shopify_attributes }}
-        >
-          {% assign share_url = request.origin | append: article.url %}
-          {% render 'component-product-share-button', block: block, share_link: share_url,section_id: section.id %}
-        </div>
-    {%- endcase -%}
-  {%- endfor -%}
-
-  <div class="article-template__back element-margin-top page-width article-content__page-width center">
-    <a href="{{ blog.url }}" class="article-template__link link animate-arrow">
-      <span class="icon-wrap">
-        <span class="svg-wrapper">
-          {{- 'icon-arrow.svg' | inline_asset_content -}}
-        </span>
-      </span>
-      {{ 'blogs.article.back_to_blog' | t: title: blog.title }}
-    </a>
-  </div>
-  {%- if blog.comments_enabled? -%}
-    <div class="article-template__comment-wrapper background-secondary">
+  <div class="article__main palette-{{ section.settings.color_scheme }}">
+    {%- if section.settings.show_image and article.image -%}
       <div
-        id="comments"
-        class="page-width"
+        class="article__picture article__picture--{{ section.settings.image_shape }}{% if section.settings.image_shape == 'adapt' %} text-column{% endif %} container"
+        style="--article-picture-ratio: {{ article.image.aspect_ratio }};"
       >
-        {%- if article.comments_count > 0 -%}
-          {%- assign anchor_id = '#Comments-' | append: article.id -%}
+        {% render 'component-picture',
+          image: article.image,
+          ratio: 'auto',
+          mono: section.settings.black_and_white,
+          caption: picture_caption,
+          loading: 'eager',
+          sizes: '(min-width: 1416px) 1368px, 100vw'
+        %}
+      </div>
+    {%- endif -%}
 
-          <h2 id="Comments-{{ article.id }}" tabindex="-1">
-            {{ 'blogs.article.comments' | t: count: article.comments_count }}
-          </h2>
-          {% paginate article.comments by 5 %}
-            <div class="article-template__comments">
-              {%- if comment.status == 'pending' and comment.content -%}
-                <article id="{{ comment.id }}" class="article-template__comments-comment">
-                  {{ comment.content }}
-                  <footer class="right">
-                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span>
-                  </footer>
-                </article>
+    <div
+      class="article__body section-spacing"
+      style="
+        --section-padding-top: {{ section.settings.padding_top }}px;
+        --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+        --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+        --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+      "
+    >
+      <div class="text-column container">
+        {% render 'component-rich-text', content: article.content, lead: true %}
+
+        {%- comment -%}
+          The share block marks itself (blocks/share.liquid): it is lifted out
+          of the other blocks and set at the end of the tags' row, as drawn.
+          A wrapper is printed only when something is in it.
+        {%- endcomment -%}
+        {%- capture blocks_markup -%}
+          {% content_for 'blocks' %}
+        {%- endcapture -%}
+        {%- liquid
+          assign share_markup = ''
+          assign other_markup = blocks_markup
+          if blocks_markup contains '<!--block:share-->'
+            assign block_pieces = blocks_markup | split: '<!--block:share-->'
+            assign other_markup = block_pieces.first
+            for block_piece in block_pieces offset: 1
+              assign piece_parts = block_piece | split: '<!--/block:share-->'
+              assign share_markup = share_markup | append: piece_parts[0]
+              assign other_markup = other_markup | append: piece_parts[1]
+            endfor
+          endif
+          assign share_check = share_markup | strip
+          assign other_check = other_markup | strip
+
+          assign show_tags = false
+          if section.settings.show_tags and article.tags.size > 0
+            assign show_tags = true
+          endif
+        -%}
+
+        <div class="article__end">
+          {%- if show_tags or share_check != blank -%}
+            <div class="article__foot">
+              {%- if show_tags -%}
+                <ul class="article__tags pill-set" role="list" aria-label="{{ 'blog.tags_label' | t }}">
+                  {%- for tag in article.tags -%}
+                    <li>
+                      <a class="pill" href="{{ blog.url }}/tagged/{{ tag | handleize }}" data-verify-mask>
+                        {{- tag | escape -}}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
               {%- endif -%}
-
-              {%- for comment in article.comments -%}
-                <article id="{{ comment.id }}" class="article-template__comments-comment">
-                  {{ comment.content }}
-                  <footer class="right">
-                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span
-                    ><span class="caption-with-letter-spacing">
-                      {{- comment.created_at | time_tag: format: 'date' -}}
-                    </span>
-                  </footer>
-                </article>
-              {%- endfor -%}
-              {% render 'component-pagination', paginate: paginate, anchor: anchor_id %}
-            </div>
-          {% endpaginate %}
-        {%- endif -%}
-        {% form 'new_comment', article %}
-          {%- liquid
-            assign post_message = 'blogs.article.success'
-            if blog.moderated? and comment.status == 'unapproved'
-              assign post_message = 'blogs.article.success_moderated'
-            endif
-          -%}
-          <h2>{{ 'blogs.article.comment_form_title' | t }}</h2>
-          {%- if form.errors -%}
-            <div class="form__message" role="alert">
-              <h3 class="form-status caption-large text-body" tabindex="-1" autofocus>
-                <span class="svg-wrapper">
-                  {{- 'icon-error.svg' | inline_asset_content -}}
-                </span>
-                {{ 'templates.contact.form.error_heading' | t }}
-              </h3>
-            </div>
-            <ul class="form-status-list caption-large">
-              {%- for field in form.errors -%}
-                <li>
-                  <a href="#CommentForm-{{ field }}" class="link">
-                    {%- if form.errors.translated_fields[field] contains 'author' -%}
-                      {{ 'blogs.article.name' | t }}
-                    {%- elsif form.errors.translated_fields[field] contains 'body' -%}
-                      {{ 'blogs.article.message' | t }}
-                    {%- else -%}
-                      {{ form.errors.translated_fields[field] }}
-                    {%- endif -%}
-                    {{ form.errors.messages[field] }}
-                  </a>
-                </li>
-              {%- endfor -%}
-            </ul>
-          {%- elsif form.posted_successfully? -%}
-            <div class="form-status-list form__message" role="status">
-              <h3 class="form-status" tabindex="-1" autofocus>
-                <span class="svg-wrapper">
-                  {{- 'icon-success.svg' | inline_asset_content -}}
-                </span>
-                {{ post_message | t }}
-              </h3>
+              {%- if share_check != blank -%}
+                <div class="article__share">{{ share_markup }}</div>
+              {%- endif -%}
             </div>
           {%- endif -%}
 
-          <div
-            {% if blog.moderated? == false %}
-              class="article-template__comments-fields"
-            {% endif %}
-          >
-            <div class="article-template__comment-fields">
-              <div class="field field--with-error">
-                <input
-                  type="text"
-                  name="comment[author]"
-                  id="CommentForm-author"
-                  class="field__input"
-                  autocomplete="name"
-                  value="{{ form.author }}"
-                  aria-required="true"
-                  required
-                  {% if form.errors contains 'author' %}
-                    aria-invalid="true"
-                    aria-describedby="CommentForm-author-error"
-                  {% endif %}
-                  placeholder="{{ 'blogs.article.name' | t }}"
-                >
-                <label class="" for="CommentForm-author">
-                  {{- 'blogs.article.name' | t }}
-                  <span aria-hidden="true">*</span></label
-                >
-                {%- if form.errors contains 'author' -%}
-                  <small id="CommentForm-author-error">
-                    <span class="form__message">
-                      <span class="svg-wrapper">
-                        {{- 'icon-error.svg' | inline_asset_content -}}
-                      </span>
-                      {{- 'blogs.article.name' | t }}
-                      {{ form.errors.messages.author }}.</span
-                    >
-                  </small>
-                {%- endif -%}
-              </div>
-              <div class="field field--with-error">
-                <input
-                  type="email"
-                  name="comment[email]"
-                  id="CommentForm-email"
-                  autocomplete="email"
-                  class="field__input"
-                  value="{{ form.email }}"
-                  autocorrect="off"
-                  autocapitalize="off"
-                  aria-required="true"
-                  required
-                  {% if form.errors contains 'email' %}
-                    aria-invalid="true"
-                    aria-describedby="CommentForm-email-error"
-                  {% endif %}
-                  placeholder="{{ 'blogs.article.email' | t }}"
-                >
-                <label class="" for="CommentForm-email">
-                  {{- 'blogs.article.email' | t }}
-                  <span aria-hidden="true">*</span></label
-                >
-                {%- if form.errors contains 'email' -%}
-                  <small id="CommentForm-email-error">
-                    <span class="form__message">
-                      <span class="svg-wrapper">
-                        {{- 'icon-error.svg' | inline_asset_content -}}
-                      </span>
-                      {{- 'blogs.article.email' | t }}
-                      {{ form.errors.messages.email }}.</span
-                    >
-                  </small>
-                {%- endif -%}
-              </div>
-            </div>
-            <div class="field field--with-error">
-              <textarea
-                rows="5"
-                name="comment[body]"
-                id="CommentForm-body"
-                class="text-area field__input"
-                aria-required="true"
-                required
-                {% if form.errors contains 'body' %}
-                  aria-invalid="true"
-                  aria-describedby="CommentForm-body-error"
-                {% endif %}
-                placeholder="{{ 'blogs.article.message' | t }}"
-              >{{ form.body }}</textarea>
-              <label class="" for="CommentForm-body">
-                {{- 'blogs.article.message' | t }}
-                <span aria-hidden="true">*</span></label
-              >
-            </div>
-            {%- if form.errors contains 'body' -%}
-              <small id="CommentForm-body-error">
-                <span class="form__message">
-                  <span class="svg-wrapper">
-                    {{- 'icon-error.svg' | inline_asset_content -}}
-                  </span>
-                  {{- 'blogs.article.message' | t }}
-                  {{ form.errors.messages.body }}.</span
-                >
-              </small>
-            {%- endif -%}
-          </div>
-          {%- if blog.moderated? -%}
-            <p class="article-template__comment-warning caption">{{ 'blogs.article.moderated' | t }}</p>
+          {%- if other_check != blank -%}
+            <div class="article__blocks">{{ other_markup }}</div>
           {%- endif -%}
-          <input type="submit" class="button" value="{{ 'blogs.article.post' | t }}">
-        {% endform %}
+
+          <a href="{{ blog.url }}" class="article__back">{{ 'blog.back_to_blog' | t: title: blog.title }}</a>
+        </div>
       </div>
     </div>
-  {%- endif -%}
-  </article>
-</div>
+  </div>
 
-<script src="{{ "component-product-share-button.js" | asset_url }}" type="module"></script>
+  {%- if blog.comments_enabled? -%}
+    {{ 'component-form.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'component-form-outcome.js' | asset_url }}" type="module"></script>
+
+    {%- liquid
+      assign name_label = 'blog.name' | t
+      assign email_label = 'blog.email' | t
+      assign message_label = 'blog.comment' | t
+      assign pagination_label = 'blog.comments_pagination' | t
+
+      # A comment waiting for approval is shown to the person who has just posted it, and to nobody else.
+      assign own_comment = false
+      if comment.content != blank
+        if comment.status == 'pending' or comment.status == 'unapproved'
+          assign own_comment = true
+        endif
+      endif
+
+      assign form_class = 'form-frame palette-' | append: section.settings.color_scheme
+
+      assign form_heading_level = 2
+      if article.comments_count > 0
+        assign form_heading_level = 3
+      endif
+    -%}
+
+    {%- comment -%}
+      The form is written first and printed last: the line that says a
+      comment was posted stands over the list, as drawn, and Shopify's `form`
+      object is only there inside the form tag.
+    {%- endcomment -%}
+    {%- capture comment_form -%}
+      {%- form 'new_comment', article, class: form_class -%}
+        {%- capture comment_posted -%}
+          {%- if form.posted_successfully? -%}
+            {%- liquid
+              assign posted_message = 'blog.comment_success' | t
+              if blog.moderated? and own_comment
+                assign posted_message = 'blog.comment_success_moderated' | t
+              endif
+            -%}
+            {% render 'component-form-posted', message: posted_message %}
+          {%- endif -%}
+        {%- endcapture -%}
+
+        <h{{ form_heading_level }} class="form-frame__title">
+          {{- 'blog.comment_form_title' | t -}}
+        </h{{ form_heading_level }}>
+
+        {%- liquid
+          assign author_id = 'CommentAuthor-' | append: section.id
+          assign email_id = 'CommentEmail-' | append: section.id
+          assign body_id = 'CommentBody-' | append: section.id
+
+          assign author_error = ''
+          assign email_error = ''
+          assign body_error = ''
+          for field in form.errors
+            case field
+              when 'author'
+                assign author_error = name_label | append: ' ' | append: form.errors.messages[field]
+              when 'email'
+                assign email_error = email_label | append: ' ' | append: form.errors.messages[field]
+              when 'body'
+                assign body_error = message_label | append: ' ' | append: form.errors.messages[field]
+            endcase
+          endfor
+        -%}
+        {%- if form.errors -%}
+          {%- comment -%} What to fix, in the fields' own order, each line a link to its field; anything else Shopify reports follows as words. {%- endcomment -%}
+          <form-outcome class="form-errors" role="alert" tabindex="-1">
+            <p class="form-errors__title">{{ 'blog.comment_errors' | t }}</p>
+            <ul class="form-errors__list" role="list">
+              {%- if author_error != blank -%}
+                <li><a class="form-errors__link" href="#{{ author_id }}">{{ author_error }}</a></li>
+              {%- endif -%}
+              {%- if email_error != blank -%}
+                <li><a class="form-errors__link" href="#{{ email_id }}">{{ email_error }}</a></li>
+              {%- endif -%}
+              {%- if body_error != blank -%}
+                <li><a class="form-errors__link" href="#{{ body_id }}">{{ body_error }}</a></li>
+              {%- endif -%}
+              {%- for field in form.errors -%}
+                {%- unless field == 'author' or field == 'email' or field == 'body' -%}
+                  <li>
+                    {%- if field != 'form' -%}{{ form.errors.translated_fields[field] | capitalize }} {% endif -%}
+                    {{- form.errors.messages[field] -}}
+                  </li>
+                {%- endunless -%}
+              {%- endfor -%}
+            </ul>
+          </form-outcome>
+        {%- endif -%}
+
+        <div class="form-frame__row">
+          {% render 'component-field',
+            id: author_id,
+            name: 'comment[author]',
+            label: name_label,
+            value: form.author,
+            error: author_error,
+            required: true,
+            autocomplete: 'name'
+          %}
+          {% render 'component-field',
+            id: email_id,
+            name: 'comment[email]',
+            label: email_label,
+            type: 'email',
+            value: form.email,
+            error: email_error,
+            required: true,
+            autocomplete: 'email',
+            attributes: 'autocapitalize="off" autocorrect="off"'
+          %}
+        </div>
+
+        {% render 'component-field',
+          id: body_id,
+          name: 'comment[body]',
+          label: message_label,
+          type: 'textarea',
+          value: form.body,
+          error: body_error,
+          required: true
+        %}
+
+        <p class="form-frame__note">
+          {{- 'blog.email_note' | t -}}
+          {%- if blog.moderated? %} {{ 'blog.moderated' | t }}{% endif -%}
+        </p>
+
+        <button type="submit" class="form-frame__submit button">{{ 'blog.post_comment' | t }}</button>
+      {%- endform -%}
+    {%- endcapture -%}
+
+    <section
+      class="article-comments palette-{{ section.settings.comments_color_scheme }}"
+      id="Comments-{{ section.id }}"
+      aria-label="{{ 'blog.comments_label' | t }}"
+    >
+      <div class="article-comments__inner container">
+        {%- if article.comments_count > 0 -%}
+          <h2 class="article-comments__title" data-verify-mask>
+            {{- 'blog.comments_count' | t: count: article.comments_count -}}
+          </h2>
+        {%- endif -%}
+
+        {{ comment_posted }}
+
+        {%- if article.comments_count > 0 or own_comment -%}
+          {%- paginate article.comments by 10 -%}
+            <div class="article-comments__frame palette-{{ section.settings.color_scheme }}">
+              <ul class="article-comments__list" role="list">
+                {%- comment -%} The id is the bare comment id: Shopify sends the shopper back to it after posting. {%- endcomment -%}
+                {%- for item in article.comments -%}
+                  <li class="article-comments__item" id="{{ item.id }}">
+                    <p class="article-comments__byline">
+                      <span class="article-comments__author" data-verify-mask>{{ item.author | escape }}</span>
+                      <span class="article-comments__date" data-verify-mask>
+                        {{- item.created_at | time_tag: format: 'date' -}}
+                      </span>
+                    </p>
+                    <div class="article-comments__text" data-verify-mask>{{ item.content }}</div>
+                  </li>
+                {%- endfor -%}
+
+                {%- if own_comment -%}
+                  <li class="article-comments__item" id="{{ comment.id }}">
+                    <p class="article-comments__byline">
+                      <span class="article-comments__author">{{ comment.author | escape }}</span>
+                      <span class="article-comments__date">{{ 'blog.comment_waiting' | t }}</span>
+                    </p>
+                    <div class="article-comments__text">{{ comment.content }}</div>
+                  </li>
+                {%- endif -%}
+              </ul>
+
+              {%- if paginate.pages > 1 -%}
+                {{ 'component-pagination.css' | asset_url | stylesheet_tag }}
+                {% render 'component-pagination',
+                  paginate: paginate,
+                  anchor: comments_anchor,
+                  compact: true,
+                  label: pagination_label
+                %}
+              {%- endif -%}
+            </div>
+          {%- endpaginate -%}
+        {%- endif -%}
+
+        {{ comment_form }}
+      </div>
+    </section>
+  {%- endif -%}
+</article>
 
 <script type="application/ld+json">
   {{ article | structured_data }}
@@ -340,241 +341,120 @@
 
 {% schema %}
 {
-  "name": "t:sections.main-article.name",
+  "name": "t:names.blog_post",
   "tag": "section",
-  "class": "section",
+  "blocks": [{ "type": "share" }, { "type": "rich-text" }, { "type": "custom-liquid" }, { "type": "@app" }],
   "settings": [
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:settings.show_image",
+      "default": true
     },
     {
       "type": "select",
-      "id": "back_button_alignment",
-      "label": "t:sections.main-article.settings.back_button_alignment.label",
+      "id": "image_shape",
+      "label": "t:sections.article.image_shape",
+      "info": "t:sections.article.image_shape_info",
       "options": [
-        {
-          "value": "flex-start",
-          "label": "t:sections.main-article.settings.back_button_alignment.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.main-article.settings.back_button_alignment.options__2.label"
-        },
-        {
-          "value": "flex-end",
-          "label": "t:sections.main-article.settings.back_button_alignment.options__3.label"
-        }
+        { "value": "wide", "label": "t:options.wide" },
+        { "value": "adapt", "label": "t:options.adapt_to_image" }
       ],
-      "default": "center"
+      "default": "wide",
+      "visible_if": "{{ section.settings.show_image }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:settings.show_images_in_black_and_white",
+      "default": false,
+      "visible_if": "{{ section.settings.show_image }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:settings.show_date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:settings.show_author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.article.show_tags",
+      "info": "t:sections.article.show_tags_info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:settings.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "intro_color_scheme",
+      "label": "t:settings.intro_color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "comments_color_scheme",
+      "label": "t:sections.article.comments_color_scheme",
+      "info": "t:sections.article.comments_color_scheme_info",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
+      "label": "t:settings.top_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 48
     },
     {
       "type": "range",
       "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
-    }
-  ],
-  "blocks": [
-    {
-      "type": "@app"
+      "default": 72
     },
     {
-      "type": "featured_image",
-      "name": "t:sections.main-article.blocks.featured_image.name",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "select",
-          "id": "image_height",
-          "options": [
-            {
-              "value": "adapt",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__1.label"
-            },
-            {
-              "value": "small",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__2.label"
-            },
-            {
-              "value": "medium",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__3.label"
-            },
-            {
-              "value": "large",
-              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__4.label"
-            }
-          ],
-          "default": "adapt",
-          "label": "t:sections.main-article.blocks.featured_image.settings.image_height.label",
-          "info": "t:sections.main-article.blocks.featured_image.settings.image_height.info"
-        }
-      ]
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
     },
     {
-      "type": "title",
-      "name": "t:sections.main-article.blocks.title.name",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "color",
-          "id": "title_color",
-          "label": "t:sections.main-article.blocks.title.settings.title_color.label",
-          "default": "#000000"
-        },
-        {
-          "type": "select",
-          "id": "title_alignment",
-          "label": "t:sections.main-article.blocks.title.settings.title_alignment.label",
-          "options": [
-            {
-              "value": "left",
-              "label": "t:sections.main-article.blocks.title.settings.title_alignment.options__1.label"
-            },
-            {
-              "value": "center",
-              "label": "t:sections.main-article.blocks.title.settings.title_alignment.options__2.label"
-            },
-            {
-              "value": "right",
-              "label": "t:sections.main-article.blocks.title.settings.title_alignment.options__3.label"
-            }
-          ],
-          "default": "left"
-        },
-        {
-          "type": "range",
-          "id": "title_font_size",
-          "label": "t:sections.main-article.blocks.title.settings.title_font_size.label",
-          "min": 16,
-          "max": 72,
-          "step": 1,
-          "default": 32,
-          "unit": "px"
-        },
-        {
-          "type": "select",
-          "id": "title_font_weight",
-          "label": "t:sections.main-article.blocks.title.settings.title_font_weight.label",
-          "options": [
-            {
-              "value": "300",
-              "label": "t:sections.main-article.blocks.title.settings.title_font_weight.options__1.label"
-            },
-            {
-              "value": "500",
-              "label": "t:sections.main-article.blocks.title.settings.title_font_weight.options__2.label"
-            },
-            {
-              "value": "700",
-              "label": "t:sections.main-article.blocks.title.settings.title_font_weight.options__3.label"
-            }
-          ],
-          "default": "500"
-        },
-        {
-          "type": "checkbox",
-          "id": "blog_show_date",
-          "default": true,
-          "label": "t:sections.main-article.blocks.title.settings.blog_show_date.label"
-        },
-        {
-          "type": "checkbox",
-          "id": "blog_show_author",
-          "default": false,
-          "label": "t:sections.main-article.blocks.title.settings.blog_show_author.label"
-        }
-      ]
-    },
-    {
-      "type": "content",
-      "name": "t:sections.main-article.blocks.content.name",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "color",
-          "id": "content_color",
-          "label": "t:sections.main-article.blocks.content.settings.content_color.label",
-          "default": "#000000"
-        },
-        {
-          "type": "select",
-          "id": "content_alignment",
-          "label": "t:sections.main-article.blocks.content.settings.content_alignment.label",
-          "options": [
-            {
-              "value": "left",
-              "label": "t:sections.main-article.blocks.content.settings.content_alignment.options__1.label"
-            },
-            {
-              "value": "center",
-              "label": "t:sections.main-article.blocks.content.settings.content_alignment.options__2.label"
-            },
-            {
-              "value": "right",
-              "label": "t:sections.main-article.blocks.content.settings.content_alignment.options__3.label"
-            }
-          ],
-          "default": "left"
-        },
-        {
-          "type": "select",
-          "id": "content_font_weight",
-          "label": "t:sections.main-article.blocks.content.settings.content_font_weight.label",
-          "options": [
-            {
-              "value": "300",
-              "label": "t:sections.main-article.blocks.content.settings.content_font_weight.options__1.label"
-            },
-            {
-              "value": "500",
-              "label": "t:sections.main-article.blocks.content.settings.content_font_weight.options__2.label"
-            },
-            {
-              "value": "700",
-              "label": "t:sections.main-article.blocks.content.settings.content_font_weight.options__3.label"
-            }
-          ],
-          "default": "500"
-        }
-      ]
-    },
-    {
-      "type": "share",
-      "name": "t:sections.main-article.blocks.share.name",
-      "limit": 2,
-      "settings": [
-        {
-          "type": "text",
-          "id": "share_label",
-          "label": "t:sections.main-article.blocks.share.settings.text.label",
-          "default": "t:sections.main-article.blocks.share.settings.text.default"
-        },
-        {
-          "type": "paragraph",
-          "content": "t:sections.main-article.blocks.share.settings.featured_image_info.content"
-        },
-        {
-          "type": "paragraph",
-          "content": "t:sections.main-article.blocks.share.settings.title_info.content"
-        }
-      ]
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
     }
   ]
 }

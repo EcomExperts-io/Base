@@ -1,0 +1,157 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Several collections, with a bar to switch</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Collections, three picked. The bar switches between them.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "product-list",
+      "settings": {
+        "collections": [
+          "summer",
+          "winter",
+          "luxury-pret"
+        ],
+        "heading": "Shop the season",
+        "products_to_show": 8,
+        "columns_desktop": "4"
+      }
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Products picked one by one</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Products, picked by hand. No bar.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "product-list",
+      "settings": {
+        "products": [
+          "alex-twill-pant-navy",
+          "boy-tank",
+          "alverstone-jacket-midnight",
+          "aliam-skirt-mud",
+          "alex-twill-pant-sand",
+          "adania-pant"
+        ],
+        "heading": "Picked for you",
+        "columns_desktop": "3",
+        "products_to_show": 6
+      }
+    },
+    "label_3": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_3_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>One collection</p>",
+            "style": "label"
+          }
+        },
+        "label_3_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Collections, one. No bar.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_3_text_1",
+        "label_3_text_2"
+      ]
+    },
+    "variant_3": {
+      "type": "product-list",
+      "settings": {
+        "collections": [
+          "mid-season"
+        ],
+        "heading": "Mid-season",
+        "products_to_show": 4,
+        "columns_desktop": "4",
+        "color_scheme": "scheme-2"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2",
+    "label_3",
+    "variant_3"
+  ]
+}

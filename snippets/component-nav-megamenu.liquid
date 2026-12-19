@@ -1,103 +1,157 @@
 {% doc %}
-  Renders a megamenu layout for a navigation item with child links. The menu
-  expands on click using Alpine.js and supports nested child links.
+  The header's links, and the wide panel a link with children opens. Each
+  second-level link is a column heading with its children listed under it,
+  closed by "View all", which leads to the second-level link itself.
+  Second-level links without children are gathered into one column under
+  the top-level link's name, so a two-level menu is one column.
 
-  @param {linklist} menu - Menu object to render
-  @param {string} menu_color_scheme - Color scheme handle for menu background
+  A promo block (blocks/_header-promo.liquid) draws its own card; this
+  snippet puts it at the end of each panel it belongs to.
+
+  Each link with a panel is a native <details>; <disclosure-group>
+  (component-disclosure-group.js) keeps one open at a time and closes them
+  on a click away or Escape. The styles are in assets/section-header.css.
+
+  @param {linklist} menu - The menu to render
+  @param {string} menu_color_scheme - Colour scheme handle for the panel
+  @param {string} [promos] - The captured output of the header's blocks; the promo cards are found in it by their markers
 
   @example
-  {% render 'component-nav-megamenu', menu: section.settings.menu, menu_color_scheme: section.settings.menu_color_scheme %}
+  {% render 'component-nav-megamenu', menu: section.settings.menu, menu_color_scheme: 'scheme-1', promos: block_output %}
 {% enddoc %}
-{% stylesheet %}
-  #main-header .nav-megamenu {
-    position: absolute;
-    left: 0;
-    top: 100%;
-    width: 100%;
-    margin-top: 1px;
-  }
-  #main-header .nav-megamenu .page-width {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-inline: auto;
-    align-items: flex-start;
-    padding: 30px 20px;
-  }
-  #main-header .nav-megamenu .nav-megamenu_child {
-    position: static;
-    margin-top: 10px;
-    display: block;
-  }
-  #main-header .nav-megamenu_heading {
-    font-weight: 600;
-  }
-  #main-header .nav-megamenu_child a {
-    display: block;
-    padding: 6px 0;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-{% endstylesheet %}
-<ul>
-  {% for link in menu.links %}
-    <li x-data="{ menuOpen: false }" @click.outside="menuOpen = false">
-      {% if link.links != blank %}
-        <button
-          @click="menuOpen = !menuOpen"
-          :class="{ 'menu-open': menuOpen }"
-          class="menu-toggle"
-        >
-          {{- link.title | escape -}}
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </button>
-        <div
-          x-show="menuOpen"
-          x-transition
-          x-cloak
-          class="nav-megamenu color-{{ menu_color_scheme }} gradient"
-        >
-          <ul class="page-width" role="list">
-            {%- for childlink in link.links -%}
-              <li>
-                <a
-                  href="{{ childlink.url }}"
-                  class="nav-megamenu_heading"
-                  {% if childlink.current %}
-                    aria-current="page"
-                  {% endif %}
-                >
-                  {{ childlink.title | escape }}
-                </a>
-                {%- if childlink.links != blank -%}
-                  <ul class="nav-megamenu_child" role="list">
-                    {%- for grandchildlink in childlink.links -%}
-                      <li>
-                        <a
-                          href="{{ grandchildlink.url }}"
-                          {% if grandchildlink.current %}
-                            aria-current="page"
-                          {% endif %}
-                        >
-                          {{ grandchildlink.title | escape }}
-                        </a>
-                      </li>
-                    {%- endfor -%}
-                  </ul>
+
+{%- comment -%}
+  Test cases: a link with no children (a plain link), two levels (one
+  column), three levels, a mix of both; a forty-character link name
+  (wraps); no promo block, one for every panel, one named for a single panel.
+{%- endcomment -%}
+
+{{ 'component-nav-megamenu.css' | asset_url | stylesheet_tag }}
+
+<disclosure-group class="disclosure-group" data-exclusive data-dismiss>
+  <ul class="header__nav-list" role="list">
+    {%- for link in menu.links -%}
+      <li class="header__nav-item">
+        {%- if link.links == blank -%}
+          <a
+            href="{{ link.url }}"
+            class="header__cell header__cell--nav"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        {%- else -%}
+          {%- liquid
+            assign loose_count = 0
+            for child in link.links
+              if child.links == blank
+                assign loose_count = loose_count | plus: 1
+              endif
+            endfor
+
+            comment
+              The promo for this panel: a card named for this link wins over one left for every panel.
+              Each card arrives as "name, marker, markup" between its two markers.
+            endcomment
+            assign link_name = link.title | strip | downcase | escape
+            assign promo = ''
+            assign promo_cards = promos | split: '<!--header-promo-->'
+            for card in promo_cards offset: 1
+              assign card_body = card | split: '<!--/header-promo-->' | first
+              assign card_parts = card_body | split: '<!--header-promo-name-->'
+              assign wanted = card_parts.first | strip
+              if wanted == link_name
+                assign promo = card_parts.last
+                break
+              endif
+              if wanted == blank and promo == blank
+                assign promo = card_parts.last
+              endif
+            endfor
+          -%}
+          <details class="nav-megamenu">
+            <summary class="header__cell header__cell--nav">
+              {{- link.title | escape -}}
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </summary>
+
+            <div class="nav-megamenu__panel palette-{{ menu_color_scheme }}">
+              <div class="nav-megamenu__grid">
+                {%- if loose_count > 0 -%}
+                  <div class="nav-megamenu__column">
+                    <p class="nav-megamenu__heading" id="NavGroup-{{ forloop.index }}-0">{{ link.title | escape }}</p>
+                    <ul class="nav-megamenu__rows" role="list" aria-labelledby="NavGroup-{{ forloop.index }}-0">
+                      {%- for child in link.links -%}
+                        {%- if child.links == blank -%}
+                          <li>
+                            <a
+                              href="{{ child.url }}"
+                              class="nav-megamenu__row"
+                              {% if child.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              <span class="nav-megamenu__name">{{ child.title | escape }}</span>
+                            </a>
+                          </li>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </ul>
+                    <a
+                      href="{{ link.url }}"
+                      class="nav-megamenu__row nav-megamenu__row--all"
+                      aria-label="{{ 'menu.view_all_named' | t: name: link.title }}"
+                    >
+                      <span>{{ 'menu.view_all' | t }}</span>
+                                          </a>
+                  </div>
                 {%- endif -%}
-              </li>
-            {%- endfor -%}
-          </ul>
-        </div>
-      {% else %}
-        <a
-          href="{{ link.url }}"
-          {% if link.current %}
-            aria-current="page"
-          {% endif %}
-        >
-          {{- link.title | escape -}}
-        </a>
-      {% endif %}
-    </li>
-  {% endfor %}
-</ul>
+
+                {%- for child in link.links -%}
+                  {%- if child.links == blank -%}
+                    {%- continue -%}
+                  {%- endif -%}
+                  <div class="nav-megamenu__column">
+                    <p class="nav-megamenu__heading" id="NavGroup-{{ forloop.parentloop.index }}-{{ forloop.index }}">
+                      {{- child.title | escape -}}
+                    </p>
+                    <ul
+                      class="nav-megamenu__rows"
+                      role="list"
+                      aria-labelledby="NavGroup-{{ forloop.parentloop.index }}-{{ forloop.index }}"
+                    >
+                      {%- for grandchild in child.links -%}
+                        <li>
+                          <a
+                            href="{{ grandchild.url }}"
+                            class="nav-megamenu__row"
+                            {% if grandchild.current %}
+                              aria-current="page"
+                            {% endif %}
+                          >
+                            <span class="nav-megamenu__name">{{ grandchild.title | escape }}</span>
+                          </a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                    <a
+                      href="{{ child.url }}"
+                      class="nav-megamenu__row nav-megamenu__row--all"
+                      aria-label="{{ 'menu.view_all_named' | t: name: child.title }}"
+                    >
+                      <span>{{ 'menu.view_all' | t }}</span>
+                                          </a>
+                  </div>
+                {%- endfor -%}
+
+                {{ promo }}
+              </div>
+            </div>
+          </details>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</disclosure-group>

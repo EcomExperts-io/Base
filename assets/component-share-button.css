@@ -1,0 +1,72 @@
+/* =============================================================================
+   Share button
+   ============================================================================= */
+
+/**
+ * A quiet text button with an arrow out of a tray, and the line that says
+ * the link was copied. Markup is snippets/component-share-button.liquid.
+ */
+.share-button {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.share-button__button {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+  min-block-size: 3.2rem;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: var(--type-size-small);
+  font-weight: var(--type-label-weight);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.share-button__button:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .share-button__button:hover {
+    text-decoration-thickness: 0.15em;
+  }
+}
+
+/* `hidden` is how the button waits for its script; it must win over the button's own display. */
+.share-button__button[hidden] {
+  display: none;
+}
+
+.share-button__icon {
+  --share-button-icon: 1.6rem;
+
+  flex: none;
+  inline-size: var(--share-button-icon);
+  block-size: var(--share-button-icon);
+}
+
+/* "Link copied" stands under the button for a moment, out of the flow, so nothing beside the button moves when it comes and goes. */
+.share-button__status {
+  --share-button-status-space: 0.4rem;
+  /* As wide as its words, which wrap past this in a longer language. */
+  --share-button-status-width: 24rem;
+
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  max-inline-size: var(--share-button-status-width);
+  padding-block-start: var(--share-button-status-space);
+  font-size: var(--type-size-small);
+  color: var(--color-muted);
+  line-height: 1.1;
+}

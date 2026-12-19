@@ -1,0 +1,42 @@
+{% doc %}
+  One line of the Stat with image section (sections/stat-with-image.liquid):
+  a tick and a few words ("No added sugar"). With no words nothing is drawn.
+
+  The line says what it is between `<!--check-item-->` marks, so the section
+  can gather the lines into one list. Its styles are the section's own,
+  assets/section-stat-with-image.css.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- if block.settings.text != blank -%}
+  <!--check-item-->
+  <li class="stat-with-image__item" {{ block.shopify_attributes }}>
+    <span class="stat-with-image__tick" aria-hidden="true">
+      {{- 'icon-checkmark.svg' | inline_asset_content -}}
+    </span>
+    <span>{{ block.settings.text | escape }}</span>
+  </li>
+  <!--/check-item-->
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.check_item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "t:blocks.check_item.default_text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.check_item"
+    }
+  ]
+}
+{% endschema %}

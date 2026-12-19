@@ -1,0 +1,44 @@
+{% doc %}
+  An optional heading over the store's social links, which come from the
+  theme's Social media settings. Renders nothing while no link is set.
+
+  @example
+  {% content_for 'block', type: 'social-links', id: 'social-links' %}
+{% enddoc %}
+
+{%- liquid
+  capture social_links
+    render 'component-social-links'
+  endcapture
+  assign social_links = social_links | strip
+-%}
+
+{%- if social_links != blank -%}
+  <div class="social-links-block" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h2 class="social-links-block__heading">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+
+    {{ social_links }}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.social_links",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.social_links.the_links_come_from_the_social_media_theme_info"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.social_links.default_follow_us"
+    }
+  ],
+  "presets": [{ "name": "t:names.social_links" }]
+}
+{% endschema %}

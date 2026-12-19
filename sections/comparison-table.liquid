@@ -1,0 +1,216 @@
+{%- comment -%}
+  A table that sets the merchant's product against others, row by row: a
+  tick, a cross or a few words under each column. Two columns, or three
+  when the third is named. The first column is the merchant's own: its
+  head is filled with the palette's accent and its values are bold. That
+  is the design, not a setting.
+
+  A real <table>, with the rows as private Comparison row blocks
+  (blocks/_comparison-row.liquid) and the section's heading as its
+  caption for screen readers. It fits a phone at 390px with three columns;
+  long words break. With no row the storefront gets nothing and the theme
+  editor a line saying what to add.
+{%- endcomment -%}
+
+{{ 'section-comparison-table.css' | asset_url | stylesheet_tag }}
+
+{%- capture rows_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- assign fallback_label = 'comparison.caption' | t -%}
+{%- liquid
+  assign rows_check = rows_markup | strip
+  assign columns = 2
+  if section.settings.column_3 != blank
+    assign columns = 3
+  endif
+  assign table_label = section.settings.heading | default: fallback_label
+-%}
+
+{%- if rows_check != blank or request.design_mode -%}
+  <div
+    class="comparison-table palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="comparison-table__inner container">
+      {%- if section.settings.heading != blank or section.settings.text != blank -%}
+        <div class="comparison-table__intro">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="comparison-table__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="comparison-table__text text-block text-block--large">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if rows_check != blank -%}
+        <table class="comparison-table__table comparison-table__table--{{ columns }}">
+          <caption class="visually-hidden">{{ table_label | escape }}</caption>
+          <thead>
+            <tr>
+              <td class="comparison-table__corner"></td>
+              {%- comment -%} A column the merchant left unnamed still gets a name for screen readers. {%- endcomment -%}
+              <th class="comparison-table__head comparison-table__head--ours" scope="col">
+                {%- if section.settings.column_1 != blank -%}
+                  {{- section.settings.column_1 | escape -}}
+                {%- else -%}
+                  <span class="visually-hidden">{{ 'comparison.column' | t: number: 1 }}</span>
+                {%- endif -%}
+              </th>
+              <th class="comparison-table__head" scope="col">
+                {%- if section.settings.column_2 != blank -%}
+                  {{- section.settings.column_2 | escape -}}
+                {%- else -%}
+                  <span class="visually-hidden">{{ 'comparison.column' | t: number: 2 }}</span>
+                {%- endif -%}
+              </th>
+              {%- if columns == 3 -%}
+                <th class="comparison-table__head" scope="col">{{ section.settings.column_3 | escape }}</th>
+              {%- endif -%}
+            </tr>
+          </thead>
+          <tbody>
+            {{ rows_markup }}
+          </tbody>
+        </table>
+      {%- else -%}
+        <p class="comparison-table__empty">{{ 'editor.comparison_empty' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.comparison_table",
+  "tag": "section",
+  "max_blocks": 12,
+  "blocks": [{ "type": "_comparison-row" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:sections.comparison_table.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.comparison_table.columns"
+    },
+    {
+      "type": "text",
+      "id": "column_1",
+      "label": "t:sections.comparison_table.column_1",
+      "info": "t:sections.comparison_table.column_1_info",
+      "default": "t:sections.comparison_table.default_column_1"
+    },
+    {
+      "type": "text",
+      "id": "column_2",
+      "label": "t:sections.comparison_table.column_2",
+      "default": "t:sections.comparison_table.default_column_2"
+    },
+    {
+      "type": "text",
+      "id": "column_3",
+      "label": "t:sections.comparison_table.column_3",
+      "info": "t:sections.comparison_table.column_3_info"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.top_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.comparison_table",
+      "blocks": [
+        {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "t:sections.comparison_table.preset_row_1",
+            "value_1": "yes",
+            "value_2": "no"
+          }
+        },
+        {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "t:sections.comparison_table.preset_row_2",
+            "value_1": "yes",
+            "value_2": "no"
+          }
+        },
+        {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "t:sections.comparison_table.preset_row_3",
+            "value_1": "text",
+            "value_2": "text",
+            "text_1": "t:sections.comparison_table.preset_text_ours",
+            "text_2": "t:sections.comparison_table.preset_text_others"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

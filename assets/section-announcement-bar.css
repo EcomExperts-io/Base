@@ -1,0 +1,128 @@
+/* =============================================================================
+   Announcement bar
+   One short message at a time at the top of the page, with previous, next
+   and pause when there are several. Markup is sections/announcement-bar.liquid
+   and blocks/_announcement.liquid.
+   ============================================================================= */
+
+.announcement-bar-section {
+  /* <announcement-bar> is a custom element: inline by default, so the background and the padding would not paint. */
+  display: block;
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+/* Every announcement was left empty: no bar. */
+.announcement-bar-section:not(:has([data-announcement])) {
+  display: none;
+}
+
+/* The controls sit at the two ends. The sides share the free room equally, so the message stays centred. */
+.announcement-bar {
+  --announcement-bar-size: 4.4rem;
+  --announcement-bar-edge: 0.4rem;
+  --announcement-bar-gap: 0.8rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--announcement-bar-gap);
+  min-block-size: var(--announcement-bar-size);
+  padding-inline: var(--announcement-bar-edge);
+
+  @media screen and (min-width: 750px) {
+    max-inline-size: calc(var(--container-max-width) + 2 * var(--container-gutter));
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+}
+
+.announcement-bar__side {
+  display: flex;
+  flex: 1;
+}
+
+.announcement-bar__side--end {
+  justify-content: flex-end;
+}
+
+/* The side sets its own display, which would otherwise beat the browser's [hidden]. */
+.announcement-bar__side[hidden] {
+  display: none;
+}
+
+.announcement-bar__control {
+  --announcement-bar-icon: 1.8rem;
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--announcement-bar-size);
+  block-size: var(--announcement-bar-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-text);
+      color: var(--color-surface);
+    }
+  }
+
+  /* The ring is drawn inside the control, where the bar's edge cannot cut it. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--rule-control));
+  }
+}
+
+.announcement-bar__control svg {
+  inline-size: var(--announcement-bar-icon);
+  block-size: var(--announcement-bar-icon);
+}
+
+.announcement-bar__pause[aria-pressed='false'] .announcement-bar__play-icon,
+.announcement-bar__pause[aria-pressed='true'] .announcement-bar__pause-icon {
+  display: none;
+}
+
+.announcement-bar__message {
+  min-inline-size: 0;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.announcement-bar__item {
+  --announcement-bar-item-space: 0.6rem;
+
+  margin: 0;
+  padding-block: var(--announcement-bar-item-space);
+}
+
+/* Until the element starts, only the first message shows; after that it sets `hidden` itself. */
+.announcement-bar-section:not(:defined) .announcement-bar__item:not(:first-child) {
+  display: none;
+}
+
+.announcement-bar__link {
+  --announcement-bar-link-gap: 0.6rem;
+  --announcement-bar-underline: 0.3rem;
+
+  margin-inline-start: var(--announcement-bar-link-gap);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--announcement-bar-underline);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: var(--rule-control);
+    }
+  }
+}

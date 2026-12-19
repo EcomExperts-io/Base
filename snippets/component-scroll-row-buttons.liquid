@@ -1,0 +1,53 @@
+{% doc %}
+  The back and next buttons under a scroll row (assets/component-scroll-row.css
+  and .js). Render it inside the caller's <scroll-row>, after the
+  `.scroll-row__track` list it moves.
+
+  @param {string} track_id - Id of the `.scroll-row__track` list the buttons move
+
+  @example
+  {% render 'component-scroll-row-buttons', track_id: track_id %}
+{% enddoc %}
+
+<div class="scroll-row__controls">
+  <button
+    type="button"
+    class="scroll-row__button"
+    aria-controls="{{ track_id }}"
+    aria-label="{{ 'scroll_row.previous' | t }}"
+    data-scroll-row-step="-1"
+  >
+    <svg
+      class="scroll-row__icon"
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 26 26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
+      <path d="M16 5l-8 8 8 8"/>
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="scroll-row__button"
+    aria-controls="{{ track_id }}"
+    aria-label="{{ 'scroll_row.next' | t }}"
+    data-scroll-row-step="1"
+  >
+    <svg
+      class="scroll-row__icon"
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 26 26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
+      <path d="M10 5l8 8-8 8"/>
+    </svg>
+  </button>
+</div>

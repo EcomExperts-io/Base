@@ -1,0 +1,153 @@
+{%- comment -%}
+  A picture across the page with a framed box of words at its lower corner
+  and the picture's tag under it. Words never sit on the photo itself: the
+  box is a panel, so they read on any picture. Below 750px the picture comes
+  first and the box overlaps its foot; the tag is left out there, because
+  the box would cover it.
+
+  The picture is the theme's own (snippets/component-picture.liquid): it
+  fills its frame at the merchant's focal point and keeps the "Picture color
+  scheme". The section's colour scheme is the box's. With no picture chosen
+  the frame shows Shopify's lifestyle placeholder, the one the Theme Store
+  asks for on a full-width image, until the merchant picks one.
+{%- endcomment -%}
+
+{{ 'component-picture.css' | asset_url | stylesheet_tag }}
+{{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_html -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- assign box_html = blocks_html | remove: '<!--block:button-->' | strip -%}
+
+<div
+  class="image-banner image-banner--box-{{ section.settings.box_position }}{% if section.settings.caption != blank %} image-banner--tagged{% endif %} palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
+>
+  <div class="image-banner__stage">
+    <div class="image-banner__picture palette-{{ settings.picture_color_scheme }}">
+      {%- if section.settings.image != blank -%}
+        {% render 'component-picture',
+          image: section.settings.image,
+          ratio: 'auto',
+          bare: true,
+          mono: section.settings.black_and_white,
+          caption: section.settings.caption,
+          sizes: '100vw'
+        %}
+      {%- else -%}
+        <div class="image-banner__placeholder">
+          {{- 'lifestyle-1' | placeholder_svg_tag: 'image-banner__placeholder-svg' -}}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if box_html != blank -%}
+      <div class="image-banner__inner container">
+        <div class="image-banner__box">{{ box_html }}</div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.image_banner",
+  "tag": "section",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "checkbox",
+      "id": "black_and_white",
+      "label": "t:settings.show_image_in_black_and_white",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:settings.caption",
+      "info": "t:sections.image_banner.caption_info"
+    },
+    {
+      "type": "select",
+      "id": "box_position",
+      "label": "t:settings.text_box_position",
+      "options": [
+        { "value": "left", "label": "t:options.left" },
+        { "value": "right", "label": "t:options.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.image_banner",
+      "blocks": [
+        { "type": "heading", "settings": { "size": "small" } },
+        { "type": "text" },
+        { "type": "button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

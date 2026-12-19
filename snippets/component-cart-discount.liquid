@@ -1,70 +1,107 @@
-<cart-discount-form>
-  <div class="cart-discount">
-    <form id="cart-discount-form" class="cart-discount__form">
-      <input
-        id="discount-code-input"
-        name="discount_code"
-        type="text"
-        class="cart-discount__input"
-        placeholder="{{ 'cart.discount_code' | t }}"
-        required
-      >
-      <button type="submit" class="cart-discount__button">
-        {{ 'cart.apply' | t }}
-      </button>
+{% doc %}
+  The discount codes in the cart's summary: a field to apply a code, and a
+  row for each code the cart carries, with what it saves when it is a code
+  on the whole cart and a button that takes it off.
+
+  `<cart-discount>` (component-cart-discount.js) sends the codes through
+  `Cart.update`, so the cart is drawn again like after any other change and
+  focus stays on the control that was used. A code Shopify does not apply is
+  taken off again and the reason is read out. The field shows only when the
+  "Show discount code field" cart setting is on, and is hidden with scripts
+  off: a code then still works at checkout.
+
+  @param {string} context - 'page' or 'drawer': keeps the field's id unique when both are on a page
+
+  @example
+  {% render 'component-cart-discount', context: 'drawer' %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: no code (the field alone), one code on the whole cart, one on
+  a single product (it is a line's discount and still a row here), two codes,
+  a code of thirty characters (the tag wraps), a code Shopify refuses (the
+  reason under the field, read out), an empty field (asked to type one),
+  the setting off (rows only, no field, no buttons).
+{%- endcomment -%}
+
+{%- liquid
+  comment
+    A code on the whole cart comes off after the subtotal, so its row says what it saves. A code on single products
+    has already come off those lines (the subtotal holds it, and the line's tag says the amount): its row is the tag alone.
+  endcomment
+  assign order_codes = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
+  assign codes = cart.discount_applications | where: 'type', 'discount_code' | map: 'title' | uniq
+  assign field_id = 'CartDiscount-' | append: context
+  assign error_id = field_id | append: '-error'
+  assign message_empty = 'cart.discount_empty' | t
+  assign message_invalid = 'cart.discount_invalid' | t: code: '[code]'
+  assign message_failed = 'cart.discount_failed' | t
+-%}
+
+<cart-discount class="cart-discount" data-codes="{{ codes | json | escape }}">
+  {%- if settings.cart_show_discount -%}
+    <form class="cart-discount__form field" novalidate>
+      <label class="field__label" for="{{ field_id }}">{{ 'cart.discount_code' | t }}</label>
+      <div class="field__row">
+        <input
+          class="field__input"
+          type="text"
+          id="{{ field_id }}"
+          name="discount"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-describedby="{{ error_id }}"
+          data-cart-focus="code"
+        >
+        <button type="submit" class="button button--secondary" data-cart-focus="apply-code">
+          {{- 'cart.discount_apply' | t -}}
+        </button>
+      </div>
+      <p
+        class="field__error"
+        id="{{ error_id }}"
+        data-cart-discount-error
+        data-empty="{{ 'errors.field' | t: message: message_empty }}"
+        data-invalid="{{ 'errors.field' | t: message: message_invalid }}"
+        data-failed="{{ 'errors.field' | t: message: message_failed }}"
+        hidden
+      ></p>
     </form>
+  {%- endif -%}
 
-    <div class="cart-discount__error" style="display: none;" role="alert">
-      <span class="svg-wrapper">
-        {{- 'icon-error.svg' | inline_asset_content -}}
-      </span>
-      <p class="cart-discount__error-text"></p>
-    </div>
-
-    <ul class="cart-discount__codes">
-      {%- for discount_application in cart.cart_level_discount_applications -%}
-        {%- if discount_application.type == 'discount_code' -%}
-          <li
-            class="cart-discount__pill"
-            data-discount-code="{{ discount_application.title | escape }}"
-          >
-            <p class="cart-discount__pill-code">
-              {{ discount_application.title | escape }}
-            </p>
-            <button
-              type="button"
-              class="cart-discount__pill-remove"
-              aria-label="{{ 'cart.remove_discount' | t: default: 'Remove discount' }} {{ discount_application.title | escape }}"
-            >
-              {{- 'icon-close.svg' | inline_asset_content -}}
-            </button>
-          </li>
+  {%- if codes.size > 0 -%}
+    <ul class="cart-discount__list" role="list">
+      {%- for discount_application in cart.discount_applications -%}
+        {%- if discount_application.type != 'discount_code' -%}
+          {%- continue -%}
         {%- endif -%}
-      {%- endfor -%}
-      
-      {%- for item in cart.items -%}
-        {%- if item.discounts.size > 0 -%}
-          {%- for discount in item.discounts -%}
-            {%- if discount.title -%}
-              <li
-                class="cart-discount__pill"
-                data-discount-code="{{ discount.title | escape }}"
+        {%- assign discount_amount = discount_application.total_allocated_amount | money -%}
+        <li class="cart-summary__row cart-discount__row">
+          <span class="cart-discount__code">
+            <span class="visually-hidden">{{ 'cart.discount_code' | t }}</span>
+            <span data-verify-mask>{{ discount_application.title | escape }}</span>
+            {%- if settings.cart_show_discount -%}
+              <button
+                type="button"
+                class="cart-discount__remove"
+                data-code="{{ discount_application.title | escape }}"
+                data-cart-focus="code-{{ forloop.index }}"
+                aria-label="{{ 'cart.discount_remove' | t: code: discount_application.title }}"
               >
-                <p class="cart-discount__pill-code">
-                  {{ discount.title | escape }}
-                </p>
-                <button
-                  type="button"
-                  class="cart-discount__pill-remove"
-                  aria-label="{{ 'cart.remove_discount' | t: default: 'Remove discount' }} {{ discount.title | escape }}"
-                >
-                  {{- 'icon-close.svg' | inline_asset_content -}}
-                </button>
-              </li>
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </button>
             {%- endif -%}
-          {%- endfor -%}
-        {%- endif -%}
+          </span>
+          {%- if order_codes contains discount_application.title -%}
+            <span data-verify-mask>{{ 'cart.discount_amount' | t: amount: discount_amount }}</span>
+          {%- endif -%}
+        </li>
       {%- endfor -%}
     </ul>
-  </div>
-</cart-discount-form>
+  {%- endif -%}
+</cart-discount>
+
+{%- if settings.cart_show_discount -%}
+  <script src="{{ 'component-cart-discount.js' | asset_url }}" type="module"></script>
+{%- endif -%}

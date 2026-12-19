@@ -1,0 +1,132 @@
+/* =============================================================================
+   Form
+   ============================================================================= */
+
+/**
+ * What a form is made of: its title, a row of two fields, a note, and the
+ * two results of a send, the list of what to fix and the line that says it
+ * worked. Used by the contact form
+ * (blocks/contact-form.liquid) and the comment form (sections/article.liquid).
+ * The fields themselves are `.field` (assets/critical.css); the result takes
+ * focus through <form-outcome> (assets/component-form-outcome.js).
+ */
+.form-frame {
+  --form-frame-gap: 1.6rem;
+
+  display: grid;
+  gap: var(--form-frame-gap);
+  min-inline-size: 0;
+}
+
+.form-frame__title {
+  margin: 0;
+  font-size: var(--type-size-card);
+  line-height: 1.3;
+  letter-spacing: var(--type-tracking-tight);
+}
+
+/* The theme editor empties a heading in place before it re-renders the block: no text, no room. */
+.form-frame__title:empty {
+  display: none;
+}
+
+/* Two fields side by side where there is room for both, one over the other on a phone. */
+.form-frame__row {
+  --form-frame-field-min: 24rem;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--form-frame-field-min), 100%), 1fr));
+  gap: var(--form-frame-gap);
+  align-items: start;
+}
+
+.form-frame__note {
+  margin: 0;
+  font-size: var(--type-size-small);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* The button is as wide as the frame on a phone and as wide as its words from there. */
+.form-frame__submit {
+  @media screen and (min-width: 750px) {
+    justify-self: start;
+  }
+}
+
+/* What to fix
+   ========================================================================== */
+
+/**
+ * On the tint, with a heavy line at its start: an error is marked by weight,
+ * not colour. A title, then one line per field, each a link to it. A custom
+ * element (<form-outcome>), so it says its display.
+ */
+.form-errors {
+  --form-errors-gap: 0.6rem;
+  --form-errors-block: 1.4rem;
+  --form-errors-inline: 1.6rem;
+
+  display: grid;
+  gap: var(--form-errors-gap);
+  padding-block: var(--form-errors-block);
+  padding-inline: var(--form-errors-inline);
+  border-inline-start: 0.4rem solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+}
+
+.form-errors__title {
+  margin: 0;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-body);
+}
+
+.form-errors__list {
+  display: grid;
+  gap: var(--form-errors-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-size-small);
+}
+
+.form-errors__link {
+  color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+/* It worked
+   ========================================================================== */
+
+/**
+ * A tick and a line on the tint. Markup is
+ * snippets/component-form-posted.liquid. A custom element (<form-outcome>),
+ * so it says its display.
+ */
+.form-posted {
+  --form-posted-gap: 1rem;
+  --form-posted-block: 1.4rem;
+  --form-posted-inline: 1.6rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--form-posted-gap);
+  padding-block: var(--form-posted-block);
+  padding-inline: var(--form-posted-inline);
+  border-radius: var(--radius);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+
+.form-posted__icon {
+  --form-posted-icon: 1.8rem;
+
+  flex: none;
+  inline-size: var(--form-posted-icon);
+  block-size: var(--form-posted-icon);
+}

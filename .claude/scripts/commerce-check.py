@@ -36,7 +36,7 @@ BLOCKED = ["*google-analytics.com*", "*analytics.google.com*", "*googletagmanage
 WAIT_CHANGE = """
 new Promise((res, rej) => {
   const t = setTimeout(() => { document.removeEventListener('cart:change', h); rej(new Error('no cart:change within %dms')); }, %d);
-  function h(e) { clearTimeout(t); document.removeEventListener('cart:change', h);
+  function h(e) { if (%s && e.detail.action === 'refresh') return; clearTimeout(t); document.removeEventListener('cart:change', h);
     setTimeout(() => res({ action: e.detail.action, count: e.detail.cart && e.detail.cart.item_count,
       items: (e.detail.cart && e.detail.cart.items || []).map(i => ({ key: i.key, q: i.quantity, props: i.properties || {}, plan: i.selling_plan_allocation ? i.selling_plan_allocation.selling_plan.id : null })) }), 200); }
   document.addEventListener('cart:change', h);
@@ -53,8 +53,10 @@ def ev(c, js, timeout=40):
     return r.get("result", {}).get("value")
 
 
-def wait_change(c, trigger_js, ms=20000):
-    return ev(c, WAIT_CHANGE % (ms, ms, trigger_js), timeout=ms / 1000 + 10)
+def wait_change(c, trigger_js, ms=20000, skip_refresh=False):
+    """Runs the trigger and returns the engine's next `cart:change`. `skip_refresh` passes over a late `refresh`, the
+    answer to the cart being emptied before the walk, which would otherwise be read as the add's own event."""
+    return ev(c, WAIT_CHANGE % (ms, ms, "true" if skip_refresh else "false", trigger_js), timeout=ms / 1000 + 10)
 
 
 def load(c, url, width):
@@ -135,7 +137,7 @@ def main(argv):
                                " seeded: !!(window.Cart && window.Cart.state && typeof window.Cart.state.item_count === 'number'),"
                                " form: !!document.querySelector('form[action*=\"/cart/add\"]'),"
                                " drawer: !!document.querySelector('cart-drawer'), page: !!document.querySelector('cart-page'),"
-                               " discount: !!document.querySelector('cart-discount-form'), localization: !!document.querySelector('localization-form') })")
+                               " discount: !!document.querySelector('cart-discount-form'), localization: !!document.querySelector('localization-form, form.localization-form') })")
                 row(width, "engine", engine["cart"] and engine["seeded"], json.dumps(engine))
                 if not (engine["cart"] and engine["form"]) or flags["--no-mutate"]:
                     if flags["--no-mutate"]:
@@ -143,12 +145,20 @@ def main(argv):
                     continue
 
                 # make sure the cart starts empty so counts are absolute
-                ev(c, "fetch('/cart/clear.js', {method: 'POST'}).then(r => r.json()).then(() => window.Cart.refresh())", timeout=40)
+                # A discount code stays on the cart when its lines go; a width that found it already applied would
+                # wait for a change that never comes. Take any code off with the lines.
+                ev(c, "fetch('/cart/clear.js', {method: 'POST'}).then(r => r.json())"
+                      ".then(() => fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json' },"
+                      " body: JSON.stringify({ discount: '' }) })).then(() => window.Cart.refresh())", timeout=40)
                 c.pump(0.5)
                 try:
-                    r = wait_change(c, "document.querySelector('form[action*=\"/cart/add\"]').requestSubmit();")
-                    opened = ev(c, "(() => { const d = document.querySelector('cart-drawer'); if (!d) return 'no drawer';"
-                                   " return d.classList.contains('cart-open') || d.hasAttribute('open') || d.matches('[aria-hidden=\"false\"]') ? 'open' : 'closed'; })()")
+                    r = wait_change(c, "document.querySelector('form[action*=\"/cart/add\"]').requestSubmit();", skip_refresh=True)
+                    # The drawer is an <overlay-dialog>: open is its <dialog>'s `open`. With the cart type set to
+                    # "notification" nothing opens but the notice, a popover; a page cart opens nothing at all.
+                    opened = ev(c, "(() => { const d = document.querySelector('cart-drawer');"
+                                   " if (d && (d.querySelector('dialog[open]') || d.classList.contains('cart-open') || d.hasAttribute('open'))) return 'open';"
+                                   " const n = document.querySelector('#CartNotification'); if (n && n.matches(':popover-open')) return 'notice';"
+                                   " return d || n ? 'closed' : 'no drawer'; })()")
                     count_el = ev(c, "(document.querySelector('[data-cart-count]') || {}).textContent")
                     ok = r["action"] == "add" and r["count"] == 1 and opened != "closed" and str(count_el).strip() == "1"
                     row(width, "add", ok, f"action={r['action']} item_count={r['count']} drawer={opened} count-el={str(count_el).strip()!r}")
@@ -158,7 +168,7 @@ def main(argv):
                 before = r["items"][0] if r["items"] else {}
 
                 try:
-                    r = wait_change(c, "(() => { const a = document.querySelector('.cart-quantity a[href*=\"/cart/change\"][href*=\"quantity=2\"], a[href*=\"/cart/change\"][href*=\"quantity=2\"]);"
+                    r = wait_change(c, "(() => { const a = document.querySelector('.cart-quantity a[href*=\"/cart/change\"][href*=\"quantity=2\"], a[href*=\"/cart/change\"][href*=\"quantity=2\"]');"
                                         " if (!a) throw new Error('no quantity-2 stepper link in the rendered cart'); a.click(); })();", ms=25000)
                     after = r["items"][0] if r["items"] else {}
                     ok = r["action"] == "change" and after.get("q") == 2 and after.get("props") == before.get("props") and after.get("plan") == before.get("plan")
@@ -169,21 +179,32 @@ def main(argv):
                 if args["--discount-code"]:
                     code = args["--discount-code"]
                     try:
-                        has_form = ev(c, "!!document.querySelector('cart-discount-form input, form[action*=\"/discount\"] input')")
+                        find_input = "!!document.querySelector('cart-discount input, cart-discount-form input, form[action*=\"/discount\"] input')"
+                        has_form = ev(c, find_input)
+                        where = "where the add happened"
                         if not has_form:
-                            row(width, "discount", False, "no discount input rendered in the cart")
+                            # A theme may keep the code field off its drawer and on the cart page alone: look there
+                            # before calling it missing. The steps after this one work on the cart page as well.
+                            cart_url = ev(c, "new URL(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart', location.href).href")
+                            c.call("Page.navigate", {"url": cart_url})
+                            c.wait_event("Page.loadEventFired", timeout=60)
+                            c.pump(2.5)
+                            has_form = ev(c, find_input)
+                            where = "on the cart page"
+                        if not has_form:
+                            row(width, "discount", False, "no discount input rendered where the add happened or on the cart page")
                         else:
-                            r = wait_change(c, "(() => { const i = document.querySelector('cart-discount-form input, form[action*=\"/discount\"] input');"
+                            r = wait_change(c, "(() => { const i = document.querySelector('cart-discount input, cart-discount-form input, form[action*=\"/discount\"] input');"
                                                " i.value = %s; i.dispatchEvent(new Event('input', {bubbles: true}));"
                                                " const f = i.closest('form'); if (f) f.requestSubmit(); else i.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})); })();" % json.dumps(code), ms=25000)
                             codes = ev(c, "fetch('/cart.js').then(r => r.json()).then(c => (c.discount_codes || []).map(d => d.code + ':' + d.applicable))", timeout=40)
                             ok = any(x.lower().startswith(code.lower() + ":true") for x in codes)
-                            row(width, "discount", ok, f"/cart.js discount_codes={codes} after action={r['action']}")
+                            row(width, "discount", ok, f"/cart.js discount_codes={codes} after action={r['action']}, field {where}")
                     except RuntimeError as e:
                         row(width, "discount", False, str(e))
 
                 try:
-                    r = wait_change(c, "(() => { const a = document.querySelector('.cart-item__remove a[href*=\"/cart/change\"], a[href*=\"/cart/change\"][href*=\"quantity=0\"]);"
+                    r = wait_change(c, "(() => { const a = document.querySelector('.cart-item__remove a[href*=\"/cart/change\"], a[href*=\"/cart/change\"][href*=\"quantity=0\"]');"
                                         " if (!a) throw new Error('no remove link in the rendered cart'); a.click(); })();", ms=25000)
                     empty = ev(c, "(() => { const d = document.querySelector('cart-drawer, cart-page'); if (!d) return null;"
                                   " const t = (d.innerText || '').toLowerCase(); return /empty|nothing in your cart|no items/.test(t) || !d.querySelector('.cart-item'); })()")
@@ -195,7 +216,7 @@ def main(argv):
                     cc = args["--market"].upper()
                     try:
                         before_c = (info.get("country"), info.get("currency"))
-                        switched = ev(c, "(() => { const f = document.querySelector('localization-form form'); if (!f) return 'no form';"
+                        switched = ev(c, "(() => { const f = [...document.querySelectorAll('localization-form form, form.localization-form')].find(x => x.querySelector('[name=\"country_code\"]')); if (!f) return 'no form';"
                                          " const sel = f.querySelector('select[name=\"country_code\"], input[name=\"country_code\"]'); if (!sel) return 'no country field';"
                                          " if (sel.tagName === 'SELECT') { if (![...sel.options].some(o => o.value === %s)) return 'country not offered'; sel.value = %s; }"
                                          " else sel.value = %s; f.submit(); return 'submitted'; })()" % ((json.dumps(cc),) * 3))
@@ -208,7 +229,7 @@ def main(argv):
                             ok = now["country"] == cc
                             row(width, "market", ok, f"{before_c} -> ({now['country']}, {now['currency']}) price={str(now.get('price') or '').strip()[:30]!r}")
                             if before_c[0]:
-                                ev(c, "(() => { const f = document.querySelector('localization-form form'); const s = f && f.querySelector('[name=\"country_code\"]');"
+                                ev(c, "(() => { const f = [...document.querySelectorAll('localization-form form, form.localization-form')].find(x => x.querySelector('[name=\"country_code\"]')); const s = f && f.querySelector('[name=\"country_code\"]');"
                                       " if (s) { s.value = %s; f.submit(); } })()" % json.dumps(before_c[0]))
                                 try:
                                     c.wait_event("Page.loadEventFired", timeout=60)
@@ -218,7 +239,8 @@ def main(argv):
                         row(width, "market", False, str(e))
                 row(width, "logged-in", None, "not automated — log in once in the browser pane and walk add/change/remove by hand")
             try:
-                ev(c, "fetch('/cart/clear.js', {method: 'POST'})", timeout=30)
+                ev(c, "fetch('/cart/clear.js', {method: 'POST'}).then(() => fetch('/cart/update.js', { method: 'POST',"
+                      " headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ discount: '' }) }))", timeout=30)
             except Exception:
                 pass
         finally:

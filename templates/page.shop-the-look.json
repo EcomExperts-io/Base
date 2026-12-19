@@ -7,92 +7,208 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "shop_the_look_V4dmwn": {
-      "type": "shop-the-look",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "slide_crhBhB": {
-          "type": "slide",
+        "label_1_text_1": {
+          "type": "text",
           "settings": {
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
-            "product_4": "",
-            "hotspot_1_enabled": false,
-            "hotspot_1_text": "",
-            "hotspot_1_horizontal": 30,
-            "hotspot_1_vertical": 30,
-            "hotspot_2_enabled": false,
-            "hotspot_2_text": "",
-            "hotspot_2_horizontal": 50,
-            "hotspot_2_vertical": 50,
-            "hotspot_3_enabled": false,
-            "hotspot_3_text": "",
-            "hotspot_3_horizontal": 70,
-            "hotspot_3_vertical": 40,
-            "hotspot_4_enabled": false,
-            "hotspot_4_text": "",
-            "hotspot_4_horizontal": 60,
-            "hotspot_4_vertical": 70
+            "text": "<p>Two looks, with numbered dots</p>",
+            "style": "label"
           }
         },
-        "slide_h7UdpK": {
-          "type": "slide",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "product_1": "",
-            "product_2": "",
-            "product_3": "",
-            "product_4": "",
-            "hotspot_1_enabled": false,
-            "hotspot_1_text": "",
-            "hotspot_1_horizontal": 30,
-            "hotspot_1_vertical": 30,
-            "hotspot_2_enabled": false,
-            "hotspot_2_text": "",
-            "hotspot_2_horizontal": 50,
-            "hotspot_2_vertical": 50,
-            "hotspot_3_enabled": false,
-            "hotspot_3_text": "",
-            "hotspot_3_horizontal": 70,
-            "hotspot_3_vertical": 40,
-            "hotspot_4_enabled": false,
-            "hotspot_4_text": "",
-            "hotspot_4_horizontal": 60,
-            "hotspot_4_vertical": 70
+            "text": "<p>Each look: a picture, its products, and a dot on the picture for each.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "slide_crhBhB",
-        "slide_h7UdpK"
-      ],
-      "name": "Shop The Look",
-      "settings": {
-        "color_scheme": "",
-        "padding_top": 36,
-        "padding_bottom": 36,
-        "heading": "Shop The Look",
-        "view_all_url": "",
-        "view_all_text": "VIEW ALL",
-        "show_vendor": false
-      }
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
     },
-    "link_readme_shop_the_look_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "variant_1": {
+      "type": "shop-the-look",
+      "settings": {},
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shop the look",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Everything in the picture, in one place.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_look_3": {
+          "type": "_look",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg"
+          },
+          "blocks": {
+            "variant_1_look_3_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "alex-twill-pant-sand",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 68
+              }
+            },
+            "variant_1_look_3_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "classic-brogue",
+                "show_dot": false
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_look_3_look_product_1",
+            "variant_1_look_3_look_product_2"
+          ]
+        },
+        "variant_1_look_4": {
+          "type": "_look",
+          "settings": {
+            "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6039_1.jpg"
+          },
+          "blocks": {
+            "variant_1_look_4_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "acb-top-in-chipped-brick",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 35
+              }
+            },
+            "variant_1_look_4_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "bro-belt-in-leather",
+                "show_dot": false
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_look_4_look_product_1",
+            "variant_1_look_4_look_product_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_look_3",
+        "variant_1_look_4"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/shop-the-look.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>With the vendor</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Show vendor, on.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "shop-the-look",
+      "settings": {
+        "show_vendor": true,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Weekend look",
+            "size": "medium"
+          }
+        },
+        "variant_2_look_2": {
+          "type": "_look",
+          "settings": {
+            "image": "shopify://shop_images/2014-09-04_Addis_Look_05_34.jpg"
+          },
+          "blocks": {
+            "variant_2_look_2_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "alex-twill-pant-mariner",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 65
+              }
+            },
+            "variant_2_look_2_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "basic-loafer",
+                "show_dot": false
+              }
+            }
+          },
+          "block_order": [
+            "variant_2_look_2_look_product_1",
+            "variant_2_look_2_look_product_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_look_2"
+      ]
     }
   },
   "order": [
-    "shop_the_look_V4dmwn",
-    "link_readme_shop_the_look_Ay7yfa"
-    
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

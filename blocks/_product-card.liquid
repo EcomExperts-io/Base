@@ -1,0 +1,43 @@
+{% doc %}
+  The product card of a list, handed to snippets/component-product-card.liquid,
+  which draws the card: the picture, the vendor, the name and the price.
+
+  Private. A section that lists products places it once, statically, inside
+  its product loop and hands it the product, so the merchant sets the card
+  once for the whole list. The section loads the card's stylesheets and
+  script, and 'component-quick-add' when quick add is on: this block is
+  rendered once per product.
+
+  @example
+  {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+{% enddoc %}
+
+{% render 'component-product-card',
+  card_product: closest.product,
+  section_id: section.id,
+  show_vendor: block.settings.show_vendor,
+  quick_add: block.settings.quick_add,
+  attributes: block.shopify_attributes
+%}
+
+{% schema %}
+{
+  "name": "t:names.product_card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:blocks.product_card.show_vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "quick_add",
+      "label": "t:blocks.product_card.quick_add",
+      "info": "t:blocks.product_card.quick_add_info",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

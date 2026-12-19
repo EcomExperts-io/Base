@@ -1,32 +1,108 @@
-.page-title {
-  margin-top: 0;
+/* =============================================================================
+   Page
+   ============================================================================= */
+
+/**
+ * A page under its intro band: the page's text in the narrow column
+ * (`text-column`, assets/component-rich-text.css), then the merchant's
+ * blocks. With a panel among them, the contact form, the page is two columns
+ * from 990px: the text and the rows, and the panel beside them.
+ * Markup is sections/page.liquid.
+ */
+.page {
+  --page-gap: 2.4rem;
+  --page-column-gap: 4.8rem;
+  /* The two columns grow from these, as drawn: the form's is the wider. */
+  --page-main-basis: 38rem;
+  --page-aside-basis: 52rem;
+
+  background: var(--color-surface-fill);
+  color: var(--color-text);
 }
 
-.main-page-title {
-  margin-bottom: 3rem;
-  font-size: 4rem;
+/* One column: the text, the blocks, and a panel when nothing stands beside it. */
+.page__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
 }
 
-@media screen and (min-width: 769px) {
-  .main-page-title {
-    margin-bottom: 4rem;
-    font-size: 5.2rem;
+/* Two columns from 990px, the panel last in the markup and so under the words on a phone. */
+.page__inner--split {
+  @media screen and (min-width: 990px) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--page-column-gap);
   }
 }
 
-.rte p{
-  margin: 1.6rem 0;
-  color: rgba(var(--color-foreground), 0.75);
-  letter-spacing: 0.06rem;
-  line-height: 1.8;
-}
-
-.page-placeholder-wrapper {
+.page__main {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--page-gap);
+  min-inline-size: 0;
 }
 
-.page-placeholder {
-  width: 52.5rem;
-  height: 52.5rem;
+.page__inner--split > .page__main {
+  @media screen and (min-width: 990px) {
+    flex: 1 1 var(--page-main-basis);
+  }
+}
+
+.page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  min-inline-size: 0;
+}
+
+.page__inner--split > .page__aside {
+  @media screen and (min-width: 990px) {
+    flex: 1 1 var(--page-aside-basis);
+  }
+}
+
+/* The blocks under the text, one under the other. A row is a step smaller on a phone and set at the face's own line height, as drawn. */
+.page__blocks {
+  --spec-row-size: 1.6rem;
+  --spec-row-leading: 1.1;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  min-inline-size: 0;
+
+  @media screen and (min-width: 750px) {
+    --spec-row-size: var(--type-size-body);
+  }
+}
+
+/* Rows that follow each other are one table: a heavy rule opens it, no gap between its rows, and the last keeps its rule. */
+.page__blocks > .spec-row {
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.page__blocks > .spec-row:first-child,
+.page__blocks > :not(.spec-row) + .spec-row {
+  border-block-start: var(--rule-heavy) solid var(--color-line);
+}
+
+.page__blocks > .spec-row + .spec-row {
+  margin-block-start: calc(var(--page-gap) * -1);
+}
+
+/* A screen taller than the page, with this section the page's last: the page's ground grows down to the footer, so no bare ground shows under a coloured page (as the 404 band does). The page's main area hands its spare height to this section, and the section to the page. */
+.content-for-layout:has(> .shopify-section:last-child > .page) {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-for-layout > .shopify-section:last-child:has(> .page) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.content-for-layout > .shopify-section:last-child > .page {
+  flex: 1 0 auto;
 }

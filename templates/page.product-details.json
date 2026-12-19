@@ -7,51 +7,95 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "product_details_xbXmpy": {
-      "type": "product-details",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "detail_CH7eB8": {
-          "type": "detail",
+        "label_1_text_1": {
+          "type": "text",
           "settings": {
-            "title": "Fit & Features",
-            "content": "<p>Add key product information here, such as fit, materials, or care instructions.</p>"
+            "text": "<p>Rows that open, with pictures</p>",
+            "style": "label"
           }
         },
-        "detail_hFtM3H": {
-          "type": "detail",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "title": "Fabric & Care",
-            "content": "<p>Add key product information here, such as fit, materials, or care instructions.</p>"
+            "text": "<p>Each row: text and up to two pictures. The first row starts open.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "detail_CH7eB8",
-        "detail_hFtM3H"
-      ],
-      "name": "Product Details",
-      "settings": {
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
     },
-     "link_readme_product_details_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
-      "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/product-details.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+    "variant_1": {
+      "type": "product-details",
+      "settings": {},
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Product details",
+            "size": "medium"
+          }
+        },
+        "variant_1_detail_row_2": {
+          "type": "_detail-row",
+          "settings": {
+            "heading": "Fabric",
+            "content": "<p>Linen and cotton, washed for softness.</p>",
+            "image_1": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "image_2": "shopify://shop_images/2014-08-25_Matt_Look_084.jpg",
+            "open": true
+          }
+        },
+        "variant_1_detail_row_3": {
+          "type": "_detail-row",
+          "settings": {
+            "heading": "Fit",
+            "content": "<p>Relaxed through the body. Take your usual size.</p>",
+            "image_1": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "image_2": "shopify://shop_images/2015-03-15_Lana_Look_41_30411_13930.jpg",
+            "open": false
+          }
+        },
+        "variant_1_detail_row_4": {
+          "type": "_detail-row",
+          "settings": {
+            "heading": "Care",
+            "content": "<p>Machine wash cold. Dry flat.</p>",
+            "image_1": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "image_2": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13907.jpg",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_detail_row_2",
+        "variant_1_detail_row_3",
+        "variant_1_detail_row_4"
+      ]
     }
   },
   "order": [
-    "product_details_xbXmpy",
-    "link_readme_product_details_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1"
   ]
 }

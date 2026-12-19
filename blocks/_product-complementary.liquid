@@ -1,0 +1,72 @@
+{% doc %}
+  "Pairs well with": products that go with this one, chosen in Shopify's
+  Search & Discovery app, as a framed list of compact rows.
+  <product-recommendations> asks Shopify for them after the page loads, so
+  the list is empty in the first render and the block shows nothing until
+  there is something to show.
+
+  The block writes itself between <!--block:aside--> marks: the product
+  section moves it under the gallery (snippets/component-product-info.liquid).
+
+  @example
+  {% content_for 'block', type: '_product-complementary', id: 'product-complementary' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+-%}
+
+<!--block:aside-->
+<product-recommendations
+  {{ block.shopify_attributes }}
+  class="product-recommendations product-rows"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ block_product.id }}&limit={{ block.settings.products_to_show }}&intent=complementary"
+>
+  {{ 'component-picture.css' | asset_url | stylesheet_tag }}
+  {{ 'component-product-row.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'component-product-card.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
+
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    {%- if block.settings.heading != blank -%}
+      <h2 class="product-rows__heading">{{ block.settings.heading | escape }}</h2>
+    {%- endif -%}
+    <div class="product-rows__list">
+      {%- for recommendation in recommendations.products limit: block.settings.products_to_show -%}
+        {% render 'component-product-row', row_product: recommendation, section_id: section.id %}
+      {%- endfor -%}
+    </div>
+    {% render 'component-quick-add' %}
+  {%- endif -%}
+</product-recommendations>
+<!--/block:aside-->
+
+{% schema %}
+{
+  "name": "t:names.complementary_products",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.product_complementary.default_heading"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "t:settings.maximum_products_to_show",
+      "info": "t:blocks.product_complementary.products_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.complementary_products"
+    }
+  ]
+}
+{% endschema %}

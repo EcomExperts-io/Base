@@ -1,0 +1,150 @@
+/* =============================================================================
+   Press
+   ============================================================================= */
+
+/**
+ * The heading, then the publications in one ruled frame: four to a row
+ * from 990px, two below, a thin rule between cells. Each is a logo (or the
+ * publication's name in its place) over a short line from the article.
+ * Markup is sections/press.liquid and blocks/_publication.liquid.
+ *
+ * The rules between cells are each cell's start and top borders; the grid
+ * sits a rule's width outside the frame on those sides, so the first row
+ * and column draw none against the frame. --press-logo-filter is set by
+ * the section from the scheme's text colour.
+ */
+.press {
+  --press-head-gap: 2.4rem;
+  --press-cell-padding-block: 1.8rem;
+  --press-cell-padding-inline: 1.6rem;
+  --press-cell-gap: 1.6rem;
+  --press-logo-height: 4rem;
+  --press-mark-height: 5.6rem;
+
+  @media screen and (min-width: 750px) {
+    --press-head-gap: 3.2rem;
+    --press-cell-padding-block: 2.8rem;
+    --press-cell-padding-inline: 2.4rem;
+    --press-logo-height: 4.8rem;
+  }
+}
+
+.press__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--press-head-gap);
+}
+
+.press__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.press__frame {
+  overflow: hidden;
+  border: var(--rule-thin) solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.press__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: calc(-1 * var(--rule-thin)) 0;
+  margin-inline: calc(-1 * var(--rule-thin)) 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (min-width: 990px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.publication {
+  display: flex;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+  border-inline-start: var(--rule-thin) solid var(--color-line);
+}
+
+.publication__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--press-cell-gap);
+  inline-size: 100%;
+  margin: 0;
+  padding-block: var(--press-cell-padding-block);
+  padding-inline: var(--press-cell-padding-inline);
+}
+
+.publication__mark {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--press-mark-height);
+}
+
+.publication__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height-small);
+  color: currentColor;
+  text-decoration: none;
+}
+
+.publication__logo {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: var(--press-logo-height);
+  object-fit: contain;
+  filter: var(--press-logo-filter, brightness(0));
+}
+
+.publication__name {
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-lead);
+  line-height: 1;
+  overflow-wrap: break-word;
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-subtitle);
+  }
+}
+
+.publication__quote {
+  margin: 0;
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+
+  & p {
+    margin: 0;
+    quotes: '\201C' '\201D';
+  }
+
+  & p::before {
+    content: open-quote;
+  }
+
+  & p::after {
+    content: close-quote;
+  }
+
+  @media screen and (min-width: 750px) {
+    font-size: var(--type-size-body);
+  }
+}
+
+/* Shown in the theme editor only, when the section has no publication. */
+.press__empty {
+  --press-empty-padding: 1.6rem;
+
+  margin: 0;
+  padding: var(--press-empty-padding);
+  border: var(--rule-frame) dashed var(--color-text);
+  font-size: var(--type-size-note);
+}

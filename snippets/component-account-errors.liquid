@@ -1,0 +1,26 @@
+{% doc %}
+  What Shopify refused on an account form, as the list of what to fix: a
+  title, then one line per error, each naming its field. It takes focus
+  once the page has loaded (<form-outcome>), so it is the first thing read
+  out. Renders nothing when there is no error. The caller loads
+  assets/component-form.css and assets/component-form-outcome.js.
+
+  @param {object} errors - The form's `form.errors`
+
+  @example
+  {% render 'component-account-errors', errors: form.errors %}
+{% enddoc %}
+
+{%- if errors -%}
+  <form-outcome class="form-errors" role="alert" tabindex="-1">
+    <p class="form-errors__title">{{ 'customer.error_heading' | t }}</p>
+    <ul class="form-errors__list" role="list">
+      {%- for field in errors -%}
+        <li>
+          {%- if field != 'form' -%}{{ errors.translated_fields[field] | capitalize }} {% endif -%}
+          {{- errors.messages[field] -}}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </form-outcome>
+{%- endif -%}

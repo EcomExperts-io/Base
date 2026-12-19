@@ -1,0 +1,41 @@
+{% doc %}
+  The product's title. It is the page's `h1` on the product page. In the
+  featured product section, which names its product in a setting, it is an
+  `h2` that links to the product.
+
+  @example
+  {% content_for 'block', type: '_product-title', id: 'product-title' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+  assign featured = false
+  if section.settings.product != blank
+    assign featured = true
+  endif
+-%}
+
+{%- if block_product != blank -%}
+  <div class="product__title" {{ block.shopify_attributes }}>
+    {%- if featured -%}
+      <h2 class="product__heading">
+        <a class="product__title-link" href="{{ block_product.url }}" data-verify-mask>{{ block_product.title | escape }}</a>
+      </h2>
+    {%- else -%}
+      <h1 class="product__heading" data-verify-mask>{{ block_product.title | escape }}</h1>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.title",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:names.title"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,84 @@
+{% doc %}
+  One product of a look in the Shop the look section
+  (blocks/_look.liquid, sections/shop-the-look.liquid): its card beside
+  the look's picture and, if "Show dot" is on, a numbered dot on the
+  picture where the product is. The dot and the card carry the same number
+  (CSS counters), so a customer can match them; the dot repeats the card,
+  so it is hidden from screen readers.
+
+  The block writes its dot between `<!--look-dot-->` marks, so the look can
+  move the dots onto its picture. The card is the theme's product card
+  (snippets/component-product-card.liquid). With no product nothing is
+  drawn.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- assign look_product = block.settings.product -%}
+{%- if look_product != blank -%}
+  {%- if block.settings.show_dot -%}
+    <!--look-dot-->
+    <span
+      class="shop-the-look__dot"
+      style="--dot-x: {{ block.settings.dot_x }}%; --dot-y: {{ block.settings.dot_y }}%;"
+      aria-hidden="true"
+    ></span>
+    <!--/look-dot-->
+  {%- else -%}
+    <!--look-dot--><span class="shop-the-look__dot shop-the-look__dot--hidden" aria-hidden="true"></span><!--/look-dot-->
+  {%- endif -%}
+  <li class="shop-the-look__product">
+    {% render 'component-product-card',
+      card_product: look_product,
+      section_id: section.id,
+      show_vendor: section.settings.show_vendor,
+      attributes: block.shopify_attributes
+    %}
+  </li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:names.product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dot",
+      "label": "t:blocks.look_product.show_dot",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "dot_x",
+      "label": "t:blocks.look_product.dot_x",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "dot_y",
+      "label": "t:blocks.look_product.dot_y",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product"
+    }
+  ]
+}
+{% endschema %}

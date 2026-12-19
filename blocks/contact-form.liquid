@@ -1,0 +1,209 @@
+{% doc %}
+  A contact form in the theme's frame: a heading over a heavy rule, name and
+  email side by side, an optional phone number, a message and the send
+  button. It is Shopify's contact form, sent to the store's own email
+  address, so it needs no app and works with scripts off.
+
+  After a send the result takes focus (assets/component-form-outcome.js): a
+  line that says it worked, or a list of what to fix in the fields' order,
+  each line a link to its field, with the message again under the field.
+
+  The block marks itself as a panel (<!--block:aside-->), so a section that
+  sets a panel beside its text, as the page section does, puts the form
+  there. The frame, the list and the line are assets/component-form.css.
+
+  @example
+  {% content_for 'block', type: 'contact-form', id: 'contact-form' %}
+{% enddoc %}
+
+{%- liquid
+  assign form_id = 'ContactForm-' | append: block.id
+  assign name_id = 'ContactFormName-' | append: block.id
+  assign email_id = 'ContactFormEmail-' | append: block.id
+  assign phone_id = 'ContactFormPhone-' | append: block.id
+  assign body_id = 'ContactFormMessage-' | append: block.id
+
+  assign name_label = 'contact.name' | t
+  assign email_label = 'contact.email' | t
+  assign phone_label = 'contact.phone' | t
+  assign body_label = 'contact.message' | t
+-%}
+
+<!--block:aside-->
+<div class="contact-form" {{ block.shopify_attributes }}>
+  {{ 'component-form.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'component-form-outcome.js' | asset_url }}" type="module"></script>
+
+  {%- form 'contact', id: form_id, class: 'form-frame' -%}
+    {%- liquid
+      # The email signup is the same kind of Shopify form and shares this
+      # one's field names, so after either is sent back, both see the same
+      # values and errors. A message is what only this form sends, and the
+      # signup reacts only when none came back (blocks/newsletter.liquid):
+      # nothing is shown or put back here unless one did.
+      # `returned` is this form coming back unsent. `rejected` is Shopify
+      # sending it back with no error at all, which it does for an address
+      # such as "a@b".
+      assign returned = false
+      assign rejected = false
+      if form.body != blank
+        assign returned = true
+        unless form.errors
+          assign rejected = true
+        endunless
+      endif
+
+      assign name_value = ''
+      assign email_value = ''
+      assign phone_value = ''
+      assign body_value = ''
+      assign name_error = ''
+      assign email_error = ''
+      assign phone_error = ''
+      assign body_error = ''
+      assign failed = false
+
+      if returned
+        assign name_value = form.name
+        assign email_value = form.email
+        assign phone_value = form.phone
+        assign body_value = form.body
+
+        # Shopify gives the errors in its own order: each is kept for its field, and the list below is written in the fields' order.
+        for field in form.errors
+          assign failed = true
+          case field
+            when 'name'
+              assign name_error = name_label | append: ' ' | append: form.errors.messages[field]
+            when 'email'
+              assign email_error = email_label | append: ' ' | append: form.errors.messages[field]
+            when 'phone'
+              assign phone_error = phone_label | append: ' ' | append: form.errors.messages[field]
+            when 'body'
+              assign body_error = body_label | append: ' ' | append: form.errors.messages[field]
+          endcase
+        endfor
+
+        if rejected
+          assign failed = true
+          assign email_error = 'contact.error_email' | t
+        endif
+      endif
+
+      assign posted_message = ''
+      if form.posted_successfully?
+        assign posted_message = 'contact.success' | t
+      endif
+    -%}
+
+    {%- if block.settings.heading != blank -%}
+      <h2 class="form-frame__title">{{ block.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {% render 'component-form-posted', message: posted_message %}
+
+    {%- if failed -%}
+      {%- comment -%} What to fix, in the fields' own order, each line a link to its field; anything else Shopify reports follows as words. {%- endcomment -%}
+      <form-outcome class="form-errors" role="alert" tabindex="-1">
+        <p class="form-errors__title">{{ 'contact.error_heading' | t }}</p>
+        <ul class="form-errors__list" role="list">
+          {%- if name_error != blank -%}
+            <li><a class="form-errors__link" href="#{{ name_id }}">{{ name_error }}</a></li>
+          {%- endif -%}
+          {%- if email_error != blank -%}
+            <li><a class="form-errors__link" href="#{{ email_id }}">{{ email_error }}</a></li>
+          {%- endif -%}
+          {%- if phone_error != blank and block.settings.show_phone -%}
+            <li><a class="form-errors__link" href="#{{ phone_id }}">{{ phone_error }}</a></li>
+          {%- endif -%}
+          {%- if body_error != blank -%}
+            <li><a class="form-errors__link" href="#{{ body_id }}">{{ body_error }}</a></li>
+          {%- endif -%}
+          {%- for field in form.errors -%}
+            {%- unless field == 'name' or field == 'email' or field == 'phone' or field == 'body' -%}
+              <li>
+                {%- if field != 'form' -%}{{ form.errors.translated_fields[field] | capitalize }} {% endif -%}
+                {{- form.errors.messages[field] -}}
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        </ul>
+      </form-outcome>
+    {%- endif -%}
+
+    <div class="form-frame__row">
+      {% render 'component-field',
+        id: name_id,
+        name: 'contact[name]',
+        label: name_label,
+        value: name_value,
+        error: name_error,
+        required: true,
+        autocomplete: 'name'
+      %}
+      {% render 'component-field',
+        id: email_id,
+        name: 'contact[email]',
+        label: email_label,
+        type: 'email',
+        value: email_value,
+        error: email_error,
+        required: true,
+        autocomplete: 'email',
+        attributes: 'autocapitalize="off" autocorrect="off"'
+      %}
+    </div>
+
+    {%- if block.settings.show_phone -%}
+      {% render 'component-field',
+        id: phone_id,
+        name: 'contact[phone]',
+        label: phone_label,
+        type: 'tel',
+        value: phone_value,
+        error: phone_error,
+        autocomplete: 'tel'
+      %}
+    {%- endif -%}
+
+    {% render 'component-field',
+      id: body_id,
+      name: 'contact[body]',
+      label: body_label,
+      type: 'textarea',
+      value: body_value,
+      error: body_error,
+      required: true,
+      rows: 6
+    %}
+
+    <button type="submit" class="form-frame__submit button">{{ 'contact.send' | t }}</button>
+  {%- endform -%}
+</div>
+<!--/block:aside-->
+
+{% schema %}
+{
+  "name": "t:names.contact_form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.contact_form.default_heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "t:blocks.contact_form.show_phone_field",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.contact_form.messages_are_sent_to_the_store_email_info"
+    }
+  ],
+  "presets": [{ "name": "t:names.contact_form" }]
+}
+{% endschema %}

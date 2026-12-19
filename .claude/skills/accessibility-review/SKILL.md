@@ -1,6 +1,6 @@
 ---
 name: accessibility-review
-description: Audit a section, snippet or page for WCAG 2.1 AA issues against the theme's accessibility standard and produce a structured fix plan with the criterion, the mechanism and one fix per finding. Use when asked for an accessibility review or audit, before a PR that adds an overlay, a form, a carousel or a custom control, and when GitBot or QA reports an accessibility finding to work through.
+description: Audit a section, snippet or page for WCAG 2.2 AA issues against the theme's accessibility standard and produce a structured fix plan with the criterion, the mechanism and one fix per finding. Use when asked for an accessibility review or audit, before a PR that adds an overlay, a form, a carousel or a custom control, and before a Lighthouse accessibility run.
 argument-hint: <section-or-snippet-name | page URL>
 ---
 
@@ -41,20 +41,21 @@ Work through sections 1–11 of `accessibility.md` and record only what fails:
 | Images, icons, media | decorative SVGs announced; informative images with empty `alt`; autoplaying video with no pause |
 | Structure | heading levels skipped per section; lists built from `div`s; landmarks missing or duplicated |
 | Colour, contrast, reflow | text under 4.5:1 against a scheme background; content cut off at 320px or 200% zoom |
-| ARIA | `aria-expanded` not toggled by Alpine state; roles on wrapper elements instead of the semantic container |
+| ARIA | `aria-expanded` set once and never updated; roles on wrapper elements instead of the semantic container |
 | Motion and carousels | transitions ignoring `prefers-reduced-motion`; a carousel with no pause, no keyboard, no slide count |
-| Overlays | a `<dialog>` without `aria-modal`; live region inside a region that re-renders |
+| Overlays | anything that is not an `<overlay-dialog>` or a `popover`; a dialog with no accessible name; a live region inside a region that re-renders |
 | Shopify specifics | `form` attributes on product forms; `aria-live` on the whole cart drawer instead of a status node |
 
-For Alpine-driven state, confirm the ARIA attributes are bound to the same
-`x-data` state the UI uses, not set once in markup.
+For state a custom element owns, confirm the ARIA attributes change with it
+and are not set once in markup. `<details>`, `<dialog>` and `popover` report
+their own state; do not add ARIA that repeats it.
 
 ## Step 3 — Report
 
 Findings only, at most eight, ordered by what a shopper cannot do first. Each:
 
 - **File and line** (`path:line`)
-- **Criterion** — the WCAG 2.1 success criterion number and name
+- **Criterion** — the WCAG 2.2 success criterion number and name
 - **What happens** — one sentence from the user's side: "focus stays on the
   page behind the drawer; Tab reaches nothing inside it"
 - **Fix** — one, minimal, naming the house pattern (`accessibility.md` §10)
@@ -62,6 +63,16 @@ Findings only, at most eight, ordered by what a shopper cannot do first. Each:
 Then **what was not checked** — contrast or screen-reader behaviour without a
 running theme — stated, never implied passed. Do **not** apply fixes; the
 developer approves.
+
+## Step 4 — Close the gap the finding came through
+
+A finding a rule or the gate should have prevented changes `accessibility.md`
+or adds a check to `check-conventions.py` (with its fixture in
+`test-checks.py`) in the same change as the fix (`living-documents.md`).
+Three of the same finding across sections is a standards gap, not three findings.
+
+A Lighthouse accessibility score (`.claude/scripts/lighthouse-run.sh`) is a
+separate number; this review does not produce it, so say so in the report.
 
 ## Step 4 — Record what the rule should have caught
 

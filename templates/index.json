@@ -9,182 +9,268 @@
  */
 {
   "sections": {
-    "hero_1": {
-      "type": "hero",
+    "hero": {
+      "type": "image-banner",
       "settings": {
-        "color_scheme": "scheme-3",
-        "background_type": "image",
-        "video_background_url": "",
-        "overlay_color": "#e8e1e1",
-        "overlay_opacity": 30,
-        "content_alignment": "center",
-        "vertical_alignment": "center",
-        "stars_text": "",
-        "heading": "Main Banner Title Here",
-        "subheading": "Sub Header Here",
-        "button_text": "Shop Now",
-        "button_link": "shopify://collections/cam-plans",
-        "button_background_color": "#ffffff",
-        "button_text_color": "#000000",
-        "show_endorsement": false,
-        "endorsement_name": ""
-      }
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_077.jpg",
+        "box_position": "left"
+      },
+      "blocks": {
+        "hero_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Pieces that last",
+            "size": "large"
+          }
+        },
+        "hero_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>A small range of clothes, made to be worn for years.</p>",
+            "style": "body"
+          }
+        },
+        "hero_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        },
+        "hero_button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Browse sections",
+            "link": "/pages/sections",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "hero_heading_1",
+        "hero_text_2",
+        "hero_button_3",
+        "hero_button_4"
+      ]
     },
-    "featured_collections_hhETJ9": {
+    "collections": {
       "type": "featured-collections",
-      "blocks": {
-        "collection_card_3ccame": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_card_BRp9XN": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_card_jbyADA": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_card_LVn8DN": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        },
-        "collection_card_nCgcp7": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "",
-            "custom_title": ""
-          }
-        }
-      },
-      "block_order": [
-        "collection_card_3ccame",
-        "collection_card_BRp9XN",
-        "collection_card_jbyADA",
-        "collection_card_LVn8DN",
-        "collection_card_nCgcp7"
-      ],
-      "name": "Featured Collections",
       "settings": {
-        "color_scheme": "",
-        "heading": "Find the perfect fit for your game",
-        "subheading": "Browse through our collections",
-        "heading_alignment": "center",
-        "style": "style2",
-        "grid_gap": 25,
-        "hide_shop_now": true
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter"
+        ],
+        "heading": "Shop by collection",
+        "layout": "grid",
+        "name_position": "on-image",
+        "columns_desktop": "4",
+        "picture_shape": "portrait"
       }
     },
-    "selling_points_v2_6NgzaK": {
-      "type": "selling-points-v2",
-      "blocks": {
-        "selling_point_FiGVm7": {
-          "type": "selling_point",
-          "settings": {
-            "title": "15% OFF FIRST ORDER",
-            "description": "Subscribe to our mailing list for 15% off your first order",
-            "link_url": "shopify://collections/spring"
-          }
-        },
-        "selling_point_LKeBYR": {
-          "type": "selling_point",
-          "settings": {
-            "title": "INSTANT REFUNDS & EXCHANGES",
-            "description": "Get your new items or refund sent out straight away on UK & EU orders",
-            "link_url": "shopify://collections/luxury-pret"
-          }
-        },
-        "selling_point_YAEXV8": {
-          "type": "selling_point",
-          "settings": {
-            "title": "FREE WORLDWIDE DELIVERY",
-            "description": "Free worldwide delivery on all orders over £70",
-            "link_url": ""
-          }
-        },
-        "selling_point_Y6iWMM": {
-          "type": "selling_point",
-          "settings": {
-            "title": "45 DAY RETURNS",
-            "description": "We now offer an extended\nreturns policy for\ninternational customers",
-            "link_url": ""
-          }
-        }
-      },
-      "block_order": [
-        "selling_point_FiGVm7",
-        "selling_point_LKeBYR",
-        "selling_point_YAEXV8",
-        "selling_point_Y6iWMM"
-      ],
-      "name": "Selling Points V2",
+    "products": {
+      "type": "product-list",
       "settings": {
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40,
-        "enable_mobile_slider": true
+        "collections": [
+          "summer",
+          "winter",
+          "luxury-pret"
+        ],
+        "heading": "New this season",
+        "products_to_show": 8,
+        "columns_desktop": "4"
       }
     },
-    "product_highlights_gUaG6E": {
-      "type": "product-highlights",
+    "look": {
+      "type": "shop-the-look",
+      "settings": {},
       "blocks": {
-        "feature_f8LrHp": {
-          "type": "feature",
+        "look_heading_1": {
+          "type": "heading",
           "settings": {
-            "text": "Feature text"
+            "heading": "Shop the look",
+            "size": "medium"
           }
         },
-        "feature_R8xqLd": {
-          "type": "feature",
+        "look_look_2": {
+          "type": "_look",
           "settings": {
-            "text": "Feature text"
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg"
+          },
+          "blocks": {
+            "look_look_2_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "alex-twill-pant-sand",
+                "dot_x": 50,
+                "dot_y": 68
+              }
+            },
+            "look_look_2_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "classic-brogue",
+                "show_dot": false
+              }
+            }
+          },
+          "block_order": [
+            "look_look_2_look_product_1",
+            "look_look_2_look_product_2"
+          ]
+        }
+      },
+      "block_order": [
+        "look_heading_1",
+        "look_look_2"
+      ]
+    },
+    "promise": {
+      "type": "columns",
+      "settings": {
+        "heading": "Our promise",
+        "column_style": "box",
+        "columns_desktop": "3",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "promise_column_1": {
+          "type": "_column",
+          "settings": {
+            "figure": "01",
+            "heading": "Free shipping",
+            "text": "<p>On every order over $50.</p>"
           }
         },
-        "feature_7naTQ3": {
-          "type": "feature",
+        "promise_column_2": {
+          "type": "_column",
           "settings": {
-            "text": "Feature text"
+            "figure": "02",
+            "heading": "Easy returns",
+            "text": "<p>Within 30 days, no questions.</p>"
           }
         },
-        "feature_fb6KKM": {
-          "type": "feature",
+        "promise_column_3": {
+          "type": "_column",
           "settings": {
-            "text": "Feature text"
+            "figure": "03",
+            "heading": "Free repairs",
+            "text": "<p>For a year after you buy.</p>"
           }
         }
       },
       "block_order": [
-        "feature_f8LrHp",
-        "feature_R8xqLd",
-        "feature_7naTQ3",
-        "feature_fb6KKM"
-      ],
-      "name": "Product Highlights",
+        "promise_column_1",
+        "promise_column_2",
+        "promise_column_3"
+      ]
+    },
+    "story": {
+      "type": "brand-story",
       "settings": {
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40,
-        "title": "Product Highlights Title",
-        "description": "Product Highlights description will appear here."
+        "image_position": "right"
+      },
+      "blocks": {
+        "story_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our story</p>",
+            "style": "label"
+          }
+        },
+        "story_heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made slowly, worn for years",
+            "size": "medium"
+          }
+        },
+        "story_text_3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>We started with one jacket and a simple idea: fewer, better pieces.</p>",
+            "style": "body"
+          }
+        },
+        "story_story_image_4": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23612.jpg",
+            "caption": "The studio"
+          }
+        },
+        "story_story_image_5": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23624.jpg",
+            "caption": "The first sample"
+          }
+        }
+      },
+      "block_order": [
+        "story_text_1",
+        "story_heading_2",
+        "story_text_3",
+        "story_story_image_4",
+        "story_story_image_5"
+      ]
+    },
+    "reviews": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What customers say"
+      },
+      "blocks": {
+        "reviews_testimonial_1": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "The jacket fits like it was made for me.",
+            "name": "Ana",
+            "detail": "Lisbon"
+          }
+        },
+        "reviews_testimonial_2": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Third year wearing the same trousers.",
+            "name": "Tom",
+            "detail": "Leeds"
+          }
+        },
+        "reviews_testimonial_3": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Returns were easy, and I kept the second size.",
+            "name": "Mina",
+            "detail": "Cairo"
+          }
+        }
+      },
+      "block_order": [
+        "reviews_testimonial_1",
+        "reviews_testimonial_2",
+        "reviews_testimonial_3"
+      ]
+    },
+    "blog": {
+      "type": "blog-posts",
+      "settings": {
+        "blog": "news",
+        "heading": "From the journal",
+        "posts_to_show": "3"
       }
     }
   },
   "order": [
-    "hero_1",
-    "featured_collections_hhETJ9",
-    "selling_points_v2_6NgzaK",
-    "product_highlights_gUaG6E"
+    "hero",
+    "collections",
+    "products",
+    "look",
+    "promise",
+    "story",
+    "reviews",
+    "blog"
   ]
 }

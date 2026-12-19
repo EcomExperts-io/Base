@@ -1,0 +1,52 @@
+/* =============================================================================
+   Search form
+   ============================================================================= */
+
+/**
+ * The search field and its button, side by side; the button drops under the
+ * field when the two no longer fit. The field is the shared one, a step
+ * larger and bold, as the search page and the header's panel draw it.
+ * Markup is snippets/component-search-form.liquid.
+ */
+.search-form {
+  --search-form-gap: 1rem;
+  --search-form-field: 32rem;
+  /* 6rem as drawn on the search page: a step over the control height. */
+  --search-form-height: 6rem;
+  --search-form-padding: 1.6rem;
+  /* 3.2rem from the button's edge to its label, as drawn; the shared button's own rule is part of it. */
+  --search-form-button: calc(3.2rem - var(--rule-control));
+  /* 2rem as drawn at every width: the upper end of the lead step. */
+  --search-form-size: 2rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--search-form-gap);
+}
+
+.search-form .field {
+  flex: 1 1 var(--search-form-field);
+}
+
+.search-form .field__input {
+  min-block-size: var(--search-form-height);
+  padding-inline: var(--search-form-padding);
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--search-form-size);
+  /* The browser's own look of a search field: rounded on iOS, with a clear button of its own. */
+  appearance: none;
+}
+
+.search-form .field__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-form__submit {
+  flex: 1 1 auto;
+  min-block-size: var(--search-form-height);
+  padding-inline: var(--search-form-button);
+
+  @media screen and (min-width: 750px) {
+    flex: 0 0 auto;
+  }
+}

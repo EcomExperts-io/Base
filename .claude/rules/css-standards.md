@@ -21,35 +21,77 @@ attribute are in `css-in-markup.md`. New CSS goes in a `.css` file loaded with
 ## CSS Variables
 
 - A hardcoded value is set on a variable first, then used: `--touch-target-size: 44px;`.
-- **Never** hardcode colours; use the colour-scheme variables.
+- **Never** hardcode colours; use the palette's colour tokens.
 
-Global variables are defined in `snippets/css-variables.liquid`. This is the
-complete list; no other global token exists:
+Global variables are defined in two places, and this is the complete list;
+no other global token exists:
 
 | Where | Variables |
 |---|---|
-| `:root` | `--page-width`, `--page-margin`, `--font-body-family`, `--font-body-style`, `--font-body-weight`, `--font-body-weight-bold`, `--font-body-scale`, `--font-heading-family`, `--font-heading-style`, `--font-heading-weight`, `--font-heading-scale` |
-| each `.color-<scheme>` class; the first scheme also on `:root` | `--color-background`, `--color-background-contrast`, `--color-foreground`, `--color-shadow`, `--color-button`, `--color-button-text`, `--color-secondary-button`, `--color-secondary-button-text`, `--color-link`, `--color-badge-foreground`, `--color-badge-background`, `--color-badge-border`, `--gradient-background` |
+| `:root`, from settings (`snippets/css-variables.liquid`) | `--container-max-width`, `--container-gutter`, `--type-body-family`, `--type-body-style`, `--type-body-weight`, `--type-body-weight-bold`, `--type-heading-family`, `--type-heading-style`, `--type-heading-weight`, `--type-label-family`, `--type-label-style`, `--type-label-weight` |
+| each `.palette-<scheme>` class; the first palette also on `:root` | `--color-text`, `--color-surface`, `--color-surface-fill`, `--color-primary`, `--color-on-primary`, `--color-secondary`, `--color-on-secondary`, `--color-link`, `--color-shadow` |
+| `:root`, fixed by the design (top of `assets/critical.css`) | `--rule-thin` (1px, between rows), `--rule-control` (3px, buttons and inputs), `--rule-frame` (4px, cards, panels, bands), `--rule-heavy` (8px, header, footer, card title), `--focus-offset`, `--control-height`, `--control-height-small`, `--type-size-display`, `--type-size-statement`, `--type-size-title`, `--type-size-title-small`, `--type-size-panel`, `--type-size-band`, `--type-size-card`, `--type-size-subtitle`, `--type-size-lead`, `--type-size-body`, `--type-size-small`, `--type-size-note`, `--type-tracking-tight`, `--type-tracking-snug` |
 
-There is no global spacing, font-size, border, focus or opacity token. A
-`var(--name)` that is not in the table must be declared in the same component.
+A border is one of the four `--rule-*` weights and a font size is one of the
+`--type-size-*` steps (the system board, `designs/Base-system.dc.html`); a component that needs
+another value is the exception and says why. There is no global spacing or
+opacity token. A `var(--name)` that is not in the table must be declared in
+the same component.
 
-### Colour tokens are comma-separated triplets
+| Token | Holds |
+|---|---|
+| `--color-text` / `--color-surface` | the palette's text colour and the solid colour behind it |
+| `--color-surface-fill` | a `background` value: the palette's gradient, or its solid colour when it has none |
+| `--color-primary` / `--color-on-primary` | the primary button's fill and the label on it |
+| `--color-secondary` / `--color-on-secondary` | the secondary button's fill and the label on it |
+| `--color-link`, `--color-shadow` | links; shadows |
 
-Every `--color-*` token holds three comma-separated numbers, for example
-`--color-foreground: 18,18,18`. Use exactly these two forms:
+A badge, a divider or a contrast surface has no token of its own; build it
+from `--color-text` and `--color-surface`.
+
+Five pieces are styled in `assets/critical.css` because nearly every page
+has them: `.button` (with `--secondary`, `--outline`, `--split`), `.spec-row`,
+`.field`, and the two blocks of words a merchant places, `.heading-block`
+(four sizes of the type scale) and `.text-block` (body, large, label). Use
+the class; do not restyle a button, an input or a heading block per
+component. A parent sizes a spec row through `--spec-row-size`,
+`--spec-row-space` and `--spec-row-leading`, never by restyling it. A form
+in a frame is built from `assets/component-form.css`: `.form-frame` (with
+its title, a row of two fields and a note), `.form-errors` (what to fix, a
+link per field) and `.form-posted` (the line that says it worked,
+`snippets/component-form-posted.liquid`); the frame makes its fields white
+on any light ground. A one-field form's button shares the input's row
+through the field snippet's `action` (`.field__row`); a parent with
+little room sets `--field-row-basis`, and a field that is in neither a
+frame nor the intro band is made white by its own parent setting
+`--field-fill` and `--field-ink` (the password page's two sides). The
+store's mark on a page with no header is `snippets/component-wordmark.liquid`.
+Reading text sits in `.text-column`
+(`assets/component-rich-text.css`). A picture
+(`snippets/component-picture.liquid`) carries its own palette class, from
+the "Picture color scheme" theme setting, so its frame, ground and tag do
+not follow the section it sits in.
+
+### A colour token is a colour
+
+Every `--color-*` token holds a real colour. Use it bare, and mix it with
+`transparent` for alpha:
 
 ```css
 .card {
-  color: rgb(var(--color-foreground)); /* solid */
-  border: 1px solid rgba(var(--color-foreground), 0.2); /* with alpha */
+  color: var(--color-text); /* solid */
+  border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); /* 20% alpha */
+  background: var(--color-surface-fill); /* gradient or solid, whichever the palette has */
 }
 ```
 
-Never write `rgb(var(--color-foreground) / 0.2)`. The slash form needs
-space-separated channels, so with a comma triplet the declaration is invalid
-and nothing paints. Never use a `--color-*` token bare
-(`color: var(--color-foreground)`); it is not a colour on its own.
+Never wrap a token in `rgb()` or `rgba()` (`rgb(var(--color-text))`,
+`rgba(var(--color-text), 0.2)`): the value inside is already a colour, so the
+declaration is invalid and nothing paints. `check-conventions.py` reports it
+as `css-color-triplet`. `color-mix()` is the standard way to get alpha.
+
+`--color-surface-fill` may be a gradient, so it goes on `background`, never on
+`background-color`, `color` or `border-color`; use `--color-surface` there.
 
 ### Component variables
 
@@ -60,13 +102,11 @@ name, and may reference globals:
 .facets {
   --facets-padding: 2rem;
   --facets-open-z-index: 4;
-  --facets-clear-shadow: 0 -4px 14px 0 rgba(var(--color-foreground), 0.1);
+  --facets-clear-shadow: 0 -4px 14px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
 
   padding: var(--facets-padding);
 }
 ```
-
-`color-mix()` is unsupported on iOS below 16.2; use it only as progressive enhancement.
 
 ### Redundancy
 
@@ -75,22 +115,22 @@ Vary the variable, not the declaration:
 ```css
 /* Do this */
 .button {
-  --button-color: var(--color-button);
+  --button-color: var(--color-primary);
 
-  background: rgba(var(--button-color), 0.75);
+  background: color-mix(in srgb, var(--button-color) 75%, transparent);
 }
 
 .button--secondary {
-  --button-color: var(--color-secondary-button);
+  --button-color: var(--color-secondary);
 }
 
 /* Not this */
 .button {
-  background: rgba(var(--color-button), 0.75);
+  background: color-mix(in srgb, var(--color-primary) 75%, transparent);
 }
 
 .button--secondary {
-  background: rgba(var(--color-secondary-button), 0.75);
+  background: color-mix(in srgb, var(--color-secondary) 75%, transparent);
 }
 ```
 
@@ -163,7 +203,7 @@ RTL works by default.
   padding-inline: 2rem;
   padding-block: 1rem;
   margin-inline: auto;
-  border-inline-end: 1rem solid rgb(var(--color-background));
+  border-inline-end: 1rem solid var(--color-surface);
   text-align: start;
   inset: 0;
 }
@@ -175,7 +215,7 @@ RTL works by default.
 .element {
   padding: 1rem 2rem;
   margin: 0 auto;
-  border-right: 1rem solid rgb(var(--color-background));
+  border-right: 1rem solid var(--color-surface);
   text-align: left;
   top: 0;
   right: 0;
@@ -240,7 +280,7 @@ Every interactive element has a visible focus style, on `:focus-visible`:
 
 ```css
 .button:focus-visible {
-  outline: 2px solid rgb(var(--color-foreground));
+  outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 ```
@@ -284,15 +324,15 @@ Contrast and colour-as-the-only-cue are in `accessibility.md`, section 7.
   width: 100%;
   margin: 0;
   padding: var(--component-padding);
-  border: 1px solid rgba(var(--color-foreground), 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
 
   /* 3. Typography */
-  font-family: var(--font-body-family);
-  font-weight: var(--font-body-weight);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-body-weight);
 
   /* 4. Visual */
-  background: rgb(var(--color-background));
-  color: rgb(var(--color-foreground));
+  background: var(--color-surface);
+  color: var(--color-text);
 
   /* 5. Animation & transforms */
   transition: transform 0.2s ease;
@@ -313,11 +353,20 @@ Contrast and colour-as-the-only-cue are in `accessibility.md`, section 7.
   overflow-wrap: break-word;
   min-width: 0; /* lets a flex item shrink below its content size */
   aspect-ratio: 1 / 1; /* no layout shift while the image loads */
-  background: rgba(var(--color-foreground), 0.04); /* visible when the image is missing */
+  background: color-mix(in srgb, var(--color-text) 4%, transparent); /* visible when the image is missing */
 }
 ```
 
-Six more where every computed style reads correct and the page renders wrong
+Product cards go in a `product-card-grid` or a `product-card-row`
+(`assets/component-product-card.css`). From 750px both are the grid that
+gives a row of cards its shared tracks. Below it the grid lays a card on its
+side, one to a line (a collection, search results), and the row keeps cards
+upright in one line that swipes sideways and snaps (a home page list,
+related products). A section sets `--product-card-columns` on it, and
+`--product-card-row-bleed` when the row should run to the screen's edges,
+and nothing else.
+
+Twelve more where every computed style reads correct and the page renders wrong
 (symptom, cause and fix in `.claude/references/layout-pitfalls.md`):
 
 - Inside a scrolling flex container every child that is not the scroll area
@@ -333,6 +382,24 @@ Six more where every computed style reads correct and the page renders wrong
   synthesises. Enumerate `[...document.fonts]` — `document.fonts.check()` lies.
 - A span in a second font inside a fixed `line-height` grows the line; give it
   `line-height: 0` (`1` is not enough in desktop Chrome).
+- A `subgrid` card takes its parent's row gap between its own parts. Give
+  the card `row-gap: 0`.
+- An item placed in shared `subgrid` row tracks that sets its own
+  `min-block-size` sits in a wrapper: the wrapper takes the track, the item
+  fills it. Bare, Firefox sizes the track as if the parent's row gap were
+  still there (one sold-out card grew every card's bar from 56 to 64px).
+- A piece that takes no focus may move with `grid-row` or `grid-column` to
+  sit first at one width; never move anything focusable out of the DOM's
+  order (`accessibility.md`).
+- An `aspect-ratio` box stretched in a grid cell takes its width from the
+  cell's height. Give it `align-self: start` and `inline-size: 100%`.
+- A row that scrolls sideways does not clip `position: absolute` text
+  (`.visually-hidden`) whose containing block is outside it, and the page
+  then scrolls sideways too. Give the row `position: relative`.
+- A grid row that is named takes its gap even when its item is not
+  displayed, and two items on one grid row cannot wrap. Let a
+  sometimes-empty item make its own row (`grid-column: 1 / -1`), and put
+  parts that may need two lines in a flex row that wraps.
 
 No duplicated rule blocks: an edit to the first copy is overridden by the
 second. `check-conventions.py` warns on a run of 40+ lines that repeats.
@@ -367,7 +434,7 @@ settings in as custom properties on the wrapper (`css-in-markup.md`).
 {{ 'section-featured-collection.css' | asset_url | stylesheet_tag }}
 
 <div
-  class="featured-collection color-{{ section.settings.color_scheme }}"
+  class="featured-collection palette-{{ section.settings.color_scheme }}"
   style="--featured-collection-columns: {{ section.settings.columns | default: 4 }};"
 >
   <div class="featured-collection__grid">…</div>

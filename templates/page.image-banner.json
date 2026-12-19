@@ -1,0 +1,217 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Box on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Box position, left.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_077.jpg",
+        "box_position": "left"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "New season, new layers",
+            "size": "large"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Light jackets, knits and easy trousers for the days in between.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the collection",
+            "link": "shopify://collections/mid-season",
+            "style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_button_3"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Box on the right, with a caption</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Box position, right. Caption filled in.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg",
+        "box_position": "right",
+        "caption": "Photographed in Lisbon"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Summer edit",
+            "size": "large"
+          }
+        },
+        "variant_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Linen, cotton and sandals.</p>",
+            "style": "body"
+          }
+        },
+        "variant_2_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop summer",
+            "link": "shopify://collections/summer",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_text_2",
+        "variant_2_button_3"
+      ]
+    },
+    "label_3": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_3_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Black and white</p>",
+            "style": "label"
+          }
+        },
+        "label_3_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Black and white, on.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_3_text_1",
+        "label_3_text_2"
+      ]
+    },
+    "variant_3": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_094.jpg",
+        "black_and_white": true
+      },
+      "blocks": {
+        "variant_3_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Winter",
+            "size": "large"
+          }
+        },
+        "variant_3_button_2": {
+          "type": "button",
+          "settings": {
+            "label": "Shop winter",
+            "link": "shopify://collections/winter",
+            "style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "variant_3_heading_1",
+        "variant_3_button_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2",
+    "label_3",
+    "variant_3"
+  ]
+}

@@ -1,0 +1,388 @@
+/* =============================================================================
+   Cart
+   What the cart page and the cart drawer share: a line
+   (snippets/component-cart-item.liquid), the summary
+   (component-cart-summary.liquid) with its discount codes
+   (component-cart-discount.liquid), and the empty cart's words
+   (component-cart-empty.liquid). The page's own layout is section-cart.css;
+   the drawer's is component-cart-drawer.css. Behaviour is assets/cart.js.
+   ============================================================================= */
+
+/**
+ * The lines. A thin rule under each.
+ */
+.cart-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* While the cart answers, cart.js marks the page. */
+html.cart-busy .cart-items {
+  opacity: 0.6;
+}
+
+/**
+ * One line, as the drawer and a phone draw it: the picture beside the words,
+ * then the quantity, "Remove" and the line's total on a row of their own.
+ */
+.cart-item {
+  --cart-item-picture: 8rem;
+  --cart-item-gap: 1.4rem;
+  --cart-item-row-gap: 1.2rem;
+  --cart-item-space: 1.6rem;
+  --cart-item-text-gap: 0.2rem;
+  --cart-item-price-size: var(--type-size-small);
+  --cart-item-option-size: var(--type-size-small);
+  --cart-item-control: var(--control-height-small);
+  --cart-item-tag-space: 0.2rem;
+  --cart-item-tag-inline: 0.8rem;
+  --cart-item-tag-gap: 0.6rem;
+  --cart-item-target: 4.4rem;
+
+  display: grid;
+  grid-template-columns: var(--cart-item-picture) minmax(0, 1fr);
+  grid-template-areas:
+    'picture details'
+    'foot foot';
+  column-gap: var(--cart-item-gap);
+  row-gap: var(--cart-item-row-gap);
+  align-items: start;
+  padding-block: var(--cart-item-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+}
+
+.cart-item__picture {
+  display: block;
+  grid-area: picture;
+}
+
+.cart-item__details {
+  display: grid;
+  grid-area: details;
+  gap: var(--cart-item-text-gap);
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.cart-item__name {
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  color: var(--color-text);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.cart-item__vendor,
+.cart-item__option,
+.cart-item__options {
+  margin: 0;
+  font-size: var(--cart-item-option-size);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+}
+
+.cart-item__price {
+  margin-block: var(--cart-item-text-gap) calc(var(--cart-item-text-gap) * 2);
+  font-size: var(--cart-item-price-size);
+}
+
+/* An old price: struck and muted. */
+.cart-item__old-price {
+  color: var(--color-muted);
+}
+
+/* Each option is a line: its name, then its value. */
+.cart-item__options {
+  display: grid;
+}
+
+.cart-item__options dt,
+.cart-item__options dd {
+  display: inline;
+  margin: 0;
+}
+
+.cart-item__discounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cart-item-tag-gap);
+  margin-block: var(--cart-item-tag-gap) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A discount on this line: a small tag on the tint. */
+.cart-item__discount {
+  padding-block: var(--cart-item-tag-space);
+  padding-inline: var(--cart-item-tag-inline);
+  border-radius: var(--radius-small);
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  background: var(--color-tint);
+  color: var(--color-text);
+}
+
+/* The quantity, "Remove" and the total on one row; a long total drops under the controls and keeps to the end. */
+.cart-item__foot {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: foot;
+  gap: var(--cart-item-text-gap) var(--cart-item-gap);
+  align-items: center;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+.cart-item__controls {
+  display: flex;
+  gap: var(--cart-item-gap);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* The product page's control, at the cart's size. */
+.cart-item .quantity {
+  --quantity-button: 3.6rem;
+  --quantity-input: 3.6rem;
+
+  min-block-size: var(--cart-item-control);
+  block-size: var(--cart-item-control);
+}
+
+.cart-item__remove {
+  margin: 0;
+  font-size: var(--type-size-small);
+}
+
+.cart-item__remove a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--cart-item-target);
+  text-underline-offset: 0.3em;
+  color: var(--color-muted);
+}
+
+.cart-item__total {
+  display: grid;
+  gap: var(--cart-item-text-gap);
+  justify-items: end;
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--type-size-small);
+  line-height: 1.1;
+  text-align: end;
+}
+
+.cart-item__total-price {
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+}
+
+/* Shopify's reason when a change is refused: bold, under the line. */
+.cart-item__error {
+  /* A row of its own, made only when there is something to say: an empty track would still take a gap. */
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--type-size-small);
+}
+
+.cart-item__error:empty {
+  display: none;
+}
+
+/* Summary
+   Rows over thin lines, the total, the checkout button. The caller sets the
+   colour scheme.
+   ========================================================================== */
+.cart-summary {
+  --cart-summary-row-space: 1.2rem;
+  --cart-summary-gap: 1.6rem;
+  --cart-summary-total-size: var(--type-size-subtitle);
+  --cart-summary-express-gap: 1rem;
+  --cart-summary-target: 4.4rem;
+  --cart-summary-total-space: 1.4rem;
+  --cart-summary-note-space: 0.4rem;
+  --cart-summary-link-size: var(--type-size-small);
+
+  display: grid;
+  min-inline-size: 0;
+}
+
+.cart-summary__row {
+  display: flex;
+  gap: var(--cart-summary-gap);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-block: var(--cart-summary-row-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+  font-size: var(--type-size-small);
+}
+
+.cart-summary__label {
+  font-weight: var(--type-label-weight);
+}
+
+.cart-summary__total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cart-summary-gap);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-block: var(--cart-summary-total-space) var(--cart-summary-note-space);
+  font-size: var(--type-size-body);
+}
+
+.cart-summary__total-price {
+  font-weight: var(--type-heading-weight);
+  font-size: var(--cart-summary-total-size);
+  line-height: 1.2;
+}
+
+.cart-summary__note {
+  margin-block: 0 var(--cart-summary-total-space);
+  font-size: var(--type-size-note);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.cart-summary__form {
+  margin: 0;
+}
+
+/* Shopify's express checkout buttons, as Shopify draws them: only their place is set. */
+.cart-summary__express {
+  margin-block-start: var(--cart-summary-express-gap);
+}
+
+.cart-summary__link {
+  display: block;
+  margin-block-start: var(--cart-summary-note-space);
+  font-size: var(--cart-summary-link-size);
+  line-height: var(--cart-summary-target);
+  text-align: center;
+  text-underline-offset: 0.3em;
+  color: var(--color-text);
+}
+
+/* Discount codes
+   The field to apply a code (when the cart setting shows it), then a row per
+   code the cart carries: the code as a tag with its remove button, and what
+   it saves.
+   ========================================================================== */
+.cart-discount {
+  --cart-discount-gap: 1.6rem;
+  /* The summary is narrow in the drawer: the button drops under the field sooner. */
+  --field-row-basis: 16rem;
+
+  display: grid; /* <cart-discount> is a custom element */
+  gap: var(--cart-discount-gap);
+  min-inline-size: 0;
+}
+
+.cart-discount:empty {
+  display: none;
+}
+
+/* Without scripts a code cannot be sent from here; it still works at checkout. */
+@media (scripting: none) {
+  .cart-discount__form {
+    display: none;
+  }
+}
+
+.cart-discount__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The row is a little closer than the others, as drawn. */
+.cart-discount__row {
+  --cart-summary-row-space: 0.8rem;
+
+  align-items: center;
+}
+
+.cart-discount__code {
+  --cart-discount-code-padding: 1.2rem;
+
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 2.8rem;
+  padding-inline: var(--cart-discount-code-padding);
+  border-radius: var(--radius-small);
+  font-size: var(--type-size-note);
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* The tag's own close button: 24px at least, its icon 12px. */
+.cart-discount__remove {
+  --cart-discount-remove-size: 2.4rem;
+  --cart-discount-remove-icon: 1.2rem;
+
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--cart-discount-remove-size);
+  block-size: var(--cart-discount-remove-size);
+  margin-inline-end: calc(var(--cart-discount-code-padding) / -2);
+  margin-inline-start: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cart-discount__remove svg {
+  inline-size: var(--cart-discount-remove-icon);
+  block-size: var(--cart-discount-remove-icon);
+}
+
+/* Empty cart
+   One statement, a line, a button. The caller sets the colour scheme.
+   ========================================================================== */
+.cart-empty {
+  --cart-empty-gap: 2.4rem;
+
+  display: grid;
+  gap: var(--cart-empty-gap);
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.cart-empty__title {
+  margin: 0;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-title-small);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.cart-empty__text {
+  margin: 0;
+  font-size: var(--type-size-body);
+  color: var(--color-muted);
+}
+
+.cart-empty__text a {
+  color: inherit;
+}

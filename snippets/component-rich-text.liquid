@@ -1,0 +1,37 @@
+{% doc %}
+  Text a merchant wrote in an editor, in the theme's look: an article's or a
+  page's content, or a rich text setting. It arrives as bare elements
+  (paragraphs, headings, lists, a quote, a table, pictures, an embed), which
+  assets/component-rich-text.css styles by element. The caller loads that
+  stylesheet.
+
+  Each table is given a box of its own that scrolls sideways, so a table
+  wider than the column never widens the page. The box takes the keyboard,
+  since a part that scrolls must be reachable without a pointer.
+
+  @param {string} content - The HTML to show, as Shopify gives it: `article.content`, `page.content`, a `richtext` setting
+  @param {boolean} [lead] - Set the first paragraph one step larger, as an article opens (default: false)
+
+  @example
+  {% render 'component-rich-text', content: article.content, lead: true %}
+{% enddoc %}
+
+{%- comment -%}
+  Test cases: one line of text, headings two to six, both lists and a list
+  inside a list, a quote, a table of two columns (the second set to the end),
+  a table of eight columns at 320px (scrolls inside its box), a picture wider
+  than the column, a picture with a caption, a video embed, a rule, code and
+  a block of code, a word of sixty letters, no content (nothing is printed).
+{%- endcomment -%}
+
+{%- if content != blank -%}
+  {%- liquid
+    # The box's opening tag is built as a string: written as markup it would be a tag opened here and closed inside the merchant's text.
+    assign table_label = 'accessibility.table' | t
+    assign table_open = '<div class="rich-text__table" role="region" tabindex="0" aria-label="' | append: table_label | append: '"><table'
+  -%}
+
+  <div class="rich-text{% if lead %} rich-text--lead{% endif %}" data-verify-mask>
+    {{ content | replace: '<table', table_open | replace: '</table>', '</table></div>' }}
+  </div>
+{%- endif -%}

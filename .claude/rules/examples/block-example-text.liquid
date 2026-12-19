@@ -10,7 +10,7 @@
   style="--text-align: {{ block.settings.alignment }}"
   {{ block.shopify_attributes }}
 >
-  {{ block.settings.text }}
+  {{ block.settings.text | escape }}
 </div>
 
 {% stylesheet %}
@@ -52,7 +52,7 @@
     {
       "type": "text_alignment",
       "id": "alignment",
-      "label": "t:labels.alignment",
+      "label": "t:settings.alignment",
       "default": "left"
     }
   ],

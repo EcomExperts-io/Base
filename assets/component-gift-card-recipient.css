@@ -1,0 +1,67 @@
+/* =============================================================================
+   Gift card recipient
+   ============================================================================= */
+
+/**
+ * The "send as a gift" part of a gift card's buy form: a framed box with a
+ * tick box, and under it the recipient's fields once it is ticked. Markup is
+ * snippets/component-gift-card-recipient.liquid; the fields are the theme's
+ * shared .field (assets/critical.css).
+ */
+.gift-card-recipient {
+  --gift-card-recipient-padding: 1.6rem;
+  --gift-card-recipient-gap: 1.4rem;
+  --gift-card-recipient-toggle-gap: 1.2rem;
+  --gift-card-recipient-toggle-height: 5.6rem;
+  --gift-card-recipient-checkbox: 2.2rem;
+  --gift-card-recipient-hint-size: 1.4rem;
+  --gift-card-recipient-toggle-size: 1.6rem;
+
+  display: block; /* <gift-card-recipient> is a custom element. */
+  border: var(--rule-frame) solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.gift-card-recipient__toggle {
+  display: flex;
+  gap: var(--gift-card-recipient-toggle-gap);
+  align-items: center;
+  min-block-size: var(--gift-card-recipient-toggle-height);
+  padding-inline: var(--gift-card-recipient-padding);
+  font-weight: var(--type-body-weight-bold);
+  font-size: var(--gift-card-recipient-toggle-size);
+}
+
+.gift-card-recipient__checkbox {
+  flex: none;
+  inline-size: var(--gift-card-recipient-checkbox);
+  block-size: var(--gift-card-recipient-checkbox);
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
+.gift-card-recipient__checkbox:focus-visible {
+  outline: var(--rule-focus) solid var(--color-text);
+  outline-offset: var(--focus-offset);
+}
+
+.gift-card-recipient__fields {
+  display: grid;
+  gap: var(--gift-card-recipient-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--gift-card-recipient-padding);
+  border: 0;
+  border-block-start: var(--rule-thin) solid var(--color-line);
+}
+
+/* The fieldset sets its own display, which would otherwise beat the browser's [hidden]. */
+.gift-card-recipient__fields[hidden] {
+  display: none;
+}
+
+.gift-card-recipient__hint {
+  margin: 0;
+  font-size: var(--gift-card-recipient-hint-size);
+  line-height: 1.4;
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base 3.0 look: collections list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#111111;--muted:#5E5E5E;--line:#E3E3E3;--line-strong:#CFCFCF;--tint:#F5F5F5;--paper:#FFFFFF;--page:1320px;--gutter:20px;--radius:4px;--section:48px}
+@media (min-width:750px){:root{--gutter:48px;--section:72px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}
+h1,h2,h3,h4,p{margin:0}
+.wrap{max-width:calc(var(--page) + var(--gutter)*2);margin:0 auto;padding:0 var(--gutter)}
+.narrow{max-width:calc(720px + var(--gutter)*2)}
+.t-display{font-size:36px;line-height:1.05;letter-spacing:-0.03em;font-weight:600}
+.t-h1{font-size:30px;line-height:1.1;letter-spacing:-0.02em;font-weight:600}
+.t-h2{font-size:24px;line-height:1.15;letter-spacing:-0.015em;font-weight:600}
+.t-h3{font-size:18px;line-height:1.3;letter-spacing:-0.01em;font-weight:600}
+.t-h4{font-size:16px;line-height:1.35;font-weight:600}
+.t-body{font-size:16px;line-height:1.6}
+.t-small{font-size:14px;line-height:1.5}
+.t-caption{font-size:12px;line-height:1.4;letter-spacing:0.02em}
+.t-eyebrow{font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;font-weight:500}
+@media (min-width:750px){.t-display{font-size:56px}.t-h1{font-size:40px}.t-h2{font-size:28px}.t-h3{font-size:20px}}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:var(--radius);font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--ink)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-secondary{background:transparent;color:var(--ink)}
+.btn-link{border:0;padding:0;min-height:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.btn-block{width:100%}
+.btn-sm{min-height:40px;padding:0 16px;font-size:14px}
+.field{display:flex;flex-direction:column;gap:8px}
+.label{font-size:14px;font-weight:500;line-height:1.4}
+.input{height:48px;border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 14px;font:16px Inter,system-ui,sans-serif;background:#fff;color:var(--ink);width:100%}
+textarea.input{height:140px;padding:12px 14px;resize:vertical}
+.input.focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.badge{display:inline-block;font-size:12px;line-height:1;font-weight:500;padding:6px 8px;border-radius:2px}
+.badge-sale{background:var(--ink);color:#fff}
+.badge-out{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:48px;padding:0 16px;border:1px solid var(--line-strong);border-radius:var(--radius);font-size:14px;background:#fff}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.off{color:var(--muted);text-decoration:line-through;background:var(--tint);border-color:var(--line)}
+.ph{background:var(--tint);display:flex;align-items:center;justify-content:center;color:#B5B5B5;width:100%}
+.ph svg{width:28%;max-width:96px;height:auto}
+.r-1{aspect-ratio:1/1}.r-32{aspect-ratio:3/2}.r-45{aspect-ratio:4/5}
+.grid{display:grid;gap:32px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:750px){.grid{gap:48px 24px;grid-template-columns:repeat(4,minmax(0,1fr))}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative}
+.card .media{position:relative;overflow:hidden;border-radius:var(--radius)}
+.card .media .badge{position:absolute;top:10px;left:10px}
+.card-body{display:flex;flex-direction:column;gap:4px}
+.card-title{font-size:15px;line-height:1.4;font-weight:500}
+.price{font-size:15px;line-height:1.4;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.price s{color:var(--muted);font-size:14px}
+.announce{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:10px var(--gutter)}
+.hdr{border-bottom:1px solid var(--line)}
+.hdr>.wrap{display:flex;align-items:center;gap:32px;height:56px}
+.logo{font-weight:600;font-size:20px;letter-spacing:-0.02em;text-decoration:none}
+.nav{display:none;gap:28px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none}
+.icons{margin-left:auto;display:flex;gap:4px}
+.ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ic svg{width:22px;height:22px}
+.burger{display:flex}
+@media (min-width:990px){.hdr>.wrap{height:72px}.nav{display:flex}.burger{display:none}}
+.ftr{background:var(--tint);margin-top:0;padding:56px 0 0}
+.ftr-cols{display:grid;gap:40px;grid-template-columns:1fr}
+@media (min-width:750px){.ftr-cols{grid-template-columns:1fr 1fr 1.4fr}}
+.ftr h2{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:16px}
+.ftr ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.ftr ul a{text-decoration:none;color:var(--muted)}
+.ftr-bar{border-top:1px solid var(--line-strong);margin-top:56px;padding:20px 0 28px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px;color:var(--muted)}
+.signup{display:flex;gap:8px}
+.signup .input{flex:1}
+.pay{display:flex;gap:6px}
+.pay span{width:34px;height:22px;border:1px solid var(--line-strong);border-radius:3px;background:#fff}
+.sec{padding:var(--section) 0}
+.note{font-size:12px;color:#8A8A8A;font-family:ui-monospace,Menlo,monospace;letter-spacing:0}
+.grid.a-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:750px){.grid.a-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}}
+</style>
+<style>@media (max-width:749px){.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</helmet>
+<div id="top">
+<div class="announce">Announcement bar text</div>
+<header class="hdr"><div class="wrap">
+<a class="ic burger" href="#menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+<a class="logo" href="#top">Store name</a>
+<nav class="nav" aria-label="Main"><a href="#s">Shop</a><a href="#c">Collections</a><a href="#j">Journal</a><a href="#a">About</a></nav>
+<div class="icons"><a class="ic" href="#q" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a><a class="ic" href="#u" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg></a><a class="ic" href="#b" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></a></div>
+</div></header>
+<main>
+<section style="padding:48px 0 32px"><div class="wrap"><h1 class="t-h1">Collections</h1></div></section><section style="padding-bottom:var(--section)"><div class="wrap"><div class="grid g3">
+<a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">12 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">8 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius);color:var(--ink);align-items:flex-end;justify-content:flex-start;padding:20px"><span class="t-h3">A collection with no image</span></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">A collection with no image<span aria-hidden="true">→</span></span><span class="t-caption muted">20 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">5 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius)"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="2"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l11-9 8 7 6-5 11 9"/></svg></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">31 products</span></div></a><a class="card" href="#"><div class="ph r-45" style="border-radius:var(--radius);color:var(--ink);align-items:flex-end;justify-content:flex-start;padding:20px"><span class="t-h3">Collection title</span></div><div class="card-body"><span class="card-title" style="display:flex;justify-content:space-between">Collection title<span aria-hidden="true">→</span></span><span class="t-caption muted">3 products</span></div></a>
+</div><nav aria-label="Pagination" style="display:flex;justify-content:center;gap:4px;margin-top:56px" class="t-small">
+<span class="pill on" style="min-width:40px;padding:0">1</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">2</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">3</span><span class="pill" style="min-width:40px;padding:0;border-color:transparent">→</span></nav></div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+<div class="ftr-cols">
+<div><h2>Shop</h2><ul><li><a href="#">All products</a></li><li><a href="#">Collections</a></li><li><a href="#">Search</a></li></ul></div>
+<div><h2>Help</h2><ul><li><a href="#">Contact</a></li><li><a href="#">Shipping policy</a></li><li><a href="#">Refund policy</a></li></ul></div>
+<div><h2>Join our email list</h2><p class="t-small muted" style="margin-bottom:16px">Signup text set in the footer block.</p>
+<div class="signup"><input class="input" placeholder="Email" aria-label="Email"><button class="btn btn-primary">Subscribe</button></div></div>
+</div>
+<div class="ftr-bar"><span>Country / region · Language</span><span class="pay"><span></span><span></span><span></span><span></span></span><span>© 2026, Store name · Powered by Shopify</span></div>
+</div></footer>
+</div>
+</x-dc>
+</body>
+</html>

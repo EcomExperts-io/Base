@@ -1,0 +1,90 @@
+{% doc %}
+  A row that opens to show more: how to take it, ingredients, shipping. The
+  text is written in the block or taken from a page; the heading falls back
+  to the page's title. It is a native <details>, so it opens with no script.
+  Rows that follow each other read as one list: a frame rule above the
+  first and under the last, a thin rule between. The row's name is not a
+  heading: the block sits under a level 1 heading in a buy box and under a
+  level 2 in a band, and either level would be wrong in the other place.
+
+  In the theme editor only, <collapsible-row> (assets/block-collapsible-row.js)
+  opens the row while its block is selected.
+
+  With no heading or no text nothing is drawn.
+
+  @example
+  {% content_for 'block', type: 'collapsible-row', id: 'collapsible-row' %}
+{% enddoc %}
+
+{%- liquid
+  assign row_heading = block.settings.heading | default: block.settings.page.title
+-%}
+
+{%- capture row_content -%}
+  {{- block.settings.content -}}
+  {{- block.settings.page.content -}}
+{%- endcapture -%}
+
+{%- if row_heading != blank and row_content != blank -%}
+  <collapsible-row class="collapsible-row" {{ block.shopify_attributes }}>
+    {{ 'block-collapsible-row.css' | asset_url | stylesheet_tag }}
+
+    <details
+      class="collapsible-row__details"
+      {% if block.settings.open %}
+        open
+      {% endif %}
+    >
+      <summary class="collapsible-row__summary">
+        <span class="collapsible-row__heading">{{ row_heading | escape }}</span>
+        <span class="collapsible-row__sign" aria-hidden="true"></span>
+      </summary>
+      <div class="collapsible-row__content text-block">
+        {{ row_content }}
+      </div>
+    </details>
+
+    {%- if request.design_mode -%}
+      <script src="{{ 'block-collapsible-row.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+  </collapsible-row>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.collapsible_row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:blocks.collapsible_row.default_heading",
+      "info": "t:blocks.collapsible_row.heading_info"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "t:settings.text",
+      "default": "t:blocks.collapsible_row.default_content"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "t:sections.product.page",
+      "info": "t:blocks.collapsible_row.page_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "open",
+      "label": "t:blocks.collapsible_row.open",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.collapsible_row"
+    }
+  ]
+}
+{% endschema %}

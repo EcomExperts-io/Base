@@ -5,9 +5,13 @@ repository, and in the client themes forked from it.
 
 ## What Base Theme is
 
-Base is Moemen Hegazy's simplified take on Shopify's Dawn theme: Dawn
-refactored down to a set of **code-organisation conventions**, not a design
-system, so that any page in any client store built on it is structured predictably.
+Base is Moemen Hegazy's theme for EcomExperts' client stores: a set of
+**code-organisation conventions** and a plain, colourless look a client's
+design replaces, so that any page in any client store built on it is
+structured predictably. Since 3.0.0 it follows the new standard: theme
+blocks, palettes, type tokens and no third-party library, with Base's own
+marketing sections rebuilt to it. The look's reference is the boards in
+`designs/` (`Base-system.dc.html` first).
 
 Where Base's own code contradicts `.claude/rules/`, the rules win; some older
 code predates them. Do not "fix" Base while working on an unrelated task:
@@ -17,9 +21,11 @@ is the standing count; the retrofit is an open item in `docs/base-theme-standard
 ## Stack
 
 Liquid + vanilla CSS/JS. Online Store 2.0, Shopify CLI 3.0. No bundler, no
-framework, no build step for assets. The only third-party runtime libraries are
-**Alpine.js** (light UI state) and **Swiper** (carousels), both loaded from
-`layout/theme.liquid`. The cart is a native engine, `assets/cart.js`.
+framework, no build step for assets. **There is no third-party runtime
+library**: no Alpine.js and no Swiper. A row that moves sideways is CSS scroll
+snap and a custom element; never add a library or framework. The cart is a
+native engine, `assets/cart.js`. An older client fork may still carry Alpine
+and Swiper; there, a change follows what the fork already uses.
 
 Most UI is a same-named triad:
 
@@ -51,9 +57,14 @@ moment a file is written.
 - **Native HTML first** — `<details>`, `<dialog>`, `popover` — over hand-rolled
   JS equivalents. Overlays get focus in and back, Escape, and a live region
   placed outside any region that is re-rendered.
-- **Alpine for ephemeral UI state**; **custom elements for data fetching, URL
-  sync, and cross-region DOM updates.** Don't mix both in one section.
-- **Figma is design-only.** Values come from Shopify; absent values render
+- **No Alpine, no framework.** UI state, data fetching, URL sync and
+  cross-region DOM updates all live in custom elements, on top of native
+  HTML. The shared ones are `overlay-dialog` (modals and drawers),
+  `disclosure-group` (menus made of `<details>`) and `show-more`.
+- **Build from theme blocks.** Repeating content is a file in `blocks/`
+  (an underscore prefix when only one section offers it), never a block
+  defined in a section's schema (`blocks.md`).
+- **Figma and `designs/` are design-only.** Values come from Shopify; absent values render
   nothing. Mark live values with `data-verify-mask` so the verifier ignores them.
 - **Live is a reference for behaviour, copy and data, never for code.** A
   section that matches live and carries live's markup has failed the
@@ -70,6 +81,7 @@ Always applies: `rules-of-engagement.md`, `naming-conventions.md`,
 `code-review-policy.md`, `storefront-infrastructure.md`.
 
 Path-scoped: `sections.md`, `snippets.md`, `blocks.md`, `schemas.md`,
+`settings-copy.md` (Shopify's text style for settings), `settings-testing.md`,
 `liquid.md`, `html-standards.md`, `css-in-markup.md`, `css-standards.md`,
 `javascript-standards.md`, `localization.md`, `locales.md`, `templates.md`,
 `theme-settings.md`, `assets.md`, `living-documents.md`, `accessibility.md`.
@@ -130,6 +142,11 @@ for a fork whose `package.json` has no `setup` script).
   live, with its three agent briefs). Point an agent at the file; none is auto-loaded.
 - `.claude/references/` — symptom, cause and fix for traps too situational for
   a rule.
+- `.claude/scripts/` also holds the verifier's newer tools: `page-probe.py`
+  (drive one page with real keys, clicks and hovers), `compare-styles.py`
+  (a piece's computed styles on two pages), `render-board.py` (a board in
+  `designs/` to a picture), `layout-digest.js` (prove a CSS refactor moved
+  nothing) and `lighthouse-run.sh`.
 - `docs/base-theme-standards.md` — the collection and PDP pattern, the shell,
   cart engine and search, the rulings, and the open items.
   `docs/ai-workflow/` — the workflow, the Figma handoff, and `incidents/`.
@@ -188,7 +205,8 @@ New client repos start from `new-client-theme.sh`.
 
 1. **Code style and architecture** — does it look like Base? Judged by the
    gate and the rules.
-2. **Visual fidelity** — does it match the Figma frame? Judged by
+2. **Visual fidelity** — does it match the reference (a Figma frame, live,
+   or a board in `designs/`)? Judged by
    `/verify-against-reference`'s report on disk, never by an assertion.
 
 A page can match a design pixel-for-pixel and still fail every convention.

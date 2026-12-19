@@ -9,30 +9,105 @@
  */
 {
   "sections": {
-    "collections_XAHCrg": {
-      "type": "collections",
-      "name": "t:general.collections_grid",
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
       "settings": {
-        "color_scheme": "",
-        "grid_gap": 10,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Collection list</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The list of collections, as on the collections page. Settings: 3 columns, portrait.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter",
+          "spring"
+        ],
+        "columns_desktop": "3",
+        "picture_shape": "portrait",
+        "description": "<p>Every collection in the store.</p>"
       }
     },
-    "link_readme_collections_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "label_2": {
+      "type": "custom-section",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/collections.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Four columns, square</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: 4 columns, square pictures, black and white.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter"
+        ],
+        "columns_desktop": "4",
+        "picture_shape": "square",
+        "black_and_white": true
       }
     }
   },
   "order": [
-    "collections_XAHCrg",
-    "link_readme_collections_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

@@ -1,0 +1,29 @@
+{% doc %}
+  The product's description, as the merchant wrote it in the admin.
+
+  @example
+  {% content_for 'block', type: '_product-description', id: 'product-description' %}
+{% enddoc %}
+
+{%- liquid
+  assign block_product = closest.product | default: product
+-%}
+
+{%- if block_product.description != blank -%}
+  <div class="product__description text-block" {{ block.shopify_attributes }}>
+    {{ block_product.description }}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.description",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:names.description"
+    }
+  ]
+}
+{% endschema %}

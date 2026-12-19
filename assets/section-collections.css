@@ -1,0 +1,51 @@
+/* =============================================================================
+   Collection list
+   ============================================================================= */
+
+/**
+ * Every collection as a card: its picture, its name and its number of
+ * products. Two across on a phone; from 750px as many across as the
+ * "Columns on desktop" setting says.
+ * Markup is sections/collections.liquid.
+ */
+.collection-list {
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+/* --collection-list-columns is the section's setting. A card is never narrower than 22rem, so a narrow screen shows fewer across. */
+.collection-list__grid {
+  --collection-list-gap: 1.6rem;
+  --collection-list-min: 22rem;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.2rem var(--collection-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (min-width: 750px) {
+    --collection-list-gap: 2.4rem;
+    --collection-list-track: calc(
+      (100% - (var(--collection-list-columns, 3) - 1) * var(--collection-list-gap)) / var(--collection-list-columns, 3)
+    );
+
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(var(--collection-list-min), var(--collection-list-track)), 1fr)
+    );
+  }
+}
+
+/* A store with no collection at all. */
+.collection-list__empty {
+  --collection-list-empty-padding: 2.4rem;
+
+  margin: 0;
+  padding: var(--collection-list-empty-padding);
+  border-radius: var(--radius);
+  font-size: var(--type-size-lead);
+  background: var(--color-tint);
+  line-height: 1.45;
+}

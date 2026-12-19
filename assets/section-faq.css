@@ -1,114 +1,228 @@
-/* sections/Faq.liquid */
-.faq-section {
-  display: block;
-  width: 100%;
-  background-color: rgb(var(--color-background));
-  color: rgb(var(--color-foreground));
+/* =============================================================================
+   FAQ
+   ============================================================================= */
+
+/**
+ * Questions in groups. Markup is sections/faq.liquid; the questions are
+ * Collapsible row blocks and the group headings Topic blocks, each styled
+ * by its own stylesheet. Three layouts, chosen by the section:
+ *
+ * - topics: the list of topics beside the questions from 990px (sticky
+ *   while the questions scroll), a row of links above them on a phone;
+ * - split: the heading and text beside the questions from 990px;
+ * - single: the questions alone, at a reading width.
+ */
+.faq {
+  --faq-gap: 3.2rem;
+  --faq-column-gap: 6.4rem;
+  --faq-group-gap: 4rem;
+  --faq-topics-width: 34rem;
+  --faq-single-width: 96rem;
+  --faq-sticky-top: 2.4rem;
+  --faq-intro-gap: 2rem;
+  --faq-panel-padding-block: 2rem 2.4rem;
+  --faq-panel-padding-inline: 2.4rem;
+  --faq-title-space: 1rem;
+  --faq-pill-gap: 1rem;
+  --faq-link-gap: 1.6rem;
+  --faq-link-padding: 1.8rem;
+  --faq-row-padding: 1.4rem;
+  --faq-row-height: 5.2rem;
+
+  @media screen and (min-width: 750px) {
+    --faq-gap: 4.8rem;
+    --faq-group-gap: 5.6rem;
+  }
+}
+
+.faq__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--faq-gap);
+  align-items: start;
+}
+
+.faq--topics .faq__inner {
+  @media screen and (min-width: 990px) {
+    grid-template-columns: var(--faq-topics-width) minmax(0, 1fr);
+    column-gap: var(--faq-column-gap);
+  }
+}
+
+.faq--split .faq__inner {
+  @media screen and (min-width: 990px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--faq-column-gap);
+  }
+}
+
+.faq--single .faq__groups {
+  max-inline-size: var(--faq-single-width);
+}
+
+/* Over the topic list and the questions, the heading spans both columns. */
+.faq--topics .faq__intro {
+  grid-column: 1 / -1;
+}
+
+.faq__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--faq-intro-gap);
+  min-inline-size: 0;
 }
 
 .faq__heading {
-  text-align: center;
-  margin: 0 0 4rem 0;
-  font-size: 4.2rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgb(var(--color-foreground));
+  font-size: var(--type-size-band);
+  line-height: 1.15;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
-.faq__container {
+.faq__groups {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--faq-group-gap);
+  min-inline-size: 0;
 }
 
-.faq__block {
-  border-bottom: 1px solid rgb(var(--color-foreground), 0.2);
+.faq__group {
+  display: flex;
+  flex-direction: column;
 }
 
-.faq__accordion {
-  width: 100%;
+/* A topic's heavy rule closes the top of the list: the first question draws none of its own. */
+.faq__group > .faq-topic + .collapsible-row {
+  border-block-start-width: 0;
 }
 
-.faq__header {
-  width: 100%;
+.faq__empty {
+  font-size: var(--type-size-body);
+}
+
+/* Topic list
+   ========================================================================== */
+
+faq-topics {
+  display: block; /* <faq-topics> is a custom element. */
+  min-inline-size: 0;
+
+  @media screen and (min-width: 990px) {
+    position: sticky;
+    inset-block-start: var(--faq-sticky-top);
+  }
+}
+
+/* From 990px the list is a rounded panel: its title over a thin line, a row per topic. */
+.faq__topics-nav {
+  @media screen and (min-width: 990px) {
+    padding-block: var(--faq-panel-padding-block);
+    padding-inline: var(--faq-panel-padding-inline);
+    border: var(--rule-thin) solid var(--color-line);
+    border-radius: var(--radius);
+  }
+}
+
+/* On a phone the list is a row of links that scrolls sideways, edge to edge; its title is for screen readers. */
+.faq__topics-title {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+
+  @media screen and (min-width: 990px) {
+    position: static;
+    overflow: visible;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    padding-block-end: var(--faq-title-space);
+    border-block-end: var(--rule-thin) solid var(--color-line);
+    font-family: var(--type-label-family);
+    font-style: var(--type-label-style);
+    font-weight: var(--type-label-weight);
+    font-size: var(--type-size-small);
+    color: var(--color-muted);
+  }
+}
+
+.faq__topics-list {
+  --faq-topics-bleed: min(var(--container-gutter), 2.4rem);
+
+  display: flex;
+  gap: var(--faq-pill-gap);
+  margin-inline: calc(var(--faq-topics-bleed) * -1);
+  padding-inline: var(--faq-topics-bleed);
+  padding-block: var(--focus-offset) calc(var(--focus-offset) + var(--rule-control));
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+
+  @media screen and (min-width: 990px) {
+    flex-direction: column;
+    gap: 0;
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.faq__topics-list > li {
+  flex: none;
+}
+
+.faq__topic-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2rem 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  color: rgb(var(--color-foreground));
-  transition: opacity 0.2s ease;
-}
+  gap: var(--faq-link-gap);
+  min-block-size: var(--control-height-small);
+  padding-inline: var(--faq-link-padding);
+  border: var(--rule-control) solid var(--color-line-strong);
+  border-radius: var(--radius);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-body);
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--color-text);
+  background: var(--color-surface);
 
-.faq__title {
-  margin: 0;
-  font-size: 1.6rem;
-  color: rgb(var(--color-foreground));
-  flex: 1;
-  padding-right: 2rem;
-}
-
-.faq__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  color: rgb(var(--color-foreground));
-  transition: transform 0.2s ease;
-  border: 1px solid rgb(var(--color-foreground), 0.2);
-}
-
-.faq__icon svg {
-  width: 1.6rem;
-  height: 1.6rem;
-  display: block;
-}
-
-.faq__content {
-  padding-bottom: 2rem;
-  overflow: hidden;
-}
-
-.faq__content-wrapper {
-  padding-top: 0;
-}
-
-.faq__answer {
-  font-size: 1.6rem;
-  line-height: 1.6;
-  color: rgb(var(--color-foreground), 0.6);
-}
-
-.faq__answer p {
-  margin: 0 0 1.6rem 0;
-}
-
-.faq__answer p:last-child {
-  margin-bottom: 0;
-}
-
-@media screen and (max-width: 749px) {
-  .faq__heading {
-    font-size: 2.8rem;
-    margin-bottom: 3rem;
+  @media screen and (min-width: 990px) {
+    min-block-size: var(--faq-row-height);
+    padding-inline: var(--faq-row-padding);
+    margin-inline: calc(var(--faq-row-padding) * -1);
+    border: 0;
+    border-block-end: var(--rule-thin) solid var(--color-line);
+    font-family: var(--type-body-family);
+    font-style: var(--type-body-style);
+    font-weight: var(--type-body-weight-bold);
   }
 
-  .faq__title {
-    padding-right: 1.6rem;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-tint);
+    }
   }
+}
 
-  .faq__header {
-    padding: 1.6rem 0;
+/* The topic being read sits on the tint; the attribute says it, not only the colour. */
+.faq__topic-link[aria-current] {
+  background: var(--color-tint);
+  font-weight: var(--type-label-weight);
+}
+
+.faq__topic-count {
+  display: none;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--type-size-small);
+
+  @media screen and (min-width: 990px) {
+    display: inline;
   }
-
-  .faq__content {
-    padding-bottom: 1.6rem;
-  } 
 }

@@ -1,0 +1,53 @@
+/* =============================================================================
+   Brand information block
+   The store's image, name, description and social links. Markup is
+   blocks/brand.liquid.
+   ============================================================================= */
+
+.brand-block {
+  --brand-block-gap: 1.4rem;
+  --brand-block-text-width: 32rem;
+  --brand-block-image-default: 10rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-block-gap);
+
+  @media screen and (min-width: 750px) {
+    --brand-block-gap: 1.6rem;
+  }
+}
+
+.brand-block__image {
+  max-inline-size: min(100%, var(--brand-block-image-width, var(--brand-block-image-default)));
+}
+
+.brand-block__image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* The store's name, set as the wordmark is in the header. */
+.brand-block__heading {
+  margin: 0;
+  font-size: var(--type-size-band);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.brand-block__text {
+  max-inline-size: var(--brand-block-text-width);
+  font-size: var(--type-size-body);
+  line-height: 1.45;
+}
+
+.brand-block__text > :first-child {
+  margin-block-start: 0;
+}
+
+.brand-block__text > :last-child {
+  margin-block-end: 0;
+}

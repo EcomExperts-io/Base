@@ -1,140 +1,247 @@
-{% comment %} /sections/faq.liquid {% endcomment %}
+{%- comment -%}
+  Questions and answers, for an FAQ page or a short list before the buy box.
+  The questions are the theme's own Collapsible row blocks, so they look and
+  behave as on the product page. A Topic block starts a group: the
+  questions after it belong to it, up to the next topic. A topic with no
+  question under it is left out.
+
+  With "Show topic list" on and two topics or more, a list of the topics
+  stands beside the questions on desktop and above them as a row of links
+  on a phone; the topic in view is marked (assets/section-faq.js). With
+  scripts off the list is plain links. Without the list, the section's
+  heading and text stand beside the questions on desktop.
+
+  The section cannot read its blocks' settings, so a topic says what it is
+  in marker comments (blocks/_faq-topic.liquid): the section splits the
+  blocks' output on `<!--block:topic-->` into groups and takes each topic's
+  link from between its `<!--topic-link-->` marks. Under a section heading
+  the topics are made level 3 headings.
+
+  With no question that prints, the storefront gets nothing and the theme
+  editor a line saying what to add.
+{%- endcomment -%}
+
 {{ 'section-faq.css' | asset_url | stylesheet_tag }}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+{%- capture blocks_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+{%- liquid
+  assign has_heading = false
+  if section.settings.heading != blank
+    assign has_heading = true
+  endif
 
-<div class="color-{{ section.settings.color_scheme }} faq-section section-{{ section.id }}-padding">
-  <div class="page-width">
-    {%- if section.settings.title != blank -%}
-      <h2 class="faq__heading">{{ section.settings.title | escape }}</h2>
-    {%- endif -%}
+  assign markup = blocks_markup
+  if has_heading
+    assign markup = markup | replace: '<h2 id="FaqTopic-', '<h3 id="FaqTopic-' | replace: '</h2><!--/faq-topic-->', '</h3>'
+  else
+    assign markup = markup | remove: '<!--/faq-topic-->'
+  endif
 
-    <div
-      class="faq__container"
-      x-data="{ openBlock: null }"
-    >
-      {%- for block in section.blocks -%}
-        <div class="faq__block" {{ block.shopify_attributes }}>
-          <div class="faq__accordion">
-            <button
-              @click="openBlock = openBlock === {{ forloop.index0 }} ? null : {{ forloop.index0 }}"
-              class="faq__header"
-              :aria-expanded="openBlock === {{ forloop.index0 }}"
-              type="button"
-            >
-              <h3 class="faq__title">{{ block.settings.question | default: 'Question' }}</h3>
-              <span class="faq__icon" x-show="openBlock !== {{ forloop.index0 }}">
-                {{ 'icon-plus.svg' | inline_asset_content }}
-              </span>
-              <span class="faq__icon" x-show="openBlock === {{ forloop.index0 }}" x-cloak>
-                {{ 'icon-minus.svg' | inline_asset_content }}
-              </span>
-            </button>
+  assign questions_count = markup | split: '<collapsible-row' | size | minus: 1
 
-            <div
-              x-show="openBlock === {{ forloop.index0 }}"
-              x-transition
-              class="faq__content"
-              x-cloak
-            >
-              <div class="faq__content-wrapper">
-                {%- if block.settings.answer != blank -%}
-                  <div class="faq__answer">
-                    {{ block.settings.answer }}
-                  </div>
-                {%- else -%}
-                  <div class="faq__answer">
-                    <p>Add your answer here.</p>
-                  </div>
-                {%- endif -%}
-              </div>
-            </div>
-          </div>
+  assign pieces = markup | split: '<!--block:topic-->'
+  assign topic_links = ''
+  assign topics_count = 0
+  assign groups = ''
+  for piece in pieces
+    assign link = ''
+    assign rest = piece
+    if forloop.first == false
+      assign link = piece | split: '<!--topic-link-->' | last | split: '<!--/topic-link-->' | first | strip
+      assign rest = piece | split: '<!--/topic-link-->' | last
+    endif
+    assign group_count = rest | split: '<collapsible-row' | size | minus: 1
+    if group_count == 0
+      continue
+    endif
+    if link != blank
+      assign topics_count = topics_count | plus: 1
+      assign count_html = '<span class="faq__topic-count" aria-hidden="true">' | append: group_count | append: '</span></a>'
+      assign item = link | replace: '</a>', count_html
+      assign item = '<li>' | append: item | append: '</li>'
+      assign topic_links = topic_links | append: item
+    endif
+    assign groups = groups | append: '<div class="faq__group">' | append: rest | append: '</div>'
+  endfor
+
+  assign show_topics = false
+  if section.settings.show_topics and topics_count > 1
+    assign show_topics = true
+  endif
+
+  assign layout = 'single'
+  if show_topics
+    assign layout = 'topics'
+  elsif has_heading or section.settings.text != blank
+    assign layout = 'split'
+  endif
+-%}
+
+{%- if questions_count > 0 or request.design_mode -%}
+  <div
+    class="faq faq--{{ layout }} palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="faq__inner container">
+      {%- if has_heading or section.settings.text != blank -%}
+        <div class="faq__intro">
+          {%- if has_heading -%}
+            <h2 class="faq__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="faq__text text-block text-block--large">{{ section.settings.text }}</div>
+          {%- endif -%}
         </div>
-      {%- endfor -%}
+      {%- endif -%}
+
+      {%- if show_topics -%}
+        <faq-topics class="faq__topics">
+          <nav class="faq__topics-nav" aria-labelledby="FaqTopics-{{ section.id }}">
+            <p id="FaqTopics-{{ section.id }}" class="faq__topics-title">{{ 'faq.topics' | t }}</p>
+            <ul class="faq__topics-list" role="list">
+              {{ topic_links }}
+            </ul>
+          </nav>
+        </faq-topics>
+        <script src="{{ 'section-faq.js' | asset_url }}" type="module"></script>
+      {%- endif -%}
+
+      {%- if questions_count > 0 -%}
+        <div class="faq__groups">
+          {{ groups }}
+        </div>
+      {%- else -%}
+        <p class="faq__empty">{{ 'editor.faq_empty' | t }}</p>
+      {%- endif -%}
     </div>
   </div>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "t:names.faq",
   "tag": "section",
-  "class": "faq",
+  "max_blocks": 50,
+  "blocks": [{ "type": "_faq-topic" }, { "type": "collapsible-row" }],
   "settings": [
     {
       "type": "text",
-      "id": "title",
-      "label": "t:general.heading",
-      "default": "FREQUENTLY ASKED QUESTIONS"
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "t:sections.faq.default_heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_topics",
+      "label": "t:sections.faq.show_topics",
+      "info": "t:sections.faq.show_topics_info",
+      "default": true
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
+      "label": "t:settings.colors",
       "default": "scheme-1"
     },
     {
       "type": "header",
-      "content": "t:headers.spacing_settings"
+      "content": "t:settings.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:labels.padding_top",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "label": "t:settings.top_padding",
+      "default": 72
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 100,
       "step": 4,
       "unit": "px",
-      "default": 40
-    }
-  ],
-  "blocks": [
+      "label": "t:settings.bottom_padding",
+      "default": 72
+    },
     {
-      "type": "faq_item",
-      "name": "t:names.faq_item",
-      "settings": [
-        {
-          "type": "text",
-          "id": "question",
-          "label": "t:labels.question",
-          "default": "Add Question here"
-        },
-        {
-          "type": "richtext",
-          "id": "answer",
-          "label": "t:labels.answer",
-          "default": "<p>Add your answer here.</p>"
-        }
-      ]
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_top_padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:settings.mobile_bottom_padding",
+      "default": 48
     }
   ],
   "presets": [
     {
       "name": "t:names.faq",
-      "blocks": [{ "type": "faq_item" }, { "type": "faq_item" }, { "type": "faq_item" }, { "type": "faq_item" }]
+      "blocks": [
+        {
+          "type": "_faq-topic",
+          "settings": { "heading": "t:sections.faq.preset_topic_orders" }
+        },
+        {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "t:sections.faq.preset_question_shipping",
+            "content": "t:sections.faq.preset_answer_shipping"
+          }
+        },
+        {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "t:sections.faq.preset_question_returns",
+            "content": "t:sections.faq.preset_answer_returns"
+          }
+        },
+        {
+          "type": "_faq-topic",
+          "settings": { "heading": "t:sections.faq.preset_topic_products" }
+        },
+        {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "t:sections.faq.preset_question_details",
+            "content": "t:sections.faq.preset_answer_details"
+          }
+        },
+        {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "t:sections.faq.preset_question_options",
+            "content": "t:sections.faq.preset_answer_options"
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,91 @@
+/* =============================================================================
+   Collection card
+   ============================================================================= */
+
+/**
+ * The picture, then the name with an arrow at the end and the number of
+ * products under it. The name's link covers the whole card. Markup is
+ * snippets/component-collection-card.liquid.
+ */
+.collection-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-inline-size: 0;
+  color: var(--color-text);
+}
+
+/* The shape is the picture's, which a parent may set. */
+.collection-card__picture {
+  position: relative;
+  display: grid;
+  aspect-ratio: var(--collection-card-picture-ratio, 4 / 5);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* No picture: the name, printed at the foot of the empty ground. */
+.collection-card__blank {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  margin: 0;
+  padding: 1.6rem;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-card);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.collection-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.2rem;
+  row-gap: 0.2rem;
+}
+
+.collection-card__title {
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-style: var(--type-body-style);
+  font-weight: var(--type-label-weight);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.collection-card__link {
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  color: inherit;
+}
+
+/* The link covers the whole card, so a click anywhere on it opens the collection. */
+.collection-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.collection-card__body .icon-arrow {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.collection-card__count {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--type-size-note);
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .collection-card:hover .collection-card__link {
+    text-decoration: underline;
+  }
+}

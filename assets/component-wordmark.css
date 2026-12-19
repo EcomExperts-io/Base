@@ -1,0 +1,28 @@
+/* =============================================================================
+   Wordmark
+   ============================================================================= */
+
+/**
+ * The store's mark on a page with no header: the shop's name in the heading
+ * face, or the logo at the width the theme setting gives it.
+ * Markup is snippets/component-wordmark.liquid.
+ */
+.wordmark {
+  /* 3rem as drawn on the password and gift card pages: between the card and the band steps. */
+  --wordmark-size: 3rem;
+
+  display: inline-block;
+  max-inline-size: 100%;
+  font-family: var(--type-heading-family);
+  font-style: var(--type-heading-style);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--wordmark-size);
+  line-height: 1.1;
+  letter-spacing: var(--type-tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.wordmark--image {
+  inline-size: var(--wordmark-width);
+  block-size: auto;
+}

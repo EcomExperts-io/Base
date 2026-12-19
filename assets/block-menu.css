@@ -1,0 +1,146 @@
+/* =============================================================================
+   Menu block
+   A small heading and a list of links: a footer column. With the fold
+   on it is an accordion row on a phone. Markup is blocks/menu.liquid;
+   behaviour is assets/block-menu.js.
+   ============================================================================= */
+
+.menu-block {
+  --menu-block-heading-gap: 1rem;
+  --menu-block-list-gap: 0.8rem;
+  --menu-block-link-size: 3.2rem;
+  --menu-block-underline: 0.4rem;
+  --menu-block-sign-size: 2.6rem;
+  --menu-block-ring: calc(-1 * var(--rule-focus));
+
+  min-inline-size: 0;
+}
+
+.menu-block__heading {
+  margin: 0;
+  font-family: var(--type-body-family);
+  font-weight: var(--type-heading-weight);
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The plain column: space under the heading. */
+.menu-block__heading--ruled {
+  margin-block-end: var(--menu-block-list-gap);
+}
+
+.menu-block__list {
+  /* Inside the fold's <details> the list sits outside the box-sizing reset. */
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-block__link {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--menu-block-link-size);
+  font-size: var(--type-size-small);
+  line-height: 1.4;
+  text-decoration: none;
+  text-underline-offset: var(--menu-block-underline);
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .menu-block__link:hover {
+    text-decoration: underline;
+    color: var(--color-text);
+  }
+}
+
+.menu-block__link[aria-current='page'] {
+  text-decoration: underline;
+  color: var(--color-text);
+}
+
+/* Fold
+   On a phone: an accordion row between thin lines.
+   From 750px: the plain column again.
+   ========================================================================== */
+
+/* <menu-fold> is a custom element: inline by default. */
+.menu-block__fold {
+  display: block;
+}
+
+.menu-block--fold {
+  border-block: var(--rule-frame) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    border-block: 0;
+  }
+}
+
+/* Folded menus that follow each other share one rule. */
+.menu-block--fold + .menu-block--fold {
+  border-block-start: 0;
+}
+
+/* A <details> and its <summary> sit outside the box-sizing reset. */
+.menu-block__details {
+  box-sizing: border-box;
+}
+
+.menu-block__summary {
+  --menu-block-summary-size: 6rem;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--menu-block-heading-gap);
+  min-block-size: var(--menu-block-summary-size);
+  list-style: none;
+  cursor: pointer;
+
+  @media screen and (min-width: 750px) {
+    min-block-size: 0;
+    margin-block-end: var(--menu-block-list-gap);
+    cursor: auto;
+  }
+
+  &:focus-visible {
+    outline-offset: var(--menu-block-ring);
+  }
+}
+
+.menu-block__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The sign is decoration: the <details> says whether it is open. */
+.menu-block__sign {
+  flex: none;
+  font-size: var(--menu-block-sign-size);
+  line-height: 1;
+
+  @media screen and (min-width: 750px) {
+    display: none;
+  }
+}
+
+.menu-block__sign::before {
+  content: '+';
+}
+
+.menu-block__details[open] .menu-block__sign::before {
+  content: '\2212';
+}
+
+.menu-block--fold .menu-block__link {
+  --menu-block-link-size: 4rem;
+
+  @media screen and (min-width: 750px) {
+    --menu-block-link-size: 3.2rem;
+  }
+}

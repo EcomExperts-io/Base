@@ -1,128 +1,76 @@
-/* sections/brand-story.liquid */
+/* =============================================================================
+   Brand story
+   ============================================================================= */
+
+/**
+ * Words beside pictures. Markup is sections/brand-story.liquid: a words
+ * column (heading, text, then one row of buttons) and a pictures column
+ * (the Image blocks, blocks/_story-image.liquid, side by side). The two sit
+ * side by side where both fit at their own width and stack where they do
+ * not, so no breakpoint decides it.
+ */
 .brand-story {
-  display: block;
-  width: 100%;
-  position: relative;
-  background-color: rgb(var(--color-background));
-  color: rgb(var(--color-foreground));
+  --brand-story-gap: 3.2rem;
+  --brand-story-words-gap: 2rem;
+  --brand-story-actions-gap: 1.2rem;
+  --brand-story-images-gap: 1.6rem;
+  --brand-story-words: 36rem;
+  --brand-story-images-width: 48rem;
+  --brand-story-measure: 46.4rem;
+
+  @media screen and (min-width: 750px) {
+    --brand-story-gap: 6.4rem;
+    --brand-story-words-gap: 2.4rem;
+    --brand-story-images-gap: 2.4rem;
+  }
 }
 
-.brand-story__container {
+.brand-story__inner {
   display: flex;
-  flex-direction: row;
-  gap: 3rem;
-}
-
-.brand-story__left {
-  width: 65%;
-}
-
-.brand-story__comparison-box {
-  background-color: rgba(var(--color-foreground), 0.1);
-  border-radius: 12px;
-  padding: 3.2rem;
-}
-
-.brand-story__images-wrapper {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.6rem;
-}
-
-.brand-story__image-item {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: var(--brand-story-gap);
 }
 
-.brand-story__image {
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 8px;
-}
-
-.brand-story__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.brand-story__image-placeholder {
-  width: 100%;
-  aspect-ratio: 1;
-  background-color: rgba(var(--color-foreground), 0.1);
-  border-radius: 8px;
-}
-
-.brand-story__label {
-  font-size: 3.2rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-.brand-story__right {
-  width: 35%;
+.brand-story__words {
   display: flex;
+  flex: 1 1 var(--brand-story-words);
   flex-direction: column;
-  gap: 2rem;
-  justify-content: center;
+  align-items: flex-start;
+  gap: var(--brand-story-words-gap);
+  min-inline-size: 0;
 }
 
-.brand-story__heading {
-  margin: 0;
-  font-size: 3.2rem;
-  font-weight: 700;
-  text-transform: uppercase;
-
+/* Running text keeps a readable measure. */
+.brand-story__words > .text-block {
+  max-inline-size: var(--brand-story-measure);
 }
 
-.brand-story__description {
-  font-size: 1.6rem;
-  line-height: 1.4;
+/* The buttons, side by side; on a phone each takes the full width. */
+.brand-story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-story-actions-gap);
+  inline-size: 100%;
 }
 
-@media screen and (max-width: 760px) {
-  .brand-story__container {
-    flex-direction: column;
-  }
+.brand-story__actions > * {
+  flex: 1 1 100%;
+}
 
-  .brand-story__left {
-    width: 100%;
-  }
-
-  .brand-story__right {
-    width: 100%;
-  }
-
-  .brand-story__comparison-box {
-    padding: 1.6rem;
-  }
-
-  .brand-story__images-wrapper {
-    gap: 1.2rem;
-  }
-
-  .brand-story__image-item {
-    gap: 0.8rem;
-  }
-
-  .brand-story__heading {
-    font-size: 2.8rem;
-  }
-
-  .brand-story__description {
-    font-size: 1.4rem;
-  }
-
-  .brand-story__label {
-    font-size: 1.4rem;
-  }
-
-  .placeholder-svg {
-    width: 100%;
-    height: 100%;
+.brand-story__actions > .button {
+  @media screen and (min-width: 750px) {
+    flex: 0 1 auto;
   }
 }
+
+/* One picture takes the column; two or more sit two across. */
+.brand-story__images {
+  display: grid;
+  flex: 1.2 1 var(--brand-story-images-width);
+  grid-template-columns: repeat(var(--brand-story-images, 2), minmax(0, 1fr));
+  gap: var(--brand-story-images-gap);
+  align-items: start;
+  min-inline-size: 0;
+}
+

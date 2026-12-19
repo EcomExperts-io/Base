@@ -17,7 +17,13 @@ description: File naming and structure conventions for sections and snippets —
 <product-info
   data-url="{{ product.url }}"
   data-section="{{ section.id }}"
-  class="color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding"
+  class="palette-{{ section.settings.color_scheme }} section-spacing"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  "
 >
   …
 </product-info>
@@ -26,7 +32,7 @@ description: File naming and structure conventions for sections and snippets —
 ## Snippets
 
 - Almost every snippet is prefixed `component-`, named by function:
-  `component-product-card`, `component-cart-drawer`, `component-filters-sidebar`.
+  `component-product-card`, `component-cart-drawer`, `component-filters`.
 - Files: `snippets/component-[name].liquid`, `assets/component-[name].css`,
   `assets/component-[name].js`.
 
@@ -63,7 +69,7 @@ if (!customElements.get('product-card')) {
 
 | Case | Answer | Why |
 |---|---|---|
-| Base's three product carousels — Featured Products, Related Products, Featured Collections v2 | **Separate** `section-*` files | Each wraps Swiper with different configuration, breakpoints and slide structure |
+| Three sections that each move their slides their own way, with their own breakpoints and slide structure | **Separate** `section-*` files | They share a word ("carousel") and nothing else |
 | A scroll-snap-plus-dots carousel used by several content sections | **One shared** `component-*` | Identical behaviour and markup contract; only the cards and values differ |
 
 ### Building a shared primitive so it stays shared

@@ -1,0 +1,58 @@
+{% doc %}
+  A button that leads somewhere: a label, a link and one of the theme's
+  three looks. Renders nothing without a label. The look is the global
+  `.button` class (assets/critical.css); the block has no stylesheet.
+
+  It starts with a marker comment, so a section that gathers its buttons
+  into one row can find them (sections/text-with-panel.liquid).
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+{%- if block.settings.label != blank -%}
+  <!--block:button-->
+  <a
+    class="button{% if block.settings.style != 'primary' %} button--{{ block.settings.style }}{% endif %}"
+    {% if block.settings.link != blank %}
+      href="{{ block.settings.link }}"
+    {% else %}
+      role="link" aria-disabled="true"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {{- block.settings.label | escape -}}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.button_label",
+      "default": "t:blocks.button.default_button_label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "primary", "label": "t:options.primary" },
+        { "value": "secondary", "label": "t:options.secondary" },
+        { "value": "outline", "label": "t:options.outline" }
+      ],
+      "default": "primary"
+    }
+  ],
+  "presets": [{ "name": "t:names.button" }]
+}
+{% endschema %}

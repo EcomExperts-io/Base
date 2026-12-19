@@ -7,35 +7,123 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
- {
+{
   "sections": {
-    "promo_banner_example": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the right, whole</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Image position, right. Fit, contain.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
       "type": "promo-banner",
       "settings": {
-        "color_scheme": "scheme-1",
-        "product": "",
-        "image_placement": "row",
-        "image_height": 500,
-        "image_fit": "cover",
-        "image_position": "top",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "product": "alverstone-jacket-midnight",
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+        "image_position": "right",
+        "image_fit": "contain",
+        "button_label": "Shop the jacket"
+      },
+      "blocks": {
+        "variant_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>A jacket for every day of the year.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_text_1"
+      ]
     },
-    "link_readme_promo_banner_Ay7yfa": {
-      "type": "link-readme",
-      "name": "Link Readme",
+    "label_2": {
+      "type": "custom-section",
       "settings": {
-        "button_text": "Read Me",
-        "button_link": "https://ecomexperts-io.github.io/Base/sections/promo-banner.html",
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the left, filled</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Image position, left. Fit, cover.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "promo-banner",
+      "settings": {
+        "product": "acb-top-in-chipped-brick",
+        "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6035.jpg",
+        "image_position": "left",
+        "image_fit": "cover",
+        "button_label": "Shop the top",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Soft, light and easy to wear.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_text_1"
+      ]
     }
   },
   "order": [
-    "promo_banner_example",
-    "link_readme_promo_banner_Ay7yfa"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

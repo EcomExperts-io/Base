@@ -1,101 +1,187 @@
-.template-search__header {
-  position: relative;
-  text-align: center;
-  margin-bottom: 3rem;
-  z-index: 2;
+/* =============================================================================
+   Search results
+   ============================================================================= */
+
+/**
+ * What the search page adds to the collection page's pieces: the switch
+ * between kinds of result in the bar, the two groups of results with their
+ * headings, the rows for articles and pages, and the panel shown when
+ * nothing is found. The band is assets/component-intro-band.css, the form
+ * assets/component-search-form.css, the bar and the filters
+ * assets/component-collection-info.css. Markup is sections/search.liquid.
+ */
+.search-results {
+  --search-results-gap: 1.6rem;
+  --search-results-type-gap: 0.8rem;
+  --search-results-type-padding: 1.4rem;
+
+  @media screen and (min-width: 750px) {
+    --search-results-gap: 2.4rem;
+  }
 }
 
-.template-search__header predictive-search {
-  position: relative;
+/* Bar
+   The count, the kinds of result, then the button or the sort list. From
+   750px the kinds sit at the end of the bar, the sort list after them.
+   ========================================================================== */
+.search-results__types {
+  @media screen and (min-width: 750px) {
+    margin-inline-start: auto;
+  }
+}
+
+.search-results__types .pill-set {
+  --pill-set-gap: var(--search-results-type-gap);
+}
+
+.search-results__types .pill {
+  --pill-padding: var(--search-results-type-padding);
+}
+
+.search-results .results-bar__sort {
+  @media screen and (min-width: 750px) {
+    margin-inline-start: 0;
+  }
+}
+
+/* Here the count leads the bar; the kinds of result take the end. */
+.search-results .results-bar__count {
+  margin-inline-start: 0;
+}
+
+/* Groups
+   "Products" over the cards; "Articles and pages" over a line and rows.
+   ========================================================================== */
+.search-results__list {
   display: flex;
-  width: min(750px, calc(100% - 3.5rem));
-  margin-inline: auto;
+  flex-direction: column;
+  gap: var(--search-results-gap);
 }
 
-#predictive-search-wrapper {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: rgb(var(--color-background));
-  border: 1px solid rgba(var(--color-foreground), 0.2);
-  border-top: 0;
-  width: calc(100% - 2px);
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.template-search__header form {
-  position: relative;
-  border: 1px solid rgba(var(--color-foreground), 0.2);
-  width: min(750px, 100%);
-  height: 40px;
+.search-results__group {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding-inline: 10px;
+  flex-direction: column;
+  gap: var(--search-results-gap);
+  min-inline-size: 0;
 }
 
-.template-search__header form input {
-  width: 100%;
-  border: 0;
-  font-size: 15px;
-  color: inherit;
-  background: transparent;
-  outline: none;
-  box-shadow: none;
-}
+.search-results__heading {
+  /* 3rem on a phone as drawn, between the card and band steps. */
+  --search-results-heading: 3rem;
+  --search-results-heading-space: 1.2rem;
 
-/* clears the 'X' from Internet Explorer */
-.template-search__header form input[type='search']::-ms-clear,
-.template-search__header form input[type='search']::-ms-reveal {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.template-search__header .reset__button {
-  position: relative;
-  border: 1px solid rgba(var(--color-foreground), .2) !important;
-  border-radius: 10rem;
-  min-width: 16px;
-  height: 16px;
-  display: grid;
-  place-items: center;
-  align-self: center;
   margin: 0;
-  margin-right: 15px;
+  font-size: var(--search-results-heading);
+  line-height: 1;
+  letter-spacing: var(--type-tracking-snug);
+
+  @media screen and (min-width: 750px) {
+    --search-results-heading: var(--type-size-band);
+  }
 }
 
-.template-search__header .reset__button::before {
-  content: '';
-  position: absolute;
-  right: -15px;
-  width: 1px;
-  height: calc(100% + 10px);
-  background: rgba(var(--color-foreground), .08);
+.search-results__heading--ruled {
+  padding-block-end: var(--search-results-heading-space);
+  border-block-end: var(--rule-heavy) solid var(--color-line);
 }
 
-.template-search__header .reset__button svg.icon-close {
-  width: 10px !important;
-  height: auto;
+/* The rows start at the rule: the group's gap is for the cards. */
+.search-results__group:has(.search-rows) {
+  gap: 0;
 }
 
-/* clears the 'X' from Chrome */
-.template-search__header form input[type='search']::-webkit-search-decoration,
-.template-search__header form input[type='search']::-webkit-search-cancel-button,
-.template-search__header form input[type='search']::-webkit-search-results-button,
-.template-search__header form input[type='search']::-webkit-search-results-decoration {
-  display: none;
-}
-
-.template-search__header button {
-  background: transparent;
-  border: 0;
-  cursor: pointer;
+/* Rows
+   An article or a page: a tag for its kind, the title, a line, a date.
+   ========================================================================== */
+.search-rows {
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.template-search__header svg {
-  width: 20px;
-  color: rgb(var(--color-foreground));
+.search-row {
+  --search-row-space: 1.8rem;
+  --search-row-gap: 0.6rem;
+  --search-row-tag-block: 0.3rem;
+  --search-row-tag-inline: 0.8rem;
+  /* 1.4rem as drawn: the tag and the date are the smallest label on the page. */
+  --search-row-label: 1.4rem;
+  /* 2.1rem on a phone and 2.4rem from 750px as drawn, around the subtitle step. */
+  --search-row-title: 2.1rem;
+  --search-row-text: 1.6rem;
+  --search-row-text-width: 64rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--search-row-gap);
+  align-items: flex-start;
+  padding-block: var(--search-row-space);
+  border-block-end: var(--rule-thin) solid var(--color-line);
+
+  @media screen and (min-width: 750px) {
+    --search-row-title: 2.4rem;
+  }
+}
+
+.search-row__tag {
+  margin: 0;
+  padding-block: var(--search-row-tag-block);
+  padding-inline: var(--search-row-tag-inline);
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--search-row-label);
+  line-height: normal;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.search-row__title {
+  margin: 0;
+  font-size: var(--search-row-title);
+  line-height: 1.05;
+  letter-spacing: var(--type-tracking-snug);
+  overflow-wrap: anywhere;
+}
+
+.search-row__link {
+  text-decoration: none;
+  color: inherit;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: var(--rule-control);
+      text-underline-offset: 0.15em;
+    }
+  }
+}
+
+.search-row__text {
+  max-inline-size: var(--search-row-text-width);
+  margin: 0;
+  font-size: var(--search-row-text);
+  line-height: 1.45;
+}
+
+.search-row__date {
+  margin: 0;
+  font-family: var(--type-label-family);
+  font-style: var(--type-label-style);
+  font-weight: var(--type-label-weight);
+  font-size: var(--search-row-label);
+}
+
+/* Nothing found
+   One framed panel under the band, no wider than the search form above it.
+   ========================================================================== */
+.search-empty {
+  background: var(--color-surface-fill);
+  color: var(--color-text);
+}
+
+.search-empty__panel {
+  --search-empty-width: 76rem;
+
+  max-inline-size: var(--search-empty-width);
 }

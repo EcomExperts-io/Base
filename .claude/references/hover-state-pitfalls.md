@@ -57,7 +57,7 @@ Hover, focus and toggled-state CSS that reads right and renders wrong, and the t
 
 ## 8. A fade may live in the asset
 
-- **Symptom.** The frame fades a portrait into the section surface; a CSS fade on top of one baked into the asset doubles it.
+- **Symptom.** The design fades a portrait into the section surface; a CSS fade on top of one baked into the asset doubles it.
 - **Check.** Sample the asset's alpha by row; opaque to the bottom means the fade is applied in the design.
 - **Fix.** `mask-image` on the image, not an overlay gradient, which would also fade anything behind it.
   ```css

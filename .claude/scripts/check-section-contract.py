@@ -8,11 +8,13 @@ Usage
   check-section-contract.py --quiet          say nothing when everything passes
 
 Notes:
-- Only sections added in this commit: Base's legacy predates the standard, and a template main section or a
+- Only sections added in this commit: older sections predate the standard, and a template main section or a
   section-group member would be wrong with a `presets` entry.
 - A Liquid comment mentioning `presets` marks a section as not merchant-addable and exempts it from the whole contract,
   with or without a `{% schema %}`; a Liquid comment mentioning `color_scheme` exempts that one setting.
 - Padding has no exception: `padding_top`, `padding_bottom`, `padding_top_mobile`, `padding_bottom_mobile`; mobile is its own value.
+- A note, not a block, when the four settings exist and the markup does not hand them to `.section-spacing` as the four
+  `--section-padding-*` custom properties: a wrapper rendered by a snippet is legitimate and cannot be seen from here.
 """
 
 import json
@@ -38,6 +40,17 @@ BARE_LABEL_RE = re.compile(r'"(?:label|content|info)"\s*:\s*"(?!t:)([^"]+)"')
 # correctly do not use `| t`, and telling the two apart in freeform markup is not reliable enough for a blocking gate.
 A11Y_ATTR_RE = re.compile(r'\b(aria-label|alt|title)="([^"{}]+)"')
 
+# The shared padding pattern: one class, defined once in assets/critical.css, reading four custom properties the
+# section sets on its wrapper's `style` attribute. The legacy pattern was a per-section `{% style %}` block.
+SPACING_CLASS = "section-spacing"
+SPACING_PROPERTIES = (
+    "--section-padding-top",
+    "--section-padding-bottom",
+    "--section-padding-top-mobile",
+    "--section-padding-bottom-mobile",
+)
+LEGACY_PADDING_CLASS_RE = re.compile(r"section-\{\{-?\s*section\.id\s*-?\}\}-padding")
+
 # Regions to ignore when scanning markup: Liquid comments, the schema block
 # (labels are checked separately), and style/stylesheet blocks.
 IGNORED_REGIONS = [
@@ -52,6 +65,17 @@ def markup_only(src):
     for rx in IGNORED_REGIONS:
         src = rx.sub(" ", src)
     return src
+
+
+def spacing_unwired(src):
+    """What the markup lacks of the shared padding pattern, as a list of names; empty when it is wired. Style blocks
+    are stripped first, so the legacy `{% style %}` padding block does not count as wiring."""
+    markup = markup_only(src)
+    missing = []
+    if not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(SPACING_CLASS), markup):
+        missing.append(f"the `{SPACING_CLASS}` class")
+    missing += [f"`{prop}`" for prop in SPACING_PROPERTIES if not re.search(re.escape(prop) + r"\s*:", markup)]
+    return missing
 
 
 def added_sections():
@@ -136,8 +160,24 @@ def check(path, src):
             problems.append(
                 f'missing "{key}" setting — required, no exceptions.\n'
                 "      Mobile padding is its own merchant value, not `padding_top | times: 0.75`;\n"
-                "      read it outside the media query and the desktop pair inside it."
+                "      pass it to `.section-spacing` as `--section-padding-top-mobile` /\n"
+                "      `--section-padding-bottom-mobile` on the wrapper's `style` attribute."
             )
+
+    padding_ids = {"padding_top", "padding_bottom", "padding_top_mobile", "padding_bottom_mobile"}
+    unwired = spacing_unwired(src) if padding_ids <= setting_ids else []
+    if unwired:
+        legacy = (
+            "\n      The `section-{{ section.id }}-padding` class and its `{% style %}` block are the\n"
+            "      legacy pattern; replace them."
+            if LEGACY_PADDING_CLASS_RE.search(src) else ""
+        )
+        advisory.append(
+            f"the padding settings are in the schema but the markup is missing {', '.join(unwired)}:\n"
+            "      the wrapper carries `section-spacing` and sets the four `--section-padding-*`\n"
+            "      custom properties on its `style` attribute, or the settings change nothing\n"
+            "      on screen (sections.md, 'Section Structure')." + legacy
+        )
 
     if "color_scheme" not in setting_ids and not comments_mentioning(src, "color_scheme"):
         problems.append(
@@ -166,7 +206,7 @@ def check(path, src):
             f"{len(bare)} schema label(s) are hardcoded English, not `t:` keys: "
             f"{shown}{more}\n"
             "      Schema strings use a `t:` key resolving in\n"
-            "      locales/en.default.schema.json. Note that older Base sections\n"
+            "      locales/en.default.schema.json. Note that older sections\n"
             "      use bare labels — do not copy that pattern forward."
         )
         (problems if BLOCK_ON_HARDCODED_STRINGS else advisory).append(msg)

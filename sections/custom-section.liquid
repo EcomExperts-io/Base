@@ -1,60 +1,108 @@
-<div class="custom-section full-width">
-  {% if section.settings.background_image %}
-    <div class="custom-section__background">
-      {{ section.settings.background_image | image_url: width: 2000 | image_tag }}
+{%- comment -%}
+  The one free-form section: a merchant fills it with any blocks of the
+  theme, one under the other in the order they choose, at the page width or
+  in the narrow column a page's text has. Buttons that follow each other
+  share a row; fact rows that follow each other read as one table.
+
+  It accepts every theme block (`@theme`) on purpose: this is where a
+  merchant builds what no other section offers, and every public block of
+  the theme is tried inside it. Every other section names the blocks it
+  accepts.
+
+  On the storefront a section with no block that prints renders nothing; in
+  the theme editor it keeps its room so it can be found and filled.
+{%- endcomment -%}
+
+{{ 'section-custom-section.css' | asset_url | stylesheet_tag }}
+
+{%- capture blocks_markup -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- assign blocks_check = blocks_markup | remove: '<!--block:button-->' | remove: '<!--block:aside-->' | remove: '<!--/block:aside-->' | remove: '<!--block:share-->' | remove: '<!--/block:share-->' | strip -%}
+
+{%- if blocks_check != blank or request.design_mode -%}
+  <div
+    class="custom-section palette-{{ section.settings.color_scheme }} section-spacing"
+    style="
+      --section-padding-top: {{ section.settings.padding_top }}px;
+      --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --section-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="custom-section__content custom-section__content--{{ section.settings.content_width }} container">
+      {{ blocks_markup }}
     </div>
-  {% endif %}
-
-  <div class="custom-section__content">
-    {% content_for 'blocks' %}
   </div>
-</div>
-
-{% stylesheet %}
-  .custom-section {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-  }
-  .custom-section__background {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    overflow: hidden;
-  }
-  .custom-section__background img {
-    position: absolute;
-    width: 100%;
-    height: auto;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .custom-section__content {
-    display: grid;
-    grid-template-columns: var(--content-grid);
-  }
-  .custom-section__content > * {
-    grid-column: 2;
-  }
-{% endstylesheet %}
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "t:general.custom_section",
-  "blocks": [{ "type": "@theme" }],
+  "name": "t:names.custom_section",
+  "tag": "section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
   "settings": [
     {
-      "type": "image_picker",
-      "id": "background_image",
-      "label": "t:labels.background"
+      "type": "select",
+      "id": "content_width",
+      "label": "t:sections.custom_section.content_width",
+      "default": "standard",
+      "options": [
+        { "value": "standard", "label": "t:options.standard" },
+        { "value": "narrow", "label": "t:options.narrow" }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.colors",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:settings.section_padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:settings.top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:settings.bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.mobile_top_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.mobile_bottom_padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
     }
   ],
-  "presets": [
-    {
-      "name": "t:general.custom_section"
-    }
-  ]
+  "presets": [{ "name": "t:names.custom_section" }]
 }
 {% endschema %}

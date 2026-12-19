@@ -11,7 +11,9 @@
   "sections": {
     "main": {
       "type": "collections",
-      "settings": {}
+      "settings": {
+        "description": "<p>Pick where you want to start.</p>"
+      }
     }
   },
   "order": [
