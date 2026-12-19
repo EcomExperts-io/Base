@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -6,286 +15,182 @@
     },
     "story": {
       "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg",
+        "caption": "Founded in 2015, in Lisbon",
+        "box_position": "left"
+      },
       "blocks": {
-        "label": {
+        "story_text_1": {
           "type": "text",
           "settings": {
             "text": "<p>Why we started</p>",
             "style": "label"
           }
         },
-        "heading": {
+        "story_heading_2": {
           "type": "heading",
           "settings": {
-            "heading": "Say why you started.",
+            "heading": "Fewer, better pieces",
             "size": "small"
           }
         },
-        "text": {
+        "story_text_3": {
           "type": "text",
           "settings": {
-            "text": "<p>Tell customers what was missing when you started, and what you set out to make instead.</p>",
+            "text": "<p>We were tired of clothes that lasted one season, so we made our own.</p>",
             "style": "body"
           }
         },
-        "button": {
+        "story_button_4": {
           "type": "button",
           "settings": {
             "label": "Shop all products",
-            "link": "/collections/all",
+            "link": "shopify://collections/all",
             "style": "primary"
           }
         }
       },
       "block_order": [
-        "label",
-        "heading",
-        "text",
-        "button"
-      ],
-      "settings": {
-        "black_and_white": false,
-        "caption": "Founded in [YEAR], in [YOUR CITY]",
-        "box_position": "left",
-        "color_scheme": "scheme-1",
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "padding_top_mobile": 0,
-        "padding_bottom_mobile": 32
-      }
+        "story_text_1",
+        "story_heading_2",
+        "story_text_3",
+        "story_button_4"
+      ]
     },
     "numbers": {
       "type": "columns",
+      "settings": {
+        "heading": "By the numbers",
+        "columns_desktop": "4",
+        "columns_mobile": "2"
+      },
       "blocks": {
-        "figure_1": {
+        "numbers_column_1": {
           "type": "_column",
           "settings": {
-            "figure": "[YEAR]",
+            "figure": "2015",
             "heading": "Founded",
-            "text": "<p>Say when and where you started.</p>"
+            "text": "<p>In a small studio in Lisbon.</p>"
           }
         },
-        "figure_2": {
+        "numbers_column_2": {
           "type": "_column",
           "settings": {
-            "figure": "[NUMBER]",
+            "figure": "40,000",
             "heading": "Customers",
-            "text": "<p>Say how many people you have sold to.</p>"
+            "text": "<p>In 40 countries.</p>"
           }
         },
-        "figure_3": {
+        "numbers_column_3": {
           "type": "_column",
           "settings": {
-            "figure": "[NUMBER]",
+            "figure": "86",
             "heading": "Products",
-            "text": "<p>Say how many products you make.</p>"
+            "text": "<p>And no more than we need.</p>"
           }
         },
-        "figure_4": {
+        "numbers_column_4": {
           "type": "_column",
           "settings": {
-            "figure": "[NUMBER]",
+            "figure": "12",
             "heading": "People",
-            "text": "<p>Say how many people work with you.</p>"
+            "text": "<p>Design, making and support.</p>"
           }
         }
       },
       "block_order": [
-        "figure_1",
-        "figure_2",
-        "figure_3",
-        "figure_4"
-      ],
-      "settings": {
-        "heading": "By the numbers.",
-        "columns_desktop": "4",
-        "columns_mobile": "2",
-        "image_shape": "landscape",
-        "black_and_white": false,
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "numbers_column_1",
+        "numbers_column_2",
+        "numbers_column_3",
+        "numbers_column_4"
+      ]
     },
     "standards": {
       "type": "columns",
-      "blocks": {
-        "rule_1": {
-          "type": "_column",
-          "settings": {
-            "heading": "Name the first rule.",
-            "text": "<p>One line on what you never do, and why.</p>"
-          }
-        },
-        "rule_2": {
-          "type": "_column",
-          "settings": {
-            "heading": "Name the second rule.",
-            "text": "<p>One line on a promise you keep to every customer.</p>"
-          }
-        },
-        "rule_3": {
-          "type": "_column",
-          "settings": {
-            "heading": "Name the third rule.",
-            "text": "<p>One line on what customers can count on.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "rule_1",
-        "rule_2",
-        "rule_3"
-      ],
       "settings": {
-        "heading": "What we will not do.",
-        "text": "<p>Three rules you set on day one.</p>",
+        "heading": "What we will not do",
         "columns_desktop": "3",
-        "columns_mobile": "1",
-        "image_shape": "landscape",
-        "black_and_white": false,
-        "color_scheme": "scheme-2",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
-    },
-    "timeline": {
-      "type": "text-with-panel",
+        "image_shape": "portrait",
+        "color_scheme": "scheme-2"
+      },
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "standards_column_1": {
+          "type": "_column",
           "settings": {
-            "heading": "How we got here.",
-            "size": "small"
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "heading": "No fast fashion",
+            "text": "<p>Two collections a year, never more.</p>"
           }
         },
-        "text": {
-          "type": "text",
+        "standards_column_2": {
+          "type": "_column",
           "settings": {
-            "text": "<p>Say how long you have been making products, and what changed on the way.</p>",
-            "style": "large"
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "heading": "No synthetic blends",
+            "text": "<p>Natural fibres only.</p>"
           }
         },
-        "panel": {
-          "type": "panel",
+        "standards_column_3": {
+          "type": "_column",
           "settings": {
-            "heading": "Timeline"
-          },
-          "blocks": {
-            "row_1": {
-              "type": "spec-row",
-              "settings": {
-                "label": "[YEAR]",
-                "value": "The first product"
-              }
-            },
-            "row_2": {
-              "type": "spec-row",
-              "settings": {
-                "label": "[YEAR]",
-                "value": "The first shop opens"
-              }
-            },
-            "row_3": {
-              "type": "spec-row",
-              "settings": {
-                "label": "[YEAR]",
-                "value": "The store goes online"
-              }
-            },
-            "row_4": {
-              "type": "spec-row",
-              "settings": {
-                "label": "[YEAR]",
-                "value": "[YOUR NEXT STEP]"
-              }
-            }
-          },
-          "block_order": [
-            "row_1",
-            "row_2",
-            "row_3",
-            "row_4"
-          ]
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "heading": "No hidden costs",
+            "text": "<p>The price you see is the price you pay.</p>"
+          }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "panel"
-      ],
-      "settings": {
-        "layout": "equal",
-        "panel_position": "right",
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "standards_column_1",
+        "standards_column_2",
+        "standards_column_3"
+      ]
     },
     "press": {
       "type": "press",
+      "settings": {
+        "heading": "As seen in"
+      },
       "blocks": {
-        "publication_1": {
+        "press_publication_1": {
           "type": "_publication",
           "settings": {
-            "name": "Publication",
-            "quote": "A short line from the article."
+            "name": "The Daily Edit",
+            "quote": "The best trousers we tried this year."
           }
         },
-        "publication_2": {
+        "press_publication_2": {
           "type": "_publication",
           "settings": {
-            "name": "Publication",
-            "quote": "Quote what they wrote, word for word."
+            "name": "Style Weekly",
+            "quote": "Simple, well made, fairly priced."
           }
         },
-        "publication_3": {
+        "press_publication_3": {
           "type": "_publication",
           "settings": {
-            "name": "Publication",
-            "quote": "Ten words or fewer read best."
-          }
-        },
-        "publication_4": {
-          "type": "_publication",
-          "settings": {
-            "name": "Publication",
-            "quote": "Link each logo to the article."
+            "name": "North Journal",
+            "quote": "A wardrobe in a few pieces."
           }
         }
       },
       "block_order": [
-        "publication_1",
-        "publication_2",
-        "publication_3",
-        "publication_4"
-      ],
-      "settings": {
-        "heading": "As seen in.",
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "press_publication_1",
+        "press_publication_2",
+        "press_publication_3"
+      ]
     },
     "products": {
       "type": "product-list",
       "settings": {
-        "heading": "Start here.",
-        "products_to_show": 4,
-        "columns_desktop": "4",
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
+        "products": [
+          "alex-twill-pant-navy",
+          "boy-tank",
+          "alverstone-jacket-midnight",
+          "aliam-skirt-mud"
+        ],
+        "heading": "Start here",
+        "columns_desktop": "4"
       }
     }
   },
@@ -294,7 +199,6 @@
     "story",
     "numbers",
     "standards",
-    "timeline",
     "press",
     "products"
   ]

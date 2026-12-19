@@ -1,164 +1,277 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_077.jpg",
+        "box_position": "left"
+      },
       "blocks": {
-        "heading_1": {
+        "hero_heading_1": {
           "type": "heading",
           "settings": {
-            "heading": "Say what your store sells",
-            "size": "extra-large"
+            "heading": "Pieces that last",
+            "size": "large"
           }
         },
-        "text_1": {
+        "hero_text_2": {
           "type": "text",
           "settings": {
-            "text": "<p>One or two lines on who it is for and why they should look around.</p>",
-            "style": "large"
+            "text": "<p>A small range of clothes, made to be worn for years.</p>",
+            "style": "body"
           }
         },
-        "button_1": {
+        "hero_button_3": {
           "type": "button",
           "settings": {
-            "label": "Shop all products",
-            "style": "primary",
-            "link": "/collections/all"
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        },
+        "hero_button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Browse sections",
+            "link": "/pages/sections",
+            "style": "secondary"
           }
         }
       },
       "block_order": [
-        "heading_1",
-        "text_1",
-        "button_1"
-      ],
+        "hero_heading_1",
+        "hero_text_2",
+        "hero_button_3",
+        "hero_button_4"
+      ]
+    },
+    "collections": {
+      "type": "featured-collections",
       "settings": {
-        "black_and_white": false,
-        "color_scheme": "scheme-1",
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "padding_top_mobile": 0,
-        "padding_bottom_mobile": 32
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter"
+        ],
+        "heading": "Shop by collection",
+        "layout": "grid",
+        "name_position": "on-image",
+        "columns_desktop": "4",
+        "picture_shape": "portrait"
       }
     },
     "products": {
       "type": "product-list",
       "settings": {
-        "heading": "Featured products",
-        "products_to_show": 4,
-        "columns_desktop": "4",
-        "color_scheme": "scheme-1",
-        "padding_top": 80,
-        "padding_bottom": 80,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
+        "collections": [
+          "summer",
+          "winter",
+          "luxury-pret"
+        ],
+        "heading": "New this season",
+        "products_to_show": 8,
+        "columns_desktop": "4"
       }
     },
-    "columns": {
-      "type": "columns",
+    "look": {
+      "type": "shop-the-look",
+      "settings": {},
       "blocks": {
-        "column_1": {
-          "type": "_column",
-          "settings": {
-            "heading": "Say what you do",
-            "text": "<p>One short line on what sets your products apart.</p>"
-          }
-        },
-        "column_2": {
-          "type": "_column",
-          "settings": {
-            "heading": "Say how you do it",
-            "text": "<p>One short line on how they are made.</p>"
-          }
-        },
-        "column_3": {
-          "type": "_column",
-          "settings": {
-            "heading": "Say why it matters",
-            "text": "<p>One short line on what customers get from it.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "column_1",
-        "column_2",
-        "column_3"
-      ],
-      "settings": {
-        "color_scheme": "scheme-2",
-        "padding_top": 80,
-        "padding_bottom": 80,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
-    },
-    "collections": {
-      "type": "featured-collections",
-      "settings": {
-        "heading": "Shop by collection",
-        "color_scheme": "scheme-1",
-        "padding_top": 80,
-        "padding_bottom": 80,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
-    },
-    "story": {
-      "type": "text-with-panel",
-      "blocks": {
-        "heading_1": {
+        "look_heading_1": {
           "type": "heading",
           "settings": {
-            "heading": "Tell your story",
-            "size": "large"
+            "heading": "Shop the look",
+            "size": "medium"
           }
         },
-        "text_1": {
-          "type": "text",
+        "look_look_2": {
+          "type": "_look",
           "settings": {
-            "text": "<p>Say who is behind the store, what you care about and what customers can expect when they order.</p>",
-            "style": "large"
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg"
+          },
+          "blocks": {
+            "look_look_2_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "boy-tank",
+                "dot_x": 40,
+                "dot_y": 30
+              }
+            },
+            "look_look_2_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "alex-twill-pant-navy",
+                "dot_x": 55,
+                "dot_y": 70
+              }
+            }
+          },
+          "block_order": [
+            "look_look_2_look_product_1",
+            "look_look_2_look_product_2"
+          ]
+        }
+      },
+      "block_order": [
+        "look_heading_1",
+        "look_look_2"
+      ]
+    },
+    "promise": {
+      "type": "columns",
+      "settings": {
+        "heading": "Our promise",
+        "column_style": "box",
+        "columns_desktop": "3",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "promise_column_1": {
+          "type": "_column",
+          "settings": {
+            "figure": "01",
+            "heading": "Free shipping",
+            "text": "<p>On every order over $50.</p>"
           }
         },
-        "button_1": {
-          "type": "button",
+        "promise_column_2": {
+          "type": "_column",
           "settings": {
-            "label": "Read more",
-            "style": "outline"
+            "figure": "02",
+            "heading": "Easy returns",
+            "text": "<p>Within 30 days, no questions.</p>"
+          }
+        },
+        "promise_column_3": {
+          "type": "_column",
+          "settings": {
+            "figure": "03",
+            "heading": "Free repairs",
+            "text": "<p>For a year after you buy.</p>"
           }
         }
       },
       "block_order": [
-        "heading_1",
-        "text_1",
-        "button_1"
-      ],
-      "settings": {
-        "layout": "equal",
-        "color_scheme": "scheme-1",
-        "padding_top": 80,
-        "padding_bottom": 80,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "promise_column_1",
+        "promise_column_2",
+        "promise_column_3"
+      ]
     },
-    "blog_posts": {
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "image_position": "right"
+      },
+      "blocks": {
+        "story_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our story</p>",
+            "style": "label"
+          }
+        },
+        "story_heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made slowly, worn for years",
+            "size": "medium"
+          }
+        },
+        "story_text_3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>We started with one jacket and a simple idea: fewer, better pieces.</p>",
+            "style": "body"
+          }
+        },
+        "story_story_image_4": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23612.jpg",
+            "caption": "The studio"
+          }
+        },
+        "story_story_image_5": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23624.jpg",
+            "caption": "The first sample"
+          }
+        }
+      },
+      "block_order": [
+        "story_text_1",
+        "story_heading_2",
+        "story_text_3",
+        "story_story_image_4",
+        "story_story_image_5"
+      ]
+    },
+    "reviews": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What customers say"
+      },
+      "blocks": {
+        "reviews_testimonial_1": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "The jacket fits like it was made for me.",
+            "name": "Ana",
+            "detail": "Lisbon"
+          }
+        },
+        "reviews_testimonial_2": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Third year wearing the same trousers.",
+            "name": "Tom",
+            "detail": "Leeds"
+          }
+        },
+        "reviews_testimonial_3": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Returns were easy, and I kept the second size.",
+            "name": "Mina",
+            "detail": "Cairo"
+          }
+        }
+      },
+      "block_order": [
+        "reviews_testimonial_1",
+        "reviews_testimonial_2",
+        "reviews_testimonial_3"
+      ]
+    },
+    "blog": {
       "type": "blog-posts",
       "settings": {
-        "heading": "From the blog",
-        "color_scheme": "scheme-1",
-        "padding_top": 80,
-        "padding_bottom": 80,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
+        "blog": "news",
+        "heading": "From the journal",
+        "posts_to_show": "3"
       }
     }
   },
   "order": [
     "hero",
-    "products",
-    "columns",
     "collections",
+    "products",
+    "look",
+    "promise",
     "story",
-    "blog_posts"
+    "reviews",
+    "blog"
   ]
 }
