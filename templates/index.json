@@ -103,17 +103,16 @@
             "look_look_2_look_product_1": {
               "type": "_look-product",
               "settings": {
-                "product": "boy-tank",
-                "dot_x": 40,
-                "dot_y": 30
+                "product": "alex-twill-pant-sand",
+                "dot_x": 50,
+                "dot_y": 68
               }
             },
             "look_look_2_look_product_2": {
               "type": "_look-product",
               "settings": {
-                "product": "alex-twill-pant-navy",
-                "dot_x": 55,
-                "dot_y": 70
+                "product": "classic-brogue",
+                "show_dot": false
               }
             }
           },
