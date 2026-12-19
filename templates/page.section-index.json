@@ -167,9 +167,9 @@
     "group_3": {
       "type": "columns",
       "settings": {
-        "heading": "Story and detail",
-        "text": "<p>Words and pictures that explain a brand or a product.</p>",
-        "columns_desktop": "3",
+        "heading": "Story",
+        "text": "<p>Words and pictures that tell the story of a brand.</p>",
+        "columns_desktop": "2",
         "columns_mobile": "2",
         "image_shape": "square",
         "color_scheme": "scheme-2"
@@ -198,6 +198,45 @@
         "group_3_column_3": {
           "type": "_column",
           "settings": {
+            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0011.jpg",
+            "heading": "Flip cards",
+            "text": "<p>Cards that turn over.</p>",
+            "link_label": "See it",
+            "link": "/pages/flip-cards"
+          }
+        },
+        "group_3_column_4": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13904.jpg",
+            "heading": "Stat with image",
+            "text": "<p>One big number, with a picture.</p>",
+            "link_label": "See it",
+            "link": "/pages/stat-with-image"
+          }
+        }
+      },
+      "block_order": [
+        "group_3_column_1",
+        "group_3_column_2",
+        "group_3_column_3",
+        "group_3_column_4"
+      ]
+    },
+    "group_4": {
+      "type": "columns",
+      "settings": {
+        "heading": "Product detail",
+        "text": "<p>Ways to explain a product before someone buys it.</p>",
+        "columns_desktop": "3",
+        "columns_mobile": "2",
+        "image_shape": "square",
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "group_4_column_1": {
+          "type": "_column",
+          "settings": {
             "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6035.jpg",
             "heading": "Product details",
             "text": "<p>Rows that open, with pictures.</p>",
@@ -205,7 +244,7 @@
             "link": "/pages/product-details"
           }
         },
-        "group_3_column_4": {
+        "group_4_column_2": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014_10_25_Lana_Look1_0005.jpg",
@@ -215,27 +254,7 @@
             "link": "/pages/product-highlights"
           }
         },
-        "group_3_column_5": {
-          "type": "_column",
-          "settings": {
-            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0011.jpg",
-            "heading": "Flip cards",
-            "text": "<p>Cards that turn over.</p>",
-            "link_label": "See it",
-            "link": "/pages/flip-cards"
-          }
-        },
-        "group_3_column_6": {
-          "type": "_column",
-          "settings": {
-            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13904.jpg",
-            "heading": "Stat with image",
-            "text": "<p>One big number, with a picture.</p>",
-            "link_label": "See it",
-            "link": "/pages/stat-with-image"
-          }
-        },
-        "group_3_column_7": {
+        "group_4_column_3": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16539.jpg",
@@ -245,7 +264,7 @@
             "link": "/pages/columns"
           }
         },
-        "group_3_column_8": {
+        "group_4_column_4": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014_10_11_Lana_Look15_14.jpg",
@@ -255,7 +274,7 @@
             "link": "/pages/comparison-table"
           }
         },
-        "group_3_column_9": {
+        "group_4_column_5": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014-08-25_Matt_Look_019.jpg",
@@ -267,18 +286,14 @@
         }
       },
       "block_order": [
-        "group_3_column_1",
-        "group_3_column_2",
-        "group_3_column_3",
-        "group_3_column_4",
-        "group_3_column_5",
-        "group_3_column_6",
-        "group_3_column_7",
-        "group_3_column_8",
-        "group_3_column_9"
+        "group_4_column_1",
+        "group_4_column_2",
+        "group_4_column_3",
+        "group_4_column_4",
+        "group_4_column_5"
       ]
     },
-    "group_4": {
+    "group_5": {
       "type": "columns",
       "settings": {
         "heading": "Trust and help",
@@ -286,10 +301,10 @@
         "columns_desktop": "2",
         "columns_mobile": "2",
         "image_shape": "square",
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-2"
       },
       "blocks": {
-        "group_4_column_1": {
+        "group_5_column_1": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/Look_29_13152_1709.jpg",
@@ -299,7 +314,7 @@
             "link": "/pages/testimonials"
           }
         },
-        "group_4_column_2": {
+        "group_5_column_2": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2015-03-20_Ashley_Look_15_23569_15495.jpg",
@@ -309,7 +324,7 @@
             "link": "/pages/press"
           }
         },
-        "group_4_column_3": {
+        "group_5_column_3": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014-09-04_Addis_Look_05_34.jpg",
@@ -319,7 +334,7 @@
             "link": "/pages/faq"
           }
         },
-        "group_4_column_4": {
+        "group_5_column_4": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23624.jpg",
@@ -331,13 +346,13 @@
         }
       },
       "block_order": [
-        "group_4_column_1",
-        "group_4_column_2",
-        "group_4_column_3",
-        "group_4_column_4"
+        "group_5_column_1",
+        "group_5_column_2",
+        "group_5_column_3",
+        "group_5_column_4"
       ]
     },
-    "group_5": {
+    "group_6": {
       "type": "columns",
       "settings": {
         "heading": "Build your own",
@@ -345,10 +360,10 @@
         "columns_desktop": "2",
         "columns_mobile": "2",
         "image_shape": "square",
-        "color_scheme": "scheme-2"
+        "color_scheme": "scheme-1"
       },
       "blocks": {
-        "group_5_column_1": {
+        "group_6_column_1": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg",
@@ -358,7 +373,7 @@
             "link": "/pages/custom-section"
           }
         },
-        "group_5_column_2": {
+        "group_6_column_2": {
           "type": "_column",
           "settings": {
             "image": "shopify://shop_images/2014-08-25_Matt_Look_094.jpg",
@@ -370,8 +385,8 @@
         }
       },
       "block_order": [
-        "group_5_column_1",
-        "group_5_column_2"
+        "group_6_column_1",
+        "group_6_column_2"
       ]
     }
   },
@@ -381,6 +396,7 @@
     "group_2",
     "group_3",
     "group_4",
-    "group_5"
+    "group_5",
+    "group_6"
   ]
 }
