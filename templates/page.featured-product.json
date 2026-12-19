@@ -48,7 +48,31 @@
       "settings": {
         "product": "boy-tank",
         "media_layout": "thumbnails"
-      }
+      },
+      "blocks": {
+        "variant_1_title": {
+          "type": "_product-title",
+          "settings": {}
+        },
+        "variant_1_price": {
+          "type": "_product-price",
+          "settings": {}
+        },
+        "variant_1_variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {}
+        },
+        "variant_1_buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "variant_1_title",
+        "variant_1_price",
+        "variant_1_variant_picker",
+        "variant_1_buy_buttons"
+      ]
     },
     "label_2": {
       "type": "custom-section",
@@ -85,7 +109,31 @@
       "settings": {
         "product": "cape-dress-1",
         "media_layout": "carousel"
-      }
+      },
+      "blocks": {
+        "variant_2_title": {
+          "type": "_product-title",
+          "settings": {}
+        },
+        "variant_2_price": {
+          "type": "_product-price",
+          "settings": {}
+        },
+        "variant_2_variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {}
+        },
+        "variant_2_buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "variant_2_title",
+        "variant_2_price",
+        "variant_2_variant_picker",
+        "variant_2_buy_buttons"
+      ]
     },
     "label_3": {
       "type": "custom-section",
@@ -124,7 +172,31 @@
         "media_layout": "columns",
         "media_fit": "fill",
         "color_scheme": "scheme-2"
-      }
+      },
+      "blocks": {
+        "variant_3_title": {
+          "type": "_product-title",
+          "settings": {}
+        },
+        "variant_3_price": {
+          "type": "_product-price",
+          "settings": {}
+        },
+        "variant_3_variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {}
+        },
+        "variant_3_buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "variant_3_title",
+        "variant_3_price",
+        "variant_3_variant_picker",
+        "variant_3_buy_buttons"
+      ]
     }
   },
   "order": [

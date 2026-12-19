@@ -14,6 +14,9 @@ Notes:
 - Shopify also rejects a template or section group that gives a section more blocks than its schema's max_blocks.
   A GitHub-connected theme then silently keeps the old file (or none), so the page falls back to the default
   template; Theme Check passes it.
+- A template section with no blocks, where the section's preset adds some, renders with those parts missing
+  (a featured product with no title, price or buy button). Shopify and Theme Check accept it, so it is a warning:
+  a merchant may have removed them on purpose, a shipped or demo template almost never has.
 """
 
 import os
@@ -40,26 +43,56 @@ def is_locale(path):
     return path.startswith("locales/") or "/locales/" in path.replace("\\", "/")
 
 
-def max_blocks(theme_root, section_type, cache={}):
+def section_schema(theme_root, section_type, cache={}):
     key = (theme_root, section_type)
     if key not in cache:
-        cache[key] = None
+        cache[key] = {}
         path = os.path.join(theme_root, "sections", section_type + ".liquid")
         if os.path.isfile(path):
             m = re.search(r"{%-?\s*schema\s*-?%}(.*?){%-?\s*endschema", open(path, encoding="utf-8").read(), re.S)
             if m:
                 try:
-                    cache[key] = json.loads(m.group(1)).get("max_blocks")
+                    cache[key] = json.loads(m.group(1))
                 except json.JSONDecodeError:
                     pass
     return cache[key]
 
 
-def over_block_limit(path, data):
+def max_blocks(theme_root, section_type):
+    return section_schema(theme_root, section_type).get("max_blocks")
+
+
+def preset_block_count(theme_root, section_type):
+    presets = section_schema(theme_root, section_type).get("presets") or []
+    blocks = presets[0].get("blocks") if presets and isinstance(presets[0], dict) else None
+    return len(blocks) if blocks else 0
+
+
+def theme_root_of(path, data):
     parts = os.path.abspath(path).split(os.sep)
     if len(parts) < 2 or parts[-2] not in ("templates", "sections") or not isinstance(data, dict):
+        return None
+    return os.sep.join(parts[:-2])
+
+
+def empty_but_preset_has_blocks(path, data):
+    theme_root = theme_root_of(path, data)
+    if theme_root is None:
         return []
-    theme_root = os.sep.join(parts[:-2])
+    found = []
+    for key, section in (data.get("sections") or {}).items():
+        if not isinstance(section, dict) or section.get("blocks") or section.get("block_order"):
+            continue
+        n = preset_block_count(theme_root, section.get("type", ""))
+        if n:
+            found.append((key, section["type"], n))
+    return found
+
+
+def over_block_limit(path, data):
+    theme_root = theme_root_of(path, data)
+    if theme_root is None:
+        return []
     found = []
     for key, section in (data.get("sections") or {}).items():
         if not isinstance(section, dict):
@@ -106,6 +139,9 @@ def main(argv):
             print(f"  error  {path}: section '{key}' ({stype}) has {count} blocks, over its max_blocks of {limit}. "
                   "Shopify rejects the file; split the section or remove blocks.")
             failed = True
+        for key, stype, n in empty_but_preset_has_blocks(path, data):
+            print(f"  warn   {path}: section '{key}' ({stype}) has no blocks; its preset adds {n}. "
+                  "It renders with those parts missing. Add them unless the template means it.")
         if is_locale(path):
             n = leaf_count(data)
             if n > LOCALE_KEY_CAP:

@@ -381,6 +381,15 @@ with tempfile.TemporaryDirectory() as d:
     case("json: a template over a section's max_blocks fails", r.returncode == 1 and "max_blocks of 2" in r.stdout, r.stdout.strip()[:80])
     r = run_tpl(2)
     case("json: a template at a section's max_blocks passes", r.returncode == 0 and not r.stdout.strip(), r.stdout.strip()[:80])
+    open(os.path.join(d, "sections", "card.liquid"), "w").write('{% schema %}{"name": "Card", "presets": [{"name": "Card", "blocks": [{"type": "_title"}, {"type": "_price"}]}]}{% endschema %}')
+    p = os.path.join(d, "templates", "page.y.json")
+    open(p, "w").write(json.dumps({"sections": {"c": {"type": "card", "settings": {}}}, "order": ["c"]}))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "check-json.py"), p], capture_output=True, text=True)
+    case("json: a template section with no blocks, whose preset has some, warns and passes",
+         r.returncode == 0 and "preset adds 2" in r.stdout, r.stdout.strip()[:80])
+    open(p, "w").write(json.dumps({"sections": {"c": {"type": "card", "blocks": {"t": {"type": "_title"}}, "block_order": ["t"]}}, "order": ["c"]}))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "check-json.py"), p], capture_output=True, text=True)
+    case("json: a template section with its own blocks is silent", r.returncode == 0 and not r.stdout.strip(), r.stdout.strip()[:80])
 
 # ---------------------------------------------------------------------------
 # compare.py, live-parity.py — the verify tools (need Pillow)
