@@ -368,6 +368,20 @@ with tempfile.TemporaryDirectory() as d:
     case("json: a trailing comma warns with a line number and passes",
          r.returncode == 0 and ":1 trailing comma" in r.stdout, r.stdout.strip()[:80])
 
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(os.path.join(d, "sections"))
+    os.makedirs(os.path.join(d, "templates"))
+    open(os.path.join(d, "sections", "row.liquid"), "w").write('{% schema %}{"name": "Row", "max_blocks": 2}{% endschema %}')
+    def run_tpl(n):
+        p = os.path.join(d, "templates", "page.x.json")
+        ids = [f"b{i}" for i in range(n)]
+        open(p, "w").write(json.dumps({"sections": {"r": {"type": "row", "blocks": {i: {"type": "text"} for i in ids}, "block_order": ids}}, "order": ["r"]}))
+        return subprocess.run([sys.executable, os.path.join(HERE, "check-json.py"), p], capture_output=True, text=True)
+    r = run_tpl(3)
+    case("json: a template over a section's max_blocks fails", r.returncode == 1 and "max_blocks of 2" in r.stdout, r.stdout.strip()[:80])
+    r = run_tpl(2)
+    case("json: a template at a section's max_blocks passes", r.returncode == 0 and not r.stdout.strip(), r.stdout.strip()[:80])
+
 # ---------------------------------------------------------------------------
 # compare.py, live-parity.py — the verify tools (need Pillow)
 # ---------------------------------------------------------------------------
