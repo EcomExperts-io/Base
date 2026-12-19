@@ -1,0 +1,139 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Thumbnails</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Media layout, thumbnails.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "featured-product",
+      "settings": {
+        "product": "boy-tank",
+        "media_layout": "thumbnails"
+      }
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Carousel</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Media layout, carousel.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "featured-product",
+      "settings": {
+        "product": "cape-dress-1",
+        "media_layout": "carousel"
+      }
+    },
+    "label_3": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_3_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Columns, fill</p>",
+            "style": "label"
+          }
+        },
+        "label_3_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Media layout, columns. Media fit, fill.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_3_text_1",
+        "label_3_text_2"
+      ]
+    },
+    "variant_3": {
+      "type": "featured-product",
+      "settings": {
+        "product": "aliam-skirt-mud",
+        "media_layout": "columns",
+        "media_fit": "fill",
+        "color_scheme": "scheme-2"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2",
+    "label_3",
+    "variant_3"
+  ]
+}

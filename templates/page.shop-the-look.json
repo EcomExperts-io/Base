@@ -1,121 +1,228 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "shop_the_look": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "heading": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Two looks, with numbered dots</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Each look: a picture, its products, and a dot on the picture for each.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "shop-the-look",
+      "settings": {},
+      "blocks": {
+        "variant_1_heading_1": {
           "type": "heading",
           "settings": {
             "heading": "Shop the look",
-            "size": "large"
+            "size": "medium"
           }
         },
-        "button": {
-          "type": "button",
+        "variant_1_text_2": {
+          "type": "text",
           "settings": {
-            "label": "View all",
-            "link": "",
-            "style": "outline"
+            "text": "<p>Everything in the picture, in one place.</p>",
+            "style": "body"
           }
         },
-        "look_1": {
+        "variant_1_look_3": {
           "type": "_look",
           "settings": {
-            "image": ""
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg"
           },
           "blocks": {
-            "p1": {
+            "variant_1_look_3_look_product_1": {
               "type": "_look-product",
               "settings": {
-                "product": "",
-                "show_dot": true,
-                "dot_x": 30,
-                "dot_y": 35
-              }
-            },
-            "p2": {
-              "type": "_look-product",
-              "settings": {
-                "product": "",
-                "show_dot": true,
-                "dot_x": 62,
-                "dot_y": 58
-              }
-            },
-            "p3": {
-              "type": "_look-product",
-              "settings": {
-                "product": "",
-                "show_dot": false,
-                "dot_x": 50,
-                "dot_y": 50
-              }
-            },
-            "p4": {
-              "type": "_look-product",
-              "settings": {
-                "product": "",
-                "show_dot": true,
-                "dot_x": 78,
-                "dot_y": 80
-              }
-            }
-          },
-          "block_order": [
-            "p1",
-            "p2",
-            "p3",
-            "p4"
-          ]
-        },
-        "look_2": {
-          "type": "_look",
-          "settings": {
-            "image": ""
-          },
-          "blocks": {
-            "p1": {
-              "type": "_look-product",
-              "settings": {
-                "product": "",
+                "product": "boy-tank",
                 "show_dot": true,
                 "dot_x": 40,
                 "dot_y": 30
               }
             },
-            "p2": {
+            "variant_1_look_3_look_product_2": {
               "type": "_look-product",
               "settings": {
-                "product": "",
+                "product": "alex-twill-pant-navy",
                 "show_dot": true,
                 "dot_x": 55,
                 "dot_y": 70
               }
+            },
+            "variant_1_look_3_look_product_3": {
+              "type": "_look-product",
+              "settings": {
+                "product": "classic-brogue",
+                "show_dot": false
+              }
             }
           },
           "block_order": [
-            "p1",
-            "p2"
+            "variant_1_look_3_look_product_1",
+            "variant_1_look_3_look_product_2",
+            "variant_1_look_3_look_product_3"
+          ]
+        },
+        "variant_1_look_4": {
+          "type": "_look",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16539.jpg"
+          },
+          "blocks": {
+            "variant_1_look_4_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "aliam-skirt-mud",
+                "show_dot": true,
+                "dot_x": 45,
+                "dot_y": 60
+              }
+            },
+            "variant_1_look_4_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "acb-top-in-chipped-brick",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 25
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_look_4_look_product_1",
+            "variant_1_look_4_look_product_2"
           ]
         }
       },
       "block_order": [
-        "heading",
-        "button",
-        "look_1",
-        "look_2"
-      ],
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_look_3",
+        "variant_1_look_4"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
       "settings": {
-        "show_vendor": false,
-        "color_scheme": "scheme-1",
-        "padding_top": 48,
-        "padding_bottom": 48,
-        "padding_top_mobile": 32,
-        "padding_bottom_mobile": 32
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
       },
-      "type": "shop-the-look"
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>With the vendor</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Show vendor, on.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "shop-the-look",
+      "settings": {
+        "show_vendor": true,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Weekend look",
+            "size": "medium"
+          }
+        },
+        "variant_2_look_2": {
+          "type": "_look",
+          "settings": {
+            "image": "shopify://shop_images/2014-09-04_Addis_Look_05_34.jpg"
+          },
+          "blocks": {
+            "variant_2_look_2_look_product_1": {
+              "type": "_look-product",
+              "settings": {
+                "product": "peasant-top-in-pale-pink",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 35
+              }
+            },
+            "variant_2_look_2_look_product_2": {
+              "type": "_look-product",
+              "settings": {
+                "product": "aura-library-skirt",
+                "show_dot": true,
+                "dot_x": 50,
+                "dot_y": 75
+              }
+            }
+          },
+          "block_order": [
+            "variant_2_look_2_look_product_1",
+            "variant_2_look_2_look_product_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_look_2"
+      ]
     }
   },
   "order": [
-    "shop_the_look"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

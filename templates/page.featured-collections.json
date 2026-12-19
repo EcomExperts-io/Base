@@ -1,0 +1,210 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Grid, names below</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Layout, grid. Name, below. Portrait pictures.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "featured-collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer"
+        ],
+        "heading": "Shop by collection",
+        "layout": "grid",
+        "name_position": "below",
+        "columns_desktop": "3",
+        "picture_shape": "portrait"
+      }
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Grid, names on the picture</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Layout, grid. Name, on the picture. Square pictures, 4 columns.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "featured-collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter"
+        ],
+        "heading": "Shop by season",
+        "layout": "grid",
+        "name_position": "on-image",
+        "columns_desktop": "4",
+        "picture_shape": "square"
+      }
+    },
+    "label_3": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_3_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Carousel</p>",
+            "style": "label"
+          }
+        },
+        "label_3_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Layout, carousel. Moves sideways with scroll snap.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_3_text_1",
+        "label_3_text_2"
+      ]
+    },
+    "variant_3": {
+      "type": "featured-collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer",
+          "winter",
+          "spring"
+        ],
+        "heading": "Every collection",
+        "layout": "carousel",
+        "name_position": "below",
+        "columns_desktop": "3",
+        "picture_shape": "landscape"
+      }
+    },
+    "label_4": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_4_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Black and white</p>",
+            "style": "label"
+          }
+        },
+        "label_4_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Black and white, on.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_4_text_1",
+        "label_4_text_2"
+      ]
+    },
+    "variant_4": {
+      "type": "featured-collections",
+      "settings": {
+        "collections": [
+          "luxury-pret",
+          "mid-season",
+          "summer"
+        ],
+        "heading": "In black and white",
+        "black_and_white": true,
+        "columns_desktop": "3",
+        "show_view_all": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2",
+    "label_3",
+    "variant_3",
+    "label_4",
+    "variant_4"
+  ]
+}

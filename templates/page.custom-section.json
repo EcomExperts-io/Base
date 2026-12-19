@@ -1,0 +1,83 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>A section built from blocks</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Add any theme block: heading, text, button, rich text, newsletter and more.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "narrow"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Join the list",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>New pieces and stories, once a month.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_newsletter_3": {
+          "type": "newsletter",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_newsletter_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1"
+  ]
+}

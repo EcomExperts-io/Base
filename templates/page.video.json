@@ -1,0 +1,89 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>A YouTube video with a cover picture</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Video URL, cover image, box on the left. Plays when clicked.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "video",
+      "settings": {
+        "cover_image": "shopify://shop_images/2015-04-03_Jake_Look_21_30827_18268.jpg",
+        "autoplay": false,
+        "box_position": "left"
+      },
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Behind the collection",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>How the season came together.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the collection",
+            "link": "shopify://collections/luxury-pret",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_button_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1"
+  ]
+}

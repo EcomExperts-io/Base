@@ -1,65 +1,172 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "banner_with_collections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "The new season",
-            "size": "extra-large"
-          }
-        },
-        "text": {
+        "label_1_text_1": {
           "type": "text",
           "settings": {
-            "text": "<p>Lighter formulas, new flavours and two sets made for the summer.</p>"
+            "text": "<p>Box on the left, two collections</p>",
+            "style": "label"
           }
         },
-        "button": {
-          "type": "button",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "label": "Shop the season",
-            "link": "",
-            "style": "primary"
-          }
-        },
-        "c1": {
-          "type": "_collection-card",
-          "settings": {
-            "collection": "",
-            "image": "",
-            "heading": ""
-          }
-        },
-        "c2": {
-          "type": "_collection-card",
-          "settings": {
-            "collection": "",
-            "image": "",
-            "heading": "Daily capsules"
+            "text": "<p>Setting: Box position, left.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "button",
-        "c1",
-        "c2"
-      ],
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "banner-with-collections",
       "settings": {
-        "image": "",
-        "box_position": "left",
-        "color_scheme": "scheme-1",
-        "padding_top": 24,
-        "padding_bottom": 48,
-        "padding_top_mobile": 16,
-        "padding_bottom_mobile": 32
+        "image": "shopify://shop_images/2014-10-18_Lana_Look_01_05.jpg",
+        "box_position": "left"
       },
-      "type": "banner-with-collections"
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Dressed for the season",
+            "size": "large"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Two edits, chosen for now.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        },
+        "variant_1_collection_card_4": {
+          "type": "_collection-card",
+          "settings": {
+            "collection": "summer",
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg"
+          }
+        },
+        "variant_1_collection_card_5": {
+          "type": "_collection-card",
+          "settings": {
+            "collection": "winter",
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_button_3",
+        "variant_1_collection_card_4",
+        "variant_1_collection_card_5"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Box on the right, one collection</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Box position, right. One collection card.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "banner-with-collections",
+      "settings": {
+        "image": "shopify://shop_images/2014-08-25_Matt_Look_077.jpg",
+        "box_position": "right"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Luxury prêt",
+            "size": "medium"
+          }
+        },
+        "variant_2_button_2": {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "link": "shopify://collections/luxury-pret",
+            "style": "secondary"
+          }
+        },
+        "variant_2_collection_card_3": {
+          "type": "_collection-card",
+          "settings": {
+            "collection": "luxury-pret",
+            "heading": "The prêt edit"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_button_2",
+        "variant_2_collection_card_3"
+      ]
     }
   },
   "order": [
-    "banner_with_collections"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

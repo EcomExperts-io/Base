@@ -1,0 +1,273 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Three slides, turned by hand</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Autoplay, off.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "slideshow",
+      "settings": {
+        "autoplay": false
+      },
+      "blocks": {
+        "variant_1_slide_1": {
+          "type": "_slide",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_25_Lana_Look1_0009.jpg",
+            "box_position": "left"
+          },
+          "blocks": {
+            "variant_1_slide_1_text_1": {
+              "type": "text",
+              "settings": {
+                "text": "<p>New in</p>",
+                "style": "label"
+              }
+            },
+            "variant_1_slide_1_heading_2": {
+              "type": "heading",
+              "settings": {
+                "heading": "Luxury prêt",
+                "size": "large"
+              }
+            },
+            "variant_1_slide_1_text_3": {
+              "type": "text",
+              "settings": {
+                "text": "<p>A short edit of pieces that last.</p>",
+                "style": "body"
+              }
+            },
+            "variant_1_slide_1_button_4": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/luxury-pret",
+                "style": "primary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_slide_1_text_1",
+            "variant_1_slide_1_heading_2",
+            "variant_1_slide_1_text_3",
+            "variant_1_slide_1_button_4"
+          ]
+        },
+        "variant_1_slide_2": {
+          "type": "_slide",
+          "settings": {
+            "image": "shopify://shop_images/2014_10_11_Lana_Look15_14.jpg",
+            "box_position": "right"
+          },
+          "blocks": {
+            "variant_1_slide_2_text_1": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Season</p>",
+                "style": "label"
+              }
+            },
+            "variant_1_slide_2_heading_2": {
+              "type": "heading",
+              "settings": {
+                "heading": "Mid-season",
+                "size": "large"
+              }
+            },
+            "variant_1_slide_2_button_3": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/mid-season",
+                "style": "primary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_slide_2_text_1",
+            "variant_1_slide_2_heading_2",
+            "variant_1_slide_2_button_3"
+          ]
+        },
+        "variant_1_slide_3": {
+          "type": "_slide",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_019.jpg",
+            "box_position": "left",
+            "black_and_white": true
+          },
+          "blocks": {
+            "variant_1_slide_3_heading_1": {
+              "type": "heading",
+              "settings": {
+                "heading": "Winter layers",
+                "size": "large"
+              }
+            },
+            "variant_1_slide_3_button_2": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/winter",
+                "style": "secondary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_1_slide_3_heading_1",
+            "variant_1_slide_3_button_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_1_slide_1",
+        "variant_1_slide_2",
+        "variant_1_slide_3"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Autoplay</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Autoplay, on, every 6 seconds.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "slideshow",
+      "settings": {
+        "autoplay": true,
+        "autoplay_speed": 6
+      },
+      "blocks": {
+        "variant_2_slide_1": {
+          "type": "_slide",
+          "settings": {
+            "image": "shopify://shop_images/Look_29_13152_1709.jpg"
+          },
+          "blocks": {
+            "variant_2_slide_1_heading_1": {
+              "type": "heading",
+              "settings": {
+                "heading": "Summer",
+                "size": "large"
+              }
+            },
+            "variant_2_slide_1_button_2": {
+              "type": "button",
+              "settings": {
+                "label": "Shop summer",
+                "link": "shopify://collections/summer",
+                "style": "primary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_2_slide_1_heading_1",
+            "variant_2_slide_1_button_2"
+          ]
+        },
+        "variant_2_slide_2": {
+          "type": "_slide",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-20_Ashley_Look_15_23569_15495.jpg"
+          },
+          "blocks": {
+            "variant_2_slide_2_heading_1": {
+              "type": "heading",
+              "settings": {
+                "heading": "Spring",
+                "size": "large"
+              }
+            },
+            "variant_2_slide_2_button_2": {
+              "type": "button",
+              "settings": {
+                "label": "Shop spring",
+                "link": "shopify://collections/spring",
+                "style": "primary"
+              }
+            }
+          },
+          "block_order": [
+            "variant_2_slide_2_heading_1",
+            "variant_2_slide_2_button_2"
+          ]
+        }
+      },
+      "block_order": [
+        "variant_2_slide_1",
+        "variant_2_slide_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
+  ]
+}

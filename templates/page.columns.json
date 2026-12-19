@@ -1,0 +1,251 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Lines, with pictures</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Settings: Column style, line. Image size, full. 3 columns.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "columns",
+      "settings": {
+        "heading": "Why shop with us",
+        "column_style": "line",
+        "image_size": "full",
+        "image_shape": "portrait"
+      },
+      "blocks": {
+        "variant_1_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_01.jpg",
+            "heading": "Free shipping",
+            "text": "<p>On every order over $50.</p>",
+            "link_label": "Learn more",
+            "link": "shopify://pages/faq"
+          }
+        },
+        "variant_1_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014_11_3_Addis_Look14_02.jpg",
+            "heading": "Easy returns",
+            "text": "<p>Within 30 days, no questions.</p>",
+            "link_label": "Learn more",
+            "link": "shopify://pages/faq"
+          }
+        },
+        "variant_1_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_090.jpg",
+            "heading": "Free repairs",
+            "text": "<p>For a year after you buy.</p>",
+            "link_label": "Learn more",
+            "link": "shopify://pages/faq"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_column_1",
+        "variant_1_column_2",
+        "variant_1_column_3"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Boxes</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Column style, box. 4 columns, 2 on mobile.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "columns",
+      "settings": {
+        "heading": "How it works",
+        "column_style": "box",
+        "columns_desktop": "4",
+        "columns_mobile": "2"
+      },
+      "blocks": {
+        "variant_2_column_1": {
+          "type": "_column",
+          "settings": {
+            "figure": "01",
+            "heading": "Free shipping",
+            "text": "<p>On every order over $50.</p>"
+          }
+        },
+        "variant_2_column_2": {
+          "type": "_column",
+          "settings": {
+            "figure": "02",
+            "heading": "Easy returns",
+            "text": "<p>Within 30 days, no questions.</p>"
+          }
+        },
+        "variant_2_column_3": {
+          "type": "_column",
+          "settings": {
+            "figure": "03",
+            "heading": "Free repairs",
+            "text": "<p>For a year after you buy.</p>"
+          }
+        },
+        "variant_2_column_4": {
+          "type": "_column",
+          "settings": {
+            "figure": "04",
+            "heading": "Small batches",
+            "text": "<p>Nothing made to sit in a warehouse.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_column_1",
+        "variant_2_column_2",
+        "variant_2_column_3",
+        "variant_2_column_4"
+      ]
+    },
+    "label_3": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_3_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Small pictures, as icons</p>",
+            "style": "label"
+          }
+        },
+        "label_3_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image size, icon.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_3_text_1",
+        "label_3_text_2"
+      ]
+    },
+    "variant_3": {
+      "type": "columns",
+      "settings": {
+        "heading": "The essentials",
+        "image_size": "icon",
+        "image_shape": "square",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_3_column_1": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-15_Lana_Look_40_23201_13907.jpg",
+            "heading": "Free shipping",
+            "text": "<p>On every order over $50.</p>"
+          }
+        },
+        "variant_3_column_2": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16536.jpg",
+            "heading": "Easy returns",
+            "text": "<p>Within 30 days, no questions.</p>"
+          }
+        },
+        "variant_3_column_3": {
+          "type": "_column",
+          "settings": {
+            "image": "shopify://shop_images/2015-03-30_Jake_Look_16_20656_16539.jpg",
+            "heading": "Free repairs",
+            "text": "<p>For a year after you buy.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_3_column_1",
+        "variant_3_column_2",
+        "variant_3_column_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2",
+    "label_3",
+    "variant_3"
+  ]
+}

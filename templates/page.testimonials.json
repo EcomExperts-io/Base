@@ -1,0 +1,152 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Three columns</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: 3 columns.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What customers say",
+        "columns_desktop": "3"
+      },
+      "blocks": {
+        "variant_1_testimonial_1": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "The jacket fits like it was made for me.",
+            "name": "Ana",
+            "detail": "Lisbon"
+          }
+        },
+        "variant_1_testimonial_2": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Third year wearing the same trousers.",
+            "name": "Tom",
+            "detail": "Leeds"
+          }
+        },
+        "variant_1_testimonial_3": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Returns were easy, and I kept the second size.",
+            "name": "Mina",
+            "detail": "Cairo"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_testimonial_1",
+        "variant_1_testimonial_2",
+        "variant_1_testimonial_3"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Two columns</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: 2 columns.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "Reviews",
+        "columns_desktop": "2",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_testimonial_1": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "The jacket fits like it was made for me.",
+            "name": "Ana",
+            "detail": "Lisbon"
+          }
+        },
+        "variant_2_testimonial_2": {
+          "type": "_testimonial",
+          "settings": {
+            "quote": "Third year wearing the same trousers.",
+            "name": "Tom",
+            "detail": "Leeds"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_testimonial_1",
+        "variant_2_testimonial_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
+  ]
+}

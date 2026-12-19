@@ -1,0 +1,110 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Three columns</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Each row: a label and a yes, no or text in each column.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "comparison-table",
+      "settings": {
+        "heading": "How we compare",
+        "text": "<p>Our pieces next to fast fashion and other brands.</p>",
+        "column_1": "Us",
+        "column_2": "Fast fashion",
+        "column_3": "Other brands"
+      },
+      "blocks": {
+        "variant_1_comparison_row_1": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Natural fibres",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "text",
+            "text_3": "Some"
+          }
+        },
+        "variant_1_comparison_row_2": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Free repairs",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "no",
+            "text_3": ""
+          }
+        },
+        "variant_1_comparison_row_3": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Made in small batches",
+            "value_1": "yes",
+            "value_2": "no",
+            "value_3": "yes",
+            "text_3": ""
+          }
+        },
+        "variant_1_comparison_row_4": {
+          "type": "_comparison-row",
+          "settings": {
+            "label": "Free returns",
+            "value_1": "yes",
+            "value_2": "yes",
+            "value_3": "text",
+            "text_3": "14 days"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_comparison_row_1",
+        "variant_1_comparison_row_2",
+        "variant_1_comparison_row_3",
+        "variant_1_comparison_row_4"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1"
+  ]
+}

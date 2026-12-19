@@ -1,198 +1,185 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "page",
       "settings": {}
     },
-    "faq": {
-      "type": "faq",
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "topic_1": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Questions in topics</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Show topics, on. Each topic is a heading block; the rows after it belong to it.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "faq",
+      "settings": {
+        "heading": "Frequently asked questions",
+        "show_topics": true
+      },
+      "blocks": {
+        "variant_1_faq_topic_1": {
           "type": "_faq-topic",
           "settings": {
-            "heading": "Orders and shipping"
+            "heading": "Shipping"
           }
         },
-        "question_1_1": {
+        "variant_1_collapsible_row_2": {
           "type": "collapsible-row",
           "settings": {
-            "heading": "When will my order ship?",
-            "content": "<p>Say by what time an order must be placed to leave the same day, and when customers get a tracking link.</p>",
-            "open": false
+            "heading": "How long does shipping take?",
+            "content": "<p>Two to five working days.</p>"
           }
         },
-        "question_1_2": {
+        "variant_1_collapsible_row_3": {
           "type": "collapsible-row",
           "settings": {
-            "heading": "Do you ship outside the country?",
-            "content": "<p>List the countries you ship to, and say whether duties and taxes are paid at checkout.</p>",
-            "open": false
+            "heading": "Do you ship abroad?",
+            "content": "<p>Yes, to 40 countries.</p>"
           }
         },
-        "question_1_3": {
-          "type": "collapsible-row",
-          "settings": {
-            "heading": "Can I change my order?",
-            "content": "<p>Say how soon after ordering customers can still change an order, and how to ask.</p>",
-            "open": false
-          }
-        },
-        "topic_2": {
-          "type": "_faq-topic",
-          "settings": {
-            "heading": "Products"
-          }
-        },
-        "question_2_1": {
-          "type": "collapsible-row",
-          "settings": {
-            "heading": "Where do I find a product's details?",
-            "content": "<p>Point customers to the description and details on each product page.</p>",
-            "open": false
-          }
-        },
-        "question_2_2": {
-          "type": "collapsible-row",
-          "settings": {
-            "heading": "How do I pick the right size?",
-            "content": "<p>Say how to choose between sizes or versions, and where customers can ask if they are unsure.</p>",
-            "open": false
-          }
-        },
-        "question_2_3": {
-          "type": "collapsible-row",
-          "settings": {
-            "heading": "How do I care for my product?",
-            "content": "<p>Say how to clean, store or look after what you sell.</p>",
-            "open": false
-          }
-        },
-        "topic_3": {
+        "variant_1_faq_topic_4": {
           "type": "_faq-topic",
           "settings": {
             "heading": "Returns"
           }
         },
-        "question_3_1": {
+        "variant_1_collapsible_row_5": {
           "type": "collapsible-row",
           "settings": {
-            "heading": "Can I return an opened product?",
-            "content": "<p>Say whether opened products can come back, and what you do when something went wrong.</p>",
-            "open": false
+            "heading": "How do I return an order?",
+            "content": "<p>Start a return from your account within 30 days.</p>"
           }
         },
-        "question_3_2": {
+        "variant_1_collapsible_row_6": {
           "type": "collapsible-row",
           "settings": {
-            "heading": "How long do refunds take?",
-            "content": "<p>Say when a refund is sent, and that banks may take a few more days.</p>",
-            "open": false
+            "heading": "Are returns free?",
+            "content": "<p>Yes, in the same country.</p>"
           }
         }
       },
       "block_order": [
-        "topic_1",
-        "question_1_1",
-        "question_1_2",
-        "question_1_3",
-        "topic_2",
-        "question_2_1",
-        "question_2_2",
-        "question_2_3",
-        "topic_3",
-        "question_3_1",
-        "question_3_2"
-      ],
-      "settings": {
-        "heading": "",
-        "show_topics": true,
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "variant_1_faq_topic_1",
+        "variant_1_collapsible_row_2",
+        "variant_1_collapsible_row_3",
+        "variant_1_faq_topic_4",
+        "variant_1_collapsible_row_5",
+        "variant_1_collapsible_row_6"
+      ]
     },
-    "contact": {
-      "type": "text-with-panel",
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Still stuck?",
-            "size": "small"
-          }
-        },
-        "text": {
+        "label_2_text_1": {
           "type": "text",
           "settings": {
-            "text": "<p>Say who reads the messages and how soon they reply.</p>",
-            "style": "large"
+            "text": "<p>Without topics</p>",
+            "style": "label"
           }
         },
-        "panel": {
-          "type": "panel",
+        "label_2_text_2": {
+          "type": "text",
           "settings": {
-            "heading": "Write to us"
-          },
-          "blocks": {
-            "row_1": {
-              "type": "spec-row",
-              "settings": {
-                "label": "Email",
-                "value": "[YOUR EMAIL]"
-              }
-            },
-            "row_2": {
-              "type": "spec-row",
-              "settings": {
-                "label": "Hours",
-                "value": "[YOUR HOURS]"
-              }
-            },
-            "row_3": {
-              "type": "spec-row",
-              "settings": {
-                "label": "Replies",
-                "value": "Within two working days"
-              }
-            },
-            "button": {
-              "type": "button",
-              "settings": {
-                "label": "Contact us",
-                "link": "/pages/contact",
-                "style": "primary"
-              }
-            }
-          },
-          "block_order": [
-            "row_1",
-            "row_2",
-            "row_3",
-            "button"
-          ]
+            "text": "<p>Setting: Show topics, off.</p>",
+            "style": "body"
+          }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "panel"
-      ],
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "faq",
       "settings": {
-        "layout": "equal",
-        "panel_position": "right",
-        "color_scheme": "scheme-2",
-        "padding_top": 72,
-        "padding_bottom": 72,
-        "padding_top_mobile": 48,
-        "padding_bottom_mobile": 48
-      }
+        "heading": "Quick answers",
+        "show_topics": false,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_collapsible_row_1": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How long does shipping take?",
+            "content": "<p>Two to five working days.</p>"
+          }
+        },
+        "variant_2_collapsible_row_2": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Do you ship abroad?",
+            "content": "<p>Yes, to 40 countries.</p>"
+          }
+        },
+        "variant_2_collapsible_row_3": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "How do I return an order?",
+            "content": "<p>Start a return from your account within 30 days.</p>"
+          }
+        },
+        "variant_2_collapsible_row_4": {
+          "type": "collapsible-row",
+          "settings": {
+            "heading": "Are returns free?",
+            "content": "<p>Yes, in the same country.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_collapsible_row_1",
+        "variant_2_collapsible_row_2",
+        "variant_2_collapsible_row_3",
+        "variant_2_collapsible_row_4"
+      ]
     }
   },
   "order": [
     "main",
-    "faq",
-    "contact"
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

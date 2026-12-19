@@ -1,24 +1,177 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "brand_story": {
-      "type": "brand-story",
-      "blocks": {
-        "heading": { "type": "heading", "settings": { "heading": "Made in small batches", "size": "large" } },
-        "text": { "type": "text", "settings": { "text": "<p>We started in a kitchen with one recipe and a lot of questions. Every product still goes through the same three people before it ships.</p>" } },
-        "button": { "type": "button", "settings": { "label": "Our story", "link": "", "style": "primary" } },
-        "image_1": { "type": "_story-image", "settings": { "caption": "The workshop" } },
-        "image_2": { "type": "_story-image", "settings": { "caption": "The team" } }
-      },
-      "block_order": ["heading", "text", "button", "image_1", "image_2"],
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
       "settings": {
-        "image_position": "right",
-        "color_scheme": "scheme-1",
-        "padding_top": 48,
-        "padding_bottom": 48,
-        "padding_top_mobile": 32,
-        "padding_bottom_mobile": 32
-      }
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Pictures on the right</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, right. Two captioned pictures.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "brand-story",
+      "settings": {
+        "image_position": "right"
+      },
+      "blocks": {
+        "variant_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our story</p>",
+            "style": "label"
+          }
+        },
+        "variant_1_heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made slowly, worn for years",
+            "size": "large"
+          }
+        },
+        "variant_1_text_3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>We started with one jacket and a simple idea: fewer, better pieces.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Contact us",
+            "link": "shopify://pages/contact",
+            "style": "secondary"
+          }
+        },
+        "variant_1_story_image_5": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23612.jpg",
+            "caption": "The studio"
+          }
+        },
+        "variant_1_story_image_6": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2015-06-11-Ashley_Look10_50102_23624.jpg",
+            "caption": "The first sample"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_text_1",
+        "variant_1_heading_2",
+        "variant_1_text_3",
+        "variant_1_button_4",
+        "variant_1_story_image_5",
+        "variant_1_story_image_6"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, left. One picture.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "brand-story",
+      "settings": {
+        "image_position": "left",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Small batches",
+            "size": "medium"
+          }
+        },
+        "variant_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every piece is made in small runs, so nothing goes to waste.</p>",
+            "style": "body"
+          }
+        },
+        "variant_2_story_image_3": {
+          "type": "_story-image",
+          "settings": {
+            "image": "shopify://shop_images/2014-08-25_Matt_Look_089.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_text_2",
+        "variant_2_story_image_3"
+      ]
     }
   },
-  "order": ["brand_story"]
+  "order": [
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
+  ]
 }

@@ -1,71 +1,189 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "product_highlights": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
       "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Why it stands out",
-            "size": "large"
-          }
-        },
-        "text": {
+        "label_1_text_1": {
           "type": "text",
           "settings": {
-            "text": "<p>Built to last, and backed for the long run.</p>"
+            "text": "<p>Picture on the right</p>",
+            "style": "label"
           }
         },
-        "h1": {
-          "type": "_highlight",
+        "label_1_text_2": {
+          "type": "text",
           "settings": {
-            "icon": "",
-            "text": "Free returns for 60 days"
-          }
-        },
-        "h2": {
-          "type": "_highlight",
-          "settings": {
-            "icon": "",
-            "text": "Made from recycled materials"
-          }
-        },
-        "h3": {
-          "type": "_highlight",
-          "settings": {
-            "icon": "",
-            "text": "Two-year warranty"
-          }
-        },
-        "button": {
-          "type": "button",
-          "settings": {
-            "label": "Shop now",
-            "link": "",
-            "style": "primary"
+            "text": "<p>Setting: Image position, right.</p>",
+            "style": "body"
           }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "h1",
-        "h2",
-        "h3",
-        "button"
-      ],
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "product-highlights",
       "settings": {
-        "image": "",
-        "image_position": "right",
-        "color_scheme": "scheme-1",
-        "padding_top": 48,
-        "padding_bottom": 48,
-        "padding_top_mobile": 32,
-        "padding_bottom_mobile": 32
+        "image": "shopify://shop_images/2015-02-19_Ashley_Look_34_20818_6035.jpg",
+        "image_position": "right"
       },
-      "type": "product-highlights"
+      "blocks": {
+        "variant_1_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Why it lasts",
+            "size": "medium"
+          }
+        },
+        "variant_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Four things we never cut corners on.</p>",
+            "style": "body"
+          }
+        },
+        "variant_1_button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the collection",
+            "link": "shopify://collections/luxury-pret",
+            "style": "primary"
+          }
+        },
+        "variant_1_highlight_4": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Natural fibres"
+          }
+        },
+        "variant_1_highlight_5": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Reinforced seams"
+          }
+        },
+        "variant_1_highlight_6": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Made in small batches"
+          }
+        },
+        "variant_1_highlight_7": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Free repairs for a year"
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_heading_1",
+        "variant_1_text_2",
+        "variant_1_button_3",
+        "variant_1_highlight_4",
+        "variant_1_highlight_5",
+        "variant_1_highlight_6",
+        "variant_1_highlight_7"
+      ]
+    },
+    "label_2": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_2_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Picture on the left</p>",
+            "style": "label"
+          }
+        },
+        "label_2_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Setting: Image position, left.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_2_text_1",
+        "label_2_text_2"
+      ]
+    },
+    "variant_2": {
+      "type": "product-highlights",
+      "settings": {
+        "image": "shopify://shop_images/2014_10_25_Lana_Look1_0009.jpg",
+        "image_position": "left",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "variant_2_heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "In short",
+            "size": "medium"
+          }
+        },
+        "variant_2_highlight_2": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Easy fit"
+          }
+        },
+        "variant_2_highlight_3": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Machine washable"
+          }
+        },
+        "variant_2_highlight_4": {
+          "type": "_highlight",
+          "settings": {
+            "text": "Ships in 2 days"
+          }
+        }
+      },
+      "block_order": [
+        "variant_2_heading_1",
+        "variant_2_highlight_2",
+        "variant_2_highlight_3",
+        "variant_2_highlight_4"
+      ]
     }
   },
   "order": [
-    "product_highlights"
+    "main",
+    "label_1",
+    "variant_1",
+    "label_2",
+    "variant_2"
   ]
 }

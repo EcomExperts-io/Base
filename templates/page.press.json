@@ -1,0 +1,86 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "settings": {}
+    },
+    "label_1": {
+      "type": "custom-section",
+      "settings": {
+        "content_width": "standard",
+        "padding_top": 56,
+        "padding_bottom": 0,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 0
+      },
+      "blocks": {
+        "label_1_text_1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Press, names only</p>",
+            "style": "label"
+          }
+        },
+        "label_1_text_2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Each publication: a name, a quote and a link. A logo is optional.</p>",
+            "style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "label_1_text_1",
+        "label_1_text_2"
+      ]
+    },
+    "variant_1": {
+      "type": "press",
+      "settings": {
+        "heading": "In the press"
+      },
+      "blocks": {
+        "variant_1_publication_1": {
+          "type": "_publication",
+          "settings": {
+            "name": "The Daily Edit",
+            "quote": "The best trousers we tried this year."
+          }
+        },
+        "variant_1_publication_2": {
+          "type": "_publication",
+          "settings": {
+            "name": "Style Weekly",
+            "quote": "Simple, well made, fairly priced."
+          }
+        },
+        "variant_1_publication_3": {
+          "type": "_publication",
+          "settings": {
+            "name": "North Journal",
+            "quote": "A wardrobe in a few pieces."
+          }
+        }
+      },
+      "block_order": [
+        "variant_1_publication_1",
+        "variant_1_publication_2",
+        "variant_1_publication_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "label_1",
+    "variant_1"
+  ]
+}
