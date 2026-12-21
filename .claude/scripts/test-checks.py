@@ -909,6 +909,22 @@ f = []
 conv.scan_docs_orphans(set(), f, sweep=True)
 case("docs: no orphan page in this repo (sweep)", not f, [x.path for x in f])
 
+_here = os.getcwd()
+with tempfile.TemporaryDirectory() as _tmp:
+    os.makedirs(os.path.join(_tmp, "docs", "sections"))
+    os.makedirs(os.path.join(_tmp, "sections"))
+    for _name in ("index.md", "gone.md", "kept.md"):
+        open(os.path.join(_tmp, "docs", "sections", _name), "w").write("# x\n")
+    open(os.path.join(_tmp, "sections", "kept.liquid"), "w").write("")
+    os.chdir(_tmp)
+    try:
+        f = []
+        conv.scan_docs_orphans(set(), f, sweep=True)
+    finally:
+        os.chdir(_here)
+case("docs: the folder's index.md overview needs no source, a page for a missing section is an orphan",
+     [x.path for x in f] == ["docs/sections/gone.md"], [x.path for x in f])
+
 # ---------------------------------------------------------------------------
 # recon-theme.py — the live inventory
 # ---------------------------------------------------------------------------

@@ -313,9 +313,12 @@ def scan_store_checks(path, text, checks, findings):
 
 def scan_docs_orphans(deleted, findings, sweep=False):
     """A docs page for a section or snippet that no longer exists: docs/sections/x.md needs sections/x.liquid.
-    Reported for the files this change deletes, or for every orphan on a sweep."""
+    Reported for the files this change deletes, or for every orphan on a sweep. index.md is the folder's overview
+    page, not a page for a file, so it needs no source."""
     for kind in ("sections", "snippets"):
         for page in sorted(glob.glob(f"docs/{kind}/*.md")):
+            if os.path.basename(page) == "index.md":
+                continue
             src = f"{kind}/{os.path.basename(page)[:-3]}.liquid"
             if os.path.exists(src):
                 continue
