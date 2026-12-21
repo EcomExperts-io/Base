@@ -51,7 +51,8 @@ def load(name):
 
 
 def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    # errors="replace": a change can carry a picture, and `git show` of it is not UTF-8.
+    r = subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
     return r.stdout if r.returncode == 0 else None
 
 

@@ -1229,6 +1229,19 @@ with tempfile.TemporaryDirectory() as d:
 # ---------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as d:
     g = fork(d, 1)
+    with open(os.path.join(d, "picture.jpg"), "wb") as fh:
+        fh.write(b"\xff\xd8\xff\xe0 one")
+    g("add", "."); g("commit", "-q", "-m", "picture")
+    base_sha = g("rev-parse", "HEAD").stdout.strip()
+    with open(os.path.join(d, "picture.jpg"), "wb") as fh:
+        fh.write(b"\xff\xd8\xff\xe0 two")
+    g("add", "."); g("commit", "-q", "-m", "picture again")
+    r = tool(d, "check-learnings.py", "--gate", "--range", f"{base_sha}..HEAD")
+    case("learnings: a change that edits a picture runs the gate without a crash",
+         r.returncode == 0 and "Traceback" not in r.stderr, r.stdout + r.stderr)
+
+with tempfile.TemporaryDirectory() as d:
+    g = fork(d, 1)
     base_sha = g("rev-parse", "HEAD").stdout.strip()
     r = tool(d, "new-incident.py", "--slug", "wrong-container", "--title", "Built with the wrong container", "--scope", "client",
              "--surfaced-by", "qa", "--should-have-caught", ".claude/rules/sections.md", "--date", "2026-01-02")
