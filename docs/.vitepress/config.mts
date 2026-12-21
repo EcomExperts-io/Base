@@ -1,72 +1,122 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: "Base Theme Documentation",
-  description: "Documentation for the Base Theme",
-  base: '/Base/', 
+  title: 'Base 3.0',
+  description: "EcomExperts' Shopify theme for client stores: the code, the sections and how to build with them.",
+  base: '/Base/',
+  appearance: false,
+  lastUpdated: true,
   themeConfig: {
     nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Sections', link: '/sections/product' },
+      { text: 'Start here', link: '/start' },
+      { text: 'Sections', link: '/sections/' },
       { text: 'Snippets', link: '/snippets/component-product-card' },
-      { text: 'Assets', link: '/assets/component-product-card' },
-      { text: 'AI Workflow', link: '/ai-workflow/README' },
+      { text: 'Assets', link: '/assets/cart' },
+      { text: 'AI workflow', link: '/ai-workflow/README' },
       { text: 'Standards', link: '/base-theme-standards' }
     ],
 
+    search: { provider: 'local' },
+
+    outline: { level: [2, 3] },
+
     sidebar: {
       '/sections/': [
+        { text: 'Overview', link: '/sections/' },
         {
-          text: 'Sections',
+          text: 'Banners',
           items: [
-            { text: '404', link: '/sections/404' },
-            { text: 'Account', link: '/sections/account' },
-            { text: 'Activate account', link: '/sections/activate-account' },
-            { text: 'Addresses', link: '/sections/addresses' },
-            { text: 'Announcement bar', link: '/sections/announcement-bar' },
-            { text: 'Article', link: '/sections/article' },
-            { text: 'Banner with collections', link: '/sections/banner-with-collections' },
-            { text: 'Blog posts', link: '/sections/blog-posts' },
-            { text: 'Blog', link: '/sections/blog' },
-            { text: 'Brand story', link: '/sections/brand-story' },
-            { text: 'Cart', link: '/sections/cart' },
-            { text: 'Collection', link: '/sections/collection' },
-            { text: 'Collections', link: '/sections/collections' },
-            { text: 'Columns', link: '/sections/columns' },
-            { text: 'Comparison table', link: '/sections/comparison-table' },
-            { text: 'Custom liquid', link: '/sections/custom-liquid' },
-            { text: 'Custom section', link: '/sections/custom-section' },
-            { text: 'Faq', link: '/sections/faq' },
-            { text: 'Featured collections', link: '/sections/featured-collections' },
-            { text: 'Featured product', link: '/sections/featured-product' },
-            { text: 'Flip cards', link: '/sections/flip-cards' },
-            { text: 'Footer', link: '/sections/footer' },
-            { text: 'Header', link: '/sections/header' },
             { text: 'Image banner', link: '/sections/image-banner' },
+            { text: 'Slideshow', link: '/sections/slideshow' },
+            { text: 'Video', link: '/sections/video' },
+            { text: 'Banner with collections', link: '/sections/banner-with-collections' },
+            { text: 'Promo banner', link: '/sections/promo-banner' }
+          ]
+        },
+        {
+          text: 'Collections and products',
+          items: [
+            { text: 'Featured collections', link: '/sections/featured-collections' },
+            { text: 'Collection list', link: '/sections/collections' },
+            { text: 'Product list', link: '/sections/product-list' },
+            { text: 'Featured product', link: '/sections/featured-product' },
+            { text: 'Shop by category', link: '/sections/shop-by-category' },
+            { text: 'Shop the look', link: '/sections/shop-the-look' }
+          ]
+        },
+        {
+          text: 'Story',
+          items: [
+            { text: 'Brand story', link: '/sections/brand-story' },
             { text: 'Image with accordion', link: '/sections/image-with-accordion' },
-            { text: 'Login', link: '/sections/login' },
-            { text: 'Order', link: '/sections/order' },
-            { text: 'Page', link: '/sections/page' },
-            { text: 'Password', link: '/sections/password' },
-            { text: 'Pickup availability', link: '/sections/pickup-availability' },
-            { text: 'Predictive results', link: '/sections/predictive-results' },
-            { text: 'Press', link: '/sections/press' },
+            { text: 'Flip cards', link: '/sections/flip-cards' },
+            { text: 'Stat with image', link: '/sections/stat-with-image' }
+          ]
+        },
+        {
+          text: 'Product detail',
+          items: [
             { text: 'Product details', link: '/sections/product-details' },
             { text: 'Product highlights', link: '/sections/product-highlights' },
-            { text: 'Product list', link: '/sections/product-list' },
-            { text: 'Product', link: '/sections/product' },
-            { text: 'Promo banner', link: '/sections/promo-banner' },
-            { text: 'Register', link: '/sections/register' },
-            { text: 'Related products', link: '/sections/related-products' },
-            { text: 'Reset password', link: '/sections/reset-password' },
-            { text: 'Search', link: '/sections/search' },
-            { text: 'Shop by category', link: '/sections/shop-by-category' },
-            { text: 'Shop the look', link: '/sections/shop-the-look' },
-            { text: 'Slideshow', link: '/sections/slideshow' },
-            { text: 'Stat with image', link: '/sections/stat-with-image' },
+            { text: 'Columns', link: '/sections/columns' },
+            { text: 'Comparison table', link: '/sections/comparison-table' },
+            { text: 'Text with panel', link: '/sections/text-with-panel' }
+          ]
+        },
+        {
+          text: 'Trust and help',
+          items: [
             { text: 'Testimonials', link: '/sections/testimonials' },
-            { text: 'Text with panel', link: '/sections/text-with-panel' },
-            { text: 'Video', link: '/sections/video' }
+            { text: 'Press', link: '/sections/press' },
+            { text: 'FAQ', link: '/sections/faq' },
+            { text: 'Blog posts', link: '/sections/blog-posts' }
+          ]
+        },
+        {
+          text: 'Build your own',
+          items: [
+            { text: 'Custom section', link: '/sections/custom-section' },
+            { text: 'Custom Liquid', link: '/sections/custom-liquid' }
+          ]
+        },
+        {
+          text: 'Header and footer',
+          collapsed: true,
+          items: [
+            { text: 'Announcement bar', link: '/sections/announcement-bar' },
+            { text: 'Header', link: '/sections/header' },
+            { text: 'Footer', link: '/sections/footer' }
+          ]
+        },
+        {
+          text: 'Page templates',
+          collapsed: true,
+          items: [
+            { text: 'Product', link: '/sections/product' },
+            { text: 'Collection', link: '/sections/collection' },
+            { text: 'Search', link: '/sections/search' },
+            { text: 'Cart', link: '/sections/cart' },
+            { text: 'Blog', link: '/sections/blog' },
+            { text: 'Article', link: '/sections/article' },
+            { text: 'Page', link: '/sections/page' },
+            { text: '404', link: '/sections/404' },
+            { text: 'Password', link: '/sections/password' },
+            { text: 'Related products', link: '/sections/related-products' },
+            { text: 'Pickup availability', link: '/sections/pickup-availability' },
+            { text: 'Predictive results', link: '/sections/predictive-results' }
+          ]
+        },
+        {
+          text: 'Classic account pages',
+          collapsed: true,
+          items: [
+            { text: 'Login', link: '/sections/login' },
+            { text: 'Register', link: '/sections/register' },
+            { text: 'Account', link: '/sections/account' },
+            { text: 'Order', link: '/sections/order' },
+            { text: 'Addresses', link: '/sections/addresses' },
+            { text: 'Activate account', link: '/sections/activate-account' },
+            { text: 'Reset password', link: '/sections/reset-password' }
           ]
         }
       ],
@@ -167,6 +217,16 @@ export default defineConfig({
             { text: 'Your first build', link: '/ai-workflow/first-build' },
             { text: 'Figma handoff', link: '/ai-workflow/figma-handoff' },
             { text: 'Incidents', link: '/ai-workflow/incidents/README' }
+          ]
+        }
+      ],
+      '/start': [
+        {
+          text: 'Start here',
+          items: [
+            { text: 'Start a client store', link: '/start' },
+            { text: 'Your first build', link: '/ai-workflow/first-build' },
+            { text: 'Standards', link: '/base-theme-standards' }
           ]
         }
       ],

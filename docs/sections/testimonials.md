@@ -2,6 +2,8 @@
 
 What customers say, as cards: their words, their name and a detail. For the product landing page and the home page. No stars: a rating typed in the editor is not review data. A reviews app adds its real reviews as an app block, which this section accepts, as it does a Custom Liquid block.
 
+<SectionShowcase page="testimonials" name="Testimonials" />
+
 ## Files
 
 | Type | Files |

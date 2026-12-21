@@ -2,6 +2,8 @@
 
 Slides side by side in one row, one on the screen at a time, and a black strip under them that stands still while they move. Each slide is an Image banner (blocks/_slide.liquid). The row scrolls sideways and snaps on each slide, so a finger swipes it with no script; `<slide-show>` (assets/section-slideshow.js) adds the strip's controls and the timer.
 
+<SectionShowcase page="slideshow" name="Slideshow" />
+
 ## Files
 
 | Type | Files |

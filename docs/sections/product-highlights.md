@@ -2,6 +2,8 @@
 
 What stands out about a product: a heading and text, a short list of highlights each with a small icon, and a picture beside them. For a product landing page, the home page or under a product's buy box.
 
+<SectionShowcase page="product-highlights" name="Product highlights" />
+
 ## Files
 
 | Type | Files |

@@ -2,6 +2,8 @@
 
 A large banner with words, beside one or two collection cards. For the top of the home page: the season's story on the left, the two collections it leads to on the right.
 
+<SectionShowcase page="banner-with-collections" name="Banner with collections" />
+
 ## Files
 
 | Type | Files |

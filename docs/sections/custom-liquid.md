@@ -2,6 +2,8 @@
 
 Whatever Liquid the merchant writes, as a section of its own: an app snippet, an embed, a one-off piece of markup. It can be added to every template. Renders nothing until there is code. The same setting as a block is blocks/custom-liquid.liquid.
 
+<SectionShowcase page="custom-liquid" name="Custom Liquid" />
+
 ## Files
 
 | Type | Files |

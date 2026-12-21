@@ -2,6 +2,8 @@
 
 Questions and answers, for an FAQ page or a short list before the buy box. The questions are the theme's own Collapsible row blocks, so they look and behave as on the product page. A Topic block starts a group: the questions after it belong to it, up to the next topic. A topic with no question under it is left out.
 
+<SectionShowcase page="faq" name="FAQ" />
+
 ## Files
 
 | Type | Files |

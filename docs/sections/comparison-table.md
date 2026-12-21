@@ -2,6 +2,8 @@
 
 A table that sets the merchant's product against others, row by row: a tick, a cross or a few words under each column. Two columns, or three when the third is named. The first column is the merchant's own: its head is filled with the palette's accent and its values are bold. That is the design, not a setting.
 
+<SectionShowcase page="comparison-table" name="Comparison table" />
+
 ## Files
 
 | Type | Files |

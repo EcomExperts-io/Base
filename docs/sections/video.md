@@ -2,6 +2,8 @@
 
 A video across the page, built like the Image banner: the framed box of words sits on it, left or right, and a black strip under it holds the time gone by (a light bar along its top), Pause or Play, Sound, the caption and the time.
 
+<SectionShowcase page="video" name="Video" />
+
 ## Files
 
 | Type | Files |

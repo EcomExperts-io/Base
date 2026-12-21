@@ -2,6 +2,8 @@
 
 One product put forward: its title, its price, a few words and a link to it, beside a large picture. For the home page or a landing page, when a whole buy box (Featured product) is more than the moment needs.
 
+<SectionShowcase page="promo-banner" name="Promo banner" />
+
 ## Files
 
 | Type | Files |

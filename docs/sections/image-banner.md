@@ -2,6 +2,8 @@
 
 A picture across the page with a framed box of words at its lower corner and the picture's tag under it. Words never sit on the photo itself: the box is a panel, so they read on any picture. Below 750px the picture comes first and the box overlaps its foot; the tag is left out there, because the box would cover it.
 
+<SectionShowcase page="image-banner" name="Image banner" />
+
 ## Files
 
 | Type | Files |

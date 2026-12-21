@@ -2,6 +2,8 @@
 
 Products from the collections a merchant picks. With two or more collections a bar of pills sits above the list, one per collection, and choosing one swaps the list in place. Each pill is a link to its collection, so with scripts off it goes there. With no collection picked the section lists the store's products. Products picked one by one replace the collections: one list under the section's heading, no bar.
 
+<SectionShowcase page="product-list" name="Product list" />
+
 ## Files
 
 | Type | Files |

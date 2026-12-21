@@ -1,4 +1,113 @@
+/* Base's own look: Inter (VitePress ships it), black on white, square-ish corners. */
 :root {
   --vp-nav-logo-height: 40px;
+
+  --vp-c-brand-1: #111111;
+  --vp-c-brand-2: #333333;
+  --vp-c-brand-3: #111111;
+  --vp-c-brand-soft: rgba(17, 17, 17, 0.08);
+
+  --vp-c-text-1: #111111;
+  --vp-c-text-2: #4a4a4a;
+  --vp-c-text-3: #6b6b6b;
+
+  --vp-c-bg-soft: #f4f4f4;
+  --vp-c-divider: #e2e2e2;
+
+  --vp-button-brand-bg: #111111;
+  --vp-button-brand-hover-bg: #333333;
+  --vp-button-brand-active-bg: #000000;
+  --vp-button-alt-bg: #ffffff;
+  --vp-button-alt-border: #111111;
+  --vp-button-alt-text: #111111;
+  --vp-button-alt-hover-bg: #f4f4f4;
+  --vp-button-alt-hover-border: #111111;
+
+  --vp-home-hero-name-color: #111111;
+  --vp-custom-block-tip-bg: #f4f4f4;
+  --vp-custom-block-tip-border: #e2e2e2;
+  --vp-custom-block-tip-text: #111111;
 }
 
+.VPButton.medium {
+  border-radius: 4px;
+}
+
+.vp-doc a {
+  color: var(--vp-c-text-1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.vp-doc a:hover {
+  color: var(--vp-c-text-2);
+}
+
+/* One section's picture and its link to the demo store. */
+.showcase {
+  margin: 24px 0 32px;
+}
+
+.showcase img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+}
+
+.showcase figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-block-start: 12px;
+  font-size: 14px;
+}
+
+.showcase figcaption span {
+  color: var(--vp-c-text-3);
+}
+
+/* The overview: every showcase section as a card. */
+.vp-doc .section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .section-grid li {
+  margin: 0;
+}
+
+.vp-doc .section-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.section-grid img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  margin-block-end: 8px;
+}
+
+.section-grid strong {
+  font-size: 16px;
+}
+
+.section-grid span {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .section-grid a:hover strong {
+  text-decoration: underline;
+}

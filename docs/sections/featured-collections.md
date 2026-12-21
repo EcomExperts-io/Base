@@ -2,6 +2,8 @@
 
 "Collection list" in the theme editor: the collections a merchant picks, as the cells of the collection list page, under a heading and "View all". For any page; the page of all collections is sections/collections.liquid. With none picked, the store's collections, one row's worth. With nothing to show the storefront gets nothing and the theme editor a line saying what to add.
 
+<SectionShowcase page="featured-collections" name="Featured collections" />
+
 ## Files
 
 | Type | Files |

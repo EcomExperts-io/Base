@@ -2,6 +2,8 @@
 
 A picture beside a list of collections, each a full-width link with an arrow. For the home page or a landing page, to send customers to the main categories in one step.
 
+<SectionShowcase page="shop-by-category" name="Shop by category" />
+
 ## Files
 
 | Type | Files |

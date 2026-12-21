@@ -2,6 +2,8 @@
 
 The latest posts of a blog the merchant picks, as the cards of the blog page, under a heading and "View all". For any page; the blog's own page is sections/blog.liquid. With no blog picked, the "News" blog every store starts with. With nothing to show the storefront gets nothing and the theme editor a line saying what to add.
 
+<SectionShowcase page="blog-posts" name="Blog posts" />
+
 ## Files
 
 | Type | Files |

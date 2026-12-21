@@ -2,6 +2,8 @@
 
 A product's details as rows that open (fit and features, fabric and care), each with text and up to two pictures. For a product page under the buy box, or a product landing page.
 
+<SectionShowcase page="product-details" name="Product details" />
+
 ## Files
 
 | Type | Files |

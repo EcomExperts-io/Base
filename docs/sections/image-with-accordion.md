@@ -2,6 +2,8 @@
 
 Words beside a picture, with a list of rows that open (how it is made, what is in it, where it comes from). Made for an about page, a product landing page or the home page.
 
+<SectionShowcase page="image-with-accordion" name="Image with accordion" />
+
 ## Files
 
 | Type | Files |

@@ -2,6 +2,8 @@
 
 A brand's story: words (heading, text, buttons) beside one or more pictures, each with an optional tag. Made for an about page or the home page.
 
+<SectionShowcase page="brand-story" name="Brand story" />
+
 ## Files
 
 | Type | Files |

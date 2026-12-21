@@ -2,6 +2,8 @@
 
 Words beside a panel: a heading, text and buttons in one column, and in the other whatever panel the merchant adds (a panel of rows, a form).
 
+<SectionShowcase page="text-with-panel" name="Text with panel" />
+
 ## Files
 
 | Type | Files |

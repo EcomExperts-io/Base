@@ -2,6 +2,8 @@
 
 Columns: two to four across on desktop, each a picture, a big figure, a name, a few words and a link, any of them left out. For figures ("0 proprietary blends"), numbered steps, or pictures with words, on any page. The columns are private Column blocks (blocks/_column.liquid), which read this section's picture shape and black and white.
 
+<SectionShowcase page="columns" name="Columns" />
+
 ## Files
 
 | Type | Files |

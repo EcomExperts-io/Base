@@ -2,6 +2,8 @@
 
 One number that makes the point ("93% saw results in four weeks"), with words, a list of ticked lines and a picture beside them. For a product landing page or the home page.
 
+<SectionShowcase page="stat-with-image" name="Stat with image" />
+
 ## Files
 
 | Type | Files |

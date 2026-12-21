@@ -2,6 +2,8 @@
 
 No `presets`: main section for the `list-collections` template. A merchant places it by choosing the template, not by adding it in the theme editor.
 
+<SectionShowcase page="collections" name="Collection list" />
+
 ## Files
 
 | Type | Files |

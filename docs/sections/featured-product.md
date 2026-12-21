@@ -2,6 +2,8 @@
 
 One product a merchant picks, shown with the product page's own gallery and information on any page. The information is the same theme blocks the product section uses (blocks/_product-*.liquid), and the element around them is snippets/component-product-info.liquid. A block finds the product through `closest.product`, which is this section's `product` setting.
 
+<SectionShowcase page="featured-product" name="Featured product" />
+
 ## Files
 
 | Type | Files |

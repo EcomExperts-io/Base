@@ -2,6 +2,8 @@
 
 The one free-form section: a merchant fills it with any blocks of the theme, one under the other in the order they choose, at the page width or in the narrow column a page's text has. Buttons that follow each other share a row; fact rows that follow each other read as one table.
 
+<SectionShowcase page="custom-section" name="Custom section" />
+
 ## Files
 
 | Type | Files |

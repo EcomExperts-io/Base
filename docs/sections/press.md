@@ -2,6 +2,8 @@
 
 Where the brand was written about: up to eight publications, four to a row on desktop and two on a phone, in one ruled frame. Each is a logo, a short line from the article and a link (blocks/_publication.liquid).
 
+<SectionShowcase page="press" name="Press" />
+
 ## Files
 
 | Type | Files |

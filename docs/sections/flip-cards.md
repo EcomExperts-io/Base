@@ -2,6 +2,8 @@
 
 Words beside a grid of cards that turn over: a picture and a label on the front, a few lines on the back. For a product landing page or the home page, to show what each part of a product does.
 
+<SectionShowcase page="flip-cards" name="Flip cards" />
+
 ## Files
 
 | Type | Files |

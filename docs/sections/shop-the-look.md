@@ -2,6 +2,8 @@
 
 Looks a customer can buy: each a large picture with numbered dots on it, beside the cards of the products in it. For the home page or a lookbook page.
 
+<SectionShowcase page="shop-the-look" name="Shop the look" />
+
 ## Files
 
 | Type | Files |
