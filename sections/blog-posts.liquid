@@ -18,6 +18,8 @@
     assign source = blogs.news
   endif
 
+  # With neither, the count is an empty text, which cannot be compared with a number.
+  assign source_count = source.articles_count | plus: 0
   assign posts_count = section.settings.posts_to_show | plus: 0
 
   # A card's picture loads at once only in the page's first section; lower down it waits until it is near.
@@ -34,7 +36,7 @@
 -%}
 
 {%- capture cards -%}
-  {%- if source.articles_count > 0 -%}
+  {%- if source_count > 0 -%}
     {%- for post in source.articles limit: posts_count -%}
       {%- assign card_index = forloop.index | plus: index_offset -%}
       {% render 'component-article-card',

@@ -166,6 +166,13 @@ returns nil. Nothing raises.
 Report a nil as the content bug it is — a silent blank, or a whole `{% if %}`
 block that renders nothing — never as a runtime error.
 
+### The exception: a lookup by handle that finds nothing
+
+`blogs.news` on a store with no such blog is an empty object, not nil, and its
+count is an empty text: `blogs.news.articles_count > 0` prints "Liquid error:
+comparison of String with 0 failed" on the page. Coerce the count first
+(`| plus: 0`), and look at the section on a store without the resource.
+
 ### `with` before a named argument still parses
 
 ```liquid
