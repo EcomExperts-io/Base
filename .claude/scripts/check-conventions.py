@@ -48,6 +48,7 @@ RULES = {
     "legacy-foundation-class": ("warn", "a class the theme no longer defines: `palette-{{ scheme }}` for `color-{{ scheme }}`, `container` for `page-width`, `section-spacing` plus the `--section-padding-*` properties for `section-{{ section.id }}-padding`; `gradient` is gone", "css-in-markup.md"),
     "css-important":       ("warn",  "`!important` needs a comment on the same or previous line saying why", "css-standards.md"),
     "js-domcontentloaded": ("error", "wrap the logic in a custom element; no `DOMContentLoaded`", "javascript-standards.md"),
+    "js-focusout-closes": ("error", "a panel that closes when focus leaves it must stay open when focus moves to an element around it: a press on a label's words focuses the page's `<main>`, and closing then swallows the click; add `&& !next.contains(this)`", "javascript-standards.md"),
     "js-jquery":           ("error", "jQuery is never added to this codebase", "rules-of-engagement.md"),
     "liquid-stylesheet-tag": ("error", "sections load CSS with `asset_url | stylesheet_tag` and JS as type=\"module\", not `{% stylesheet %}` / `{% javascript %}`", "sections.md"),
     "liquid-script-not-module": ("warn", "section and snippet scripts load as `type=\"module\"`", "sections.md"),
@@ -710,8 +711,23 @@ def scan_js_cart_requests(path, text, findings):
         findings.append(Finding(path, line_of(text, m.start()), rule, f"cart/{m.group(1)}"))
 
 
+FOCUS_LEAVES_RE = re.compile(r"\brelatedTarget\b.*?(?=\n  \}|\Z)", re.S)
+CLOSES_RE = re.compile(r"\b(?:close|hide|dismiss|collapse)\w*\(|\.open\s*=\s*false")
+
+
+def scan_js_focusout(path, text, findings):
+    """A handler that reads `relatedTarget` and closes something, with no test for the element around it. Read from the
+    word to the end of its method, so a method that only pauses or resumes something is not a finding."""
+    if "focusout" not in text:
+        return
+    for m in FOCUS_LEAVES_RE.finditer(text):
+        if CLOSES_RE.search(m.group(0)) and not re.search(r"\.contains\(\s*this\b", m.group(0)):
+            findings.append(Finding(path, line_of(text, m.start()), "js-focusout-closes"))
+
+
 def scan_js(path, text, findings):
     scan_js_cart_requests(path, text, findings)
+    scan_js_focusout(path, text, findings)
     for m in DIV_AS_BUTTON_RE.finditer(text):
         findings.append(Finding(path, line_of(text, m.start()), "a11y-div-as-button",
                                 re.sub(r"\s+", " ", m.group(0))[:50]))

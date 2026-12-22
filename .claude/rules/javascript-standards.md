@@ -303,6 +303,17 @@ close(returnFocus = false) {
 }
 ```
 
+**A panel that closes when focus leaves it stays open when focus moves to an
+element around it.** Pressing the mouse on a label's words focuses the nearest
+focusable ancestor, the page's `<main tabindex="-1">`; a `focusout` handler that
+closes there hides the label before the click lands, and the control does
+nothing. The gate checks it (`js-focusout-closes`). Test a control by pressing
+its words, not only its box: a script that ticks the box passes on both.
+
+```javascript
+if (next && !this.contains(next) && !next.contains(this)) this.closeAll();
+```
+
 ## Product forms
 
 - **Read a form's attributes with `getAttribute`.** `<input name="id">` shadows

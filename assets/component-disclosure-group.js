@@ -102,11 +102,13 @@ export class DisclosureGroup extends HTMLElement {
   };
 
   /**
+   * Pressing the mouse on words inside a panel (a filter's name) moves focus to the nearest focusable element around
+   * the group, often the page's <main>: the shopper has not left, and closing then would swallow the click.
    * @param {FocusEvent} event
    */
   onFocusOut = (event) => {
     const next = /** @type {Node | null} */ (event.relatedTarget);
-    if (next && !this.contains(next)) this.closeAll();
+    if (next && !this.contains(next) && !next.contains(this)) this.closeAll();
   };
 
   /**

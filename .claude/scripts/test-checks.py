@@ -194,6 +194,14 @@ f = js("return this.rootElement.querySelectorAll('[action*=\"/cart/add\"]');\nif
 case("js: cart URLs in selectors and Cart.add() calls are not requests", not f, rules(f))
 f = js("fetch('/cart/add.js')", path="assets/cart.js")
 case("js: cart.js itself is exempt", not f, rules(f))
+FOCUS_OUT = ("this.addEventListener('focusout', this.onFocusOut);\n  onFocusOut = (event) => {\n"
+             "    const next = event.relatedTarget;\n    if (next && !this.contains(next)%s) this.%s;\n  };\n")
+f = js(FOCUS_OUT % ("", "closeAll()"))
+case("js: a panel that closes when focus moves to the element around it is an error", rules(f) == ["js-focusout-closes"] and f[0].severity == "error", rules(f))
+f = js(FOCUS_OUT % (" && !next.contains(this)", "closeAll()"))
+case("js: the same handler that leaves the element around it alone is fine", not f, rules(f))
+f = js(FOCUS_OUT % ("", "setHold('focus', false)"))
+case("js: a focusout handler that closes nothing is fine", not f, rules(f))
 f = liquid("<script>fetch('/cart/add.js', {method: 'POST'})</script>\n", path="sections/x.liquid")
 case("liquid: an inline script with a raw cart request is an error", "js-raw-cart-request" in rules(f), rules(f))
 
