@@ -279,6 +279,8 @@ async renderSection(hasDifferentProductUrl, productUrl) {
     const response = await fetch(`${productUrl}?section_id=${this.dataset.section}`, {
       signal: this.abortController.signal,
     });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
     const html = new DOMParser().parseFromString(await response.text(), 'text/html');
     this.updateSourceFromDestination(html, `price-${this.dataset.section}`);
   } catch (error) {
@@ -286,6 +288,18 @@ async renderSection(hasDifferentProductUrl, productUrl) {
   }
 }
 ```
+
+**A newer choice drops the answer to an older one at once**, not when its own
+request starts. A control that waits before it asks (a `debounce`) aborts the
+request on its way in the `change` handler: an answer drawn during the wait
+sets the form back, and the new tick is lost. Build the next address from what
+was last asked for, not from the page's address, which is still the old one.
+
+**A failed request puts the control back.** Check `response.ok`, and check that
+the part you need is in the answer. When it is not, return the control to what
+the form still holds and say so: a picker left on the new size beside a form
+holding the old one puts the wrong size in the cart. Test it by blocking the
+request, choosing, and pressing the button.
 
 **Whatever closes a UI state must abort the request that state started** — in
 the one method every dismissal routes through, before its `isOpen` early

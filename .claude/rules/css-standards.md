@@ -345,6 +345,10 @@ Contrast and colour-as-the-only-cue are in `accessibility.md`, section 7.
 - Test at 200% zoom.
 - No magic numbers: a variable or `calc()`.
 - `vh` misbehaves on mobile; use `dvh`.
+- A panel inside a `<dialog>` that is as tall as its content has
+  `height: auto`, never `height: 100%`: Safari 26 and older take 100% of no
+  height as nothing, and the dialog opens as a thin line. Playwright's WebKit
+  does not show it; WebKitGTK 2.52 (`webkit2gtk-driver`) does.
 
 ### Defensive CSS
 

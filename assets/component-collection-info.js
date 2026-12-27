@@ -12,6 +12,8 @@ import { debounce } from './theme.js';
  * result can be shared, reloaded, and walked with back and forward.
  *
  * What it keeps through a swap:
+ *   - every choice: a tick made while an answer is on its way drops that
+ *     answer, which would untick it, and asks again with all of them
  *   - focus: the control that was used gets it back; when that control is
  *     gone (a removed tag, a page link) the count line gets it
  *   - a filter group the shopper opened or closed
@@ -38,6 +40,9 @@ export class CollectionInfo extends HTMLElement {
 
   /** The query string the list shows now; a history entry with another one is rendered. */
   search = window.location.search;
+
+  /** The query string last asked for: ahead of `search` and of the address while its answer is on the way. */
+  asked = window.location.search;
 
   applyLater = debounce(() => this.apply(), 300);
 
@@ -118,6 +123,9 @@ export class CollectionInfo extends HTMLElement {
     const control = /** @type {HTMLElement} */ (event.target);
     if (!control.matches('[data-filters-control]')) return;
 
+    // An answer still on its way knows nothing of this choice: drawn now, it would undo it.
+    this.abortController?.abort();
+
     // A sort is one choice; ticks often come in twos and threes, so they wait a moment for the next one.
     if (control === this.sort) this.apply(true);
     else this.applyLater();
@@ -148,8 +156,31 @@ export class CollectionInfo extends HTMLElement {
 
     event.preventDefault();
     const url = new URL(link.dataset.renderSectionUrl, window.location.origin);
-    this.render(url.search, { toTop: Boolean(link.closest('.pagination')) });
+    const toTop = Boolean(link.closest('.pagination'));
+    if (toTop || !this.form) {
+      this.render(url.search, { toTop });
+      return;
+    }
+
+    // The link was drawn before any tick still waiting for its answer: the form knows both.
+    this.release(url.searchParams);
+    this.apply();
   };
+
+  /**
+   * Takes out of the form what a tag, or "Clear all", takes away: a choice the list was drawn with that is not in
+   * the link's address.
+   * @param {URLSearchParams} params - The link's address.
+   */
+  release(params) {
+    for (const control of this.form.querySelectorAll('input[data-filters-control]')) {
+      if (control.type === 'checkbox') {
+        if (control.defaultChecked && !params.getAll(control.name).includes(control.value)) control.checked = false;
+      } else if (control.defaultValue && !params.has(control.name)) {
+        control.value = '';
+      }
+    }
+  }
 
   onPopState = () => {
     if (window.location.search === this.search) return;
@@ -162,7 +193,7 @@ export class CollectionInfo extends HTMLElement {
    * @param {boolean} [sorted] - The sort field was the control that changed.
    */
   apply(sorted = false) {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(this.asked);
     const keepSort = sorted || params.has('sort_by');
 
     for (const key of [...params.keys()]) {
@@ -193,6 +224,7 @@ export class CollectionInfo extends HTMLElement {
     this.abortController?.abort();
     this.abortController = new AbortController();
     const { signal } = this.abortController;
+    this.asked = search;
 
     const address = new URL(window.location.pathname, window.location.origin);
     address.search = search;

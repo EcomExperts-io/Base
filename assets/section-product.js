@@ -283,6 +283,26 @@ export class ProductInfo extends HTMLElement {
   }
 
   /**
+   * The chosen variant could not be loaded, and the form still holds the one before it. The picker goes back
+   * to that one, so the button never adds something else than what is chosen, and the form says that it
+   * failed. The same value can then be pressed again: a value that is already chosen fires no `change`.
+   */
+  undoChoice() {
+    for (const input of this.variantSelector?.querySelectorAll('input') ?? []) input.checked = input.defaultChecked;
+    for (const option of this.variantSelector?.querySelectorAll('option') ?? []) option.selected = option.defaultSelected;
+
+    this.showError(document.getElementById('cart-data')?.dataset.error);
+  }
+
+  /**
+   * @param {string} [message] - Nothing takes the last message away.
+   */
+  showError(message = '') {
+    const error = this.querySelector('.product-form__error');
+    if (error) error.textContent = message;
+  }
+
+  /**
    * Fetches the section for the chosen option values and updates the page from it.
    * @param {boolean} productUrlChanged - True when the chosen value belongs to another product, which replaces the whole element.
    * @param {string} productUrl
@@ -295,13 +315,18 @@ export class ProductInfo extends HTMLElement {
     // user can change the option and press Enter before the answer is back. A disabled
     // button also stops Enter from submitting the form. The fetched button replaces it.
     this.setAddToCartBusy(true);
+    this.showError();
 
     // If the section is in a modal, use the original section id without the modal suffix
     const sectionId = this.dataset.updateUrl === 'false' ? this.dataset.section.split('-modal')[0] : this.dataset.section;
     fetch(`${productUrl}?option_values=${this.selectedOptionValues}&section_id=${sectionId}`, {
       signal: this.abortController.signal,
     })
-      .then((response) => response.text())
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        return response.text();
+      })
       .then((responseText) => {
         // If the section is in a modal, replace the original section id with the modal section id
         if (this.dataset.updateUrl === 'false') {
@@ -313,10 +338,13 @@ export class ProductInfo extends HTMLElement {
         // A parsed page has scripts off, so a <noscript> in it is real markup: the variant list
         // would become a second `id` field, sent last, and Shopify would add the variant it names.
         for (const fallback of html.querySelectorAll('noscript')) fallback.remove();
+        const productInfo = html.querySelector('product-info');
+        // A page that is not the section, such as the store's password page, would empty the form's variant.
+        if (!productInfo) throw new Error('No <product-info> in the answer');
+
         const variant = this.getSelectedVariant(html);
         if (productUrlChanged) {
           // If the product url has changed, replace the current section with the new section
-          const productInfo = html.querySelector('product-info');
           this.replaceWith(productInfo);
           productInfo.updateURL(variant?.id);
         } else {
@@ -336,6 +364,7 @@ export class ProductInfo extends HTMLElement {
         if (error.name === 'AbortError') return;
 
         console.error(error);
+        this.undoChoice();
         this.setAddToCartBusy(false);
       });
   }
