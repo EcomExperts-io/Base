@@ -23,6 +23,9 @@ from git (`git show HEAD:<path>`) into `this-store-*.md` before committing.
 half the theme already uses them. The recon records them in this repo's own
 rules (`this-store-*.md`), never in a file Base ships.
 
+**A live store moved to Base with the same look, by more than one person:**
+`shared-rebuild.md` says how to split it, build it and check it, in this order.
+
 ## The dependency order
 
 | Stage | Build | Why here | Review emphasis |
