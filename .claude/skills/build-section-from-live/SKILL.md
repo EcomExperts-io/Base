@@ -1,6 +1,6 @@
 ---
 name: build-section-from-live
-description: Rebuild a section from the store's live theme as a clean Base Theme section — cleaned to the rules, using the theme's one slider, its font and colour tokens and its shared components, and matched to live pixel for pixel with a report. Use when the reference for a page or section is the live site rather than a Figma frame: "match live", "migrate the hero", "port the ee-* section", "rebuild what is on the store today".
+description: Rebuild a section from the store's live theme as a clean Base Theme section — cleaned to the rules, using the theme's own scrolling row, its font and colour tokens and its shared components, and matched to live pixel for pixel with a report. Use when the reference for a page or section is the live site rather than a Figma frame: "match live", "migrate the hero", "port the ee-* section", "rebuild what is on the store today".
 argument-hint: <section-name> --live <live-page-url>
 ---
 
@@ -54,7 +54,7 @@ failed the migration. `build-page-from-figma` routes here and shares Steps 3–7
 | Raw hex | Scheme variables, or an existing brand token. Add a token to `snippets/css-variables.liquid` only when none matches |
 | The live theme's utility classes (`Heading`, `u-h6`, `FontWeight_Six` …) | Write the effect they had — measured — into the section's own BEM class |
 | Invalid or dead declarations (`font-style: Regular`, `leading-trim`, unused classes) | Delete |
-| jQuery, Flickity, Slick, Splide, Glide, Owl, hand-rolled carousels | The theme's one slider (§2) |
+| jQuery, Flickity, Slick, Splide, Glide, Owl, hand-rolled carousels | The theme's scrolling row (§2) |
 | Inline `<script>` or `DOMContentLoaded` | A custom element in `assets/section-<name>.js`, or no JS |
 | Bare English in schema, `aria-label` or `alt` | Translation keys |
 | `href="{{ url \| default: '#' }}"` fallbacks | Render the element only when its data exists |
@@ -63,9 +63,10 @@ failed the migration. `build-page-from-figma` routes here and shares Steps 3–7
 
 ## 2. One of each — reuse, never duplicate
 
-- **Slider:** the one `layout/theme.liquid` already loads (Swiper in Base),
-  inside a custom element with translated `a11y` labels and reduced motion.
-  Never a second library or a CSS-only substitute unless the theme settled on one.
+- **A row that moves sideways:** CSS scroll snap and a custom element, with
+  translated labels and reduced motion
+  (`.claude/references/scroll-carousel-pitfalls.md`). Never add a library. An
+  older fork whose `layout/theme.liquid` already loads Swiper keeps using it.
 - **Fonts:** only the tokens in `snippets/css-variables.liquid`. Check which
   faces are loaded — `font_modify` emits nothing for a face the library lacks
   (`.claude/references/layout-pitfalls.md`); if live fakes bold, keep its weight.
@@ -102,7 +103,8 @@ failed the migration. `build-page-from-figma` routes here and shares Steps 3–7
 `/verify-against-reference`, the live half: `live-parity.py section` at
 `1440,393` while iterating and the full width list once at the end; `states`
 for anything that opens, slides or toggles; `hoverstyles` for interactive
-elements; `page` when the page below a section drifts. Compare **spans**, not
+elements, then press every one of them
+(`.claude/references/browser-testing-pitfalls.md`); `page` when the page below a section drifts. Compare **spans**, not
 heights. **Target 0%**, every remaining pixel located; report to
 `.claude/verify/<slug>/`, copied to `docs/ai-workflow/verify/<slug>/` for a
 page handoff.
