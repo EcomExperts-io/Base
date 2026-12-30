@@ -1,7 +1,7 @@
-# Workflow — moving a live store to Base, shared by several people
+# Workflow — moving a live store to Base, one person with several threads
 
 Rebuild a store that is already live, with the same look, on Base, in days
-rather than weeks, with more than one person working. A human starts this.
+rather than weeks, run by one person. A human starts this.
 The order of work is `rebuild-playbook.md`; the brief for a design in Figma is
 `multi-session-rebuild.md`. This file is how the work is split, built and
 checked when **live is the reference**.
@@ -10,21 +10,18 @@ checked when **live is the reference**.
 one. The section is built, measured against live, fixed and measured again,
 until what is left can be named. The person reads the result.
 
-## 1. How several people share one build
+## 1. One person, several threads
 
-A Claude project belongs to one person and cannot be shared. **The repository
-is what everyone shares**, so anything the next person needs is committed:
+One developer runs the build from a laptop, in one Claude project of their
+own, with the threads in the cloud.
 
-| Shared through the repository | Not shared: do it once per person |
-|---|---|
-| `CLAUDE.md`, `.claude/rules/`, the skills | The project's instructions: paste Part 6 |
-| `this-store-*.md` rules: what this store decided | The project's memory: write a lesson as a rule instead |
-| `docs/ai-workflow/`: the state, the reference map, the cases | The cloud environment, unless an organisation owner makes a shared one |
-
-- **One lead** owns the foundations, the merges and the shared files.
-- **Up to six build threads in total**, across everyone. Past that the shared
+- **One thread per page group**, and up to six at once. Past that the shared
   files collide, the store refuses requests and review becomes the wait.
-- **One person per page group.** Others review, retest and re-connect apps.
+- **One thread** owns the foundations, the merges and the shared files.
+- **A fresh thread tests** what another one built.
+- What the next developer needs is committed: the store's decisions in
+  `this-store-*.md`, the state and the cases in `docs/ai-workflow/`. The
+  project's memory and instructions stay in the project.
 
 **In a cloud session the hooks do not run** and path-scoped rules do not load
 by themselves. Read the rule for each file type before writing it, and run the
@@ -35,8 +32,8 @@ lesson is recorded and not applied.
 ## 2. Before anyone builds
 
 1. **Agree a freeze** on the live theme with the client. Without one, every
-   change they ship is built twice. If they will not freeze, name one person
-   who carries each live change across, and list them in the repository.
+   change they ship is built twice. If they will not freeze, one
+   thread carries each live change across, and lists them in the repository.
 2. **Create the client's repository from Base** (`new-client-theme.sh`) and
    cut the integration branch. Never build in the live theme's repository.
 3. **Check every machine can reach the store.** A cloud environment blocks
@@ -48,7 +45,7 @@ lesson is recorded and not applied.
    ```
 
 4. **Protect the live theme:** its id goes in `.claude/protected-themes.txt`.
-   Each person gets one unpublished theme of their own.
+   Each thread works on a hidden theme of its own (`theme dev` without `--theme`).
 5. **Recon, once:** `/recon-theme --live-url` and `/store-recon`. From the
    sitemap, list the templates that published pages really use; the rest is
    not rebuilt. Ask which expired campaign pages can be dropped.
@@ -58,10 +55,10 @@ lesson is recorded and not applied.
 
 | Order | Work | Who | Starts when |
 |---|---|---|---|
-| 1 | Tokens, fonts, buttons, header, footer, cart, product card | The lead, two threads | Now |
-| 2 | The main product page, as the timed trial | One person | Foundations are merged |
-| 3 | Collection and search; other product templates; home and content; landing pages (`landing-batch.md`) | One person per group | The trial passed |
-| 4 | Whole-site check, feedback, apps, launch | Everyone, on pages they did not build | Groups are merged |
+| 1 | Tokens, fonts, buttons, header, footer, cart, product card | Two threads | Now |
+| 2 | The main product page, as the timed trial | One thread | Foundations are merged |
+| 3 | Collection and search; other product templates; home and content; landing pages (`landing-batch.md`) | One thread per group | The trial passed |
+| 4 | Whole-site check, feedback, apps, launch | Fresh threads, on pages they did not build | Groups are merged |
 
 **Time the trial.** It is the hardest page and it turns the estimate into a
 number. Give the client a date after it, not before.
@@ -110,14 +107,14 @@ what you did not check, and what you need from me.
   (`close-qa-loop`).
 - `shopify-pr-reviewer` ran on the diff before a person reviewed it.
 
-## 6. The instructions every person pastes into their project
+## 6. The instructions to paste into the project
 
 ```
 This project moves {{STORE}} to the Base theme. Same look as live.
 Repository: {{REPO}}, branch {{INTEGRATION_BRANCH}}.
 
 Read CLAUDE.md and .claude/workflows/shared-rebuild.md first, in every thread.
-I own: {{PAGE GROUP}}. Others own the rest: {{WHO OWNS WHAT}}.
+I run this build alone, with several threads. Each thread's brief says which files it owns.
 My unpublished theme: {{THEME_ID}}. The live theme {{LIVE_ID}} is read only.
 
 - Hooks do not run here: run the gate by hand before calling work done.

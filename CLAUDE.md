@@ -138,8 +138,8 @@ for a fork whose `package.json` has no `setup` script).
 - `.claude/workflows/` — `rebuild-playbook.md` (the dependency order for a
   whole store, and the three commands on arrival), `parallel-section-build.md`
   (one page, one agent per section), `multi-session-rebuild.md` (a storefront
-  across sessions), `shared-rebuild.md` (a live store moved to Base by several
-  people, each with their own project), `landing-batch.md` (a card of landing
+  across sessions), `shared-rebuild.md` (a live store moved to Base by one
+  person with several threads), `landing-batch.md` (a card of landing
   pages matched to live, with its three agent briefs). Point an agent at the
   file; none is auto-loaded.
 - `.claude/references/` — symptom, cause and fix for traps too situational for
