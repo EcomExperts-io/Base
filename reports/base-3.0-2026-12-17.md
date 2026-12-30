@@ -1,7 +1,7 @@
 # Base 3.0: the new standard, 2026-12-17
 
 Branch `claude/project-thread-7cizo5`, pull request 79 (draft).
-Test theme on Torque: 164108927061 "Base (new standard)", unpublished,
+Tested on an unpublished theme, "Base (new standard)", on a development store,
 pushed with the CLI from this branch.
 
 ## Result
@@ -54,7 +54,7 @@ The 35 warnings sit in files that came with the code swap; no new file has one.
 
 ## Written, not rendered
 
-- Account, order and addresses pages with a real customer: Torque uses new
+- Account, order and addresses pages with a real customer: that store uses new
   customer accounts, so classic pages redirect. Checked only with sample
   markup under the real CSS.
 - Account form error states: posting the forms risks a captcha.
