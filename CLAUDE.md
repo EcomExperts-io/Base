@@ -142,6 +142,10 @@ for a fork whose `package.json` has no `setup` script).
   person with several threads), `landing-batch.md` (a card of landing
   pages matched to live, with its three agent briefs). Point an agent at the
   file; none is auto-loaded.
+- `.claude/handover/` — how one person runs a whole store with Claude in the
+  cloud: setup, threads, building, testing, traps, recipes, and test scripts
+  for any store. Read `03-building.md` before a page, `04-testing.md` before
+  calling one tested; `00-start-here.md` is for the person.
 - `.claude/references/` — symptom, cause and fix for traps too situational for
   a rule; `browser-testing-pitfalls.md` and `safari-pitfalls.md` before
   calling a page tested.

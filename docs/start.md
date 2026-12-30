@@ -91,7 +91,9 @@ Everything is in `.claude/`, and the hooks run on their own: the theme's state w
 | `/close-qa-loop` | Work through QA's bugs on a card |
 | `/gitbot-preflight` | Settle GitBot's findings before a pull request |
 
-Moving a store that is already live? Start from `.claude/workflows/shared-rebuild.md`: the split, the prompt to paste for each section, and the instructions each person puts in their own Claude project.
+Moving a store that is already live? Start from `.claude/workflows/shared-rebuild.md`: the split, the prompt to paste for each section, and the instructions to put in your Claude project.
+
+New to running a store with Claude in the cloud? Read `.claude/handover/00-start-here.md` first: the setup, the messages to paste, and how to test.
 
 More on how these fit together: [The AI workflow](/ai-workflow/README).
 
