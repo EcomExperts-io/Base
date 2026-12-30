@@ -205,7 +205,15 @@ the live theme, blocks analytics, never reaches checkout, empties the cart.
 Three rows it cannot automate go in the report and a person walks them:
 **logged in** (log in once in the browser pane; the script enters no
 credentials), **Safari** on iPhone and Mac (`dvh`, date inputs, `:has()`,
-sticky bars), the **checkout handoff**. The hand-off's steps to QA carry the same.
+sticky bars; `.claude/references/safari-pitfalls.md`), the **checkout handoff**. The hand-off's steps to QA carry the same.
+
+## Use it like a customer
+
+A matching picture proves the page at rest. Before reporting done, open every
+hidden part, press every control on its words as well as its box, hover with
+motion on, and try bad input: `.claude/references/browser-testing-pitfalls.md`.
+Then read every page picture once, words included. What was not opened goes
+under **unverified**.
 
 ## The report
 
